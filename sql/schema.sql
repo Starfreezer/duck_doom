@@ -388,10 +388,13 @@ CREATE TABLE IF NOT EXISTS sprite_frames (
   PRIMARY KEY (sprite, frame, rotation)
 );
 
-CREATE TABLE IF NOT EXISTS sprite_lumps (
-  lump_name VARCHAR(8) PRIMARY KEY,
-  pixels    BYTEA NOT NULL,
-  mask      BYTEA NOT NULL
+-- NOTE: WAS sprite_lumps
+CREATE TABLE IF NOT EXISTS sprite_pixels (
+    lump_name     VARCHAR(8) NOT NULL,
+    x             SMALLINT NOT NULL,
+    y             SMALLINT NOT NULL,
+    palette_index UTINYINT NOT NULL,
+    PRIMARY KEY (lump_name, x, y)
 );
 
 -- The status-bar patches (STBAR background, STTNUM digit font, STFST
