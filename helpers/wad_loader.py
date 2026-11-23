@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-
+import duckdb
 import argparse
 import io
 import os
@@ -13,8 +13,12 @@ from typing import Dict, List, Tuple
 
 
 LE = "<"  # little-endian struct prefix
+DB_NAME = "duck_doom.db"
 DEFAULT_SCHEMA = Path(__file__).resolve().parent / "sql" / "schema.sql"
 
+def run_sql(con, path):
+    sql = Path(path).read_text(encoding="utf-8")
+    con.execute(sql)
 
 def progress(message: str):
     print(f"[wad-loader] {message}", flush=True)
@@ -499,17 +503,6 @@ def _gather_map_lumps(lumps: List[Dict], start_idx: int) -> Tuple[str, Dict[str,
 # DB helpers
 # -------------------------
 
-def _connect(args):
-    if args.dsn:
-        return psycopg2.connect(args.dsn)
-    # fall back to discrete params or env PG* defaults
-    return psycopg2.connect(
-        host=args.host,
-        port=args.port,
-        user=args.user,
-        password=args.password,
-        dbname=args.dbname,
-    )
 
 
 def _split_statements(sql: str):
@@ -552,19 +545,6 @@ def _split_statements(sql: str):
     return statements
 
 
-def apply_schema(cur, path: str):
-    if not path:
-        return
-    with open(path, "r", encoding="utf-8") as f:
-        sql = f.read()
-    # One statement per execute.
-    for statement in _split_statements(sql):
-        m = re.match(r"CREATE TYPE (\w+) AS ENUM", statement)
-        if m:  # no IF NOT EXISTS for types; the schema is applied on every import
-            cur.execute("SELECT 1 FROM pg_type WHERE typname = %s", (m.group(1),))
-            if cur.fetchone():
-                continue
-        cur.execute(statement)
 
 
 def insert_wad(cur, wad_type: str, wad_path: str) -> int:
@@ -1197,12 +1177,8 @@ def main():
         default=DEFAULT_SCHEMA,
         help="Schema path (default: sql/schema.sql; applied idempotently)",
     )
-    ap.add_argument("--dsn", help="Postgres DSN, e.g. postgresql://user:pass@host:5432/db")
-    ap.add_argument("--host", default=os.getenv("PGHOST"))
-    ap.add_argument("--port", default=os.getenv("PGPORT"))
-    ap.add_argument("--user", default=os.getenv("PGUSER"))
-    ap.add_argument("--password", default=os.getenv("PGPASSWORD"))
-    ap.add_argument("--dbname", default=os.getenv("PGDATABASE"))
+    ap.add_argument("--db",default=DB_NAME,help="DudkDB Database File")
+
     args = ap.parse_args()
 
     total_started = time.perf_counter()
@@ -1222,73 +1198,58 @@ def main():
         )
 
         progress("Connecting to the database...")
-        conn = _connect(args)
+        con = duckdb.connect(args.db)
         progress("Connected.")
+         
+
+        con.begin()
         try:
             # CedarDB requires CREATE INDEX outside a transaction.
             phase_started = time.perf_counter()
-            progress(f"Applying schema from {args.schema}...")
-            conn.autocommit = True
-            with conn.cursor() as cur:
-                apply_schema(cur, args.schema)
-                install_loader_functions(cur)
-            conn.autocommit = False
-            progress(
-                "Schema and SQL loader functions applied in "
-                f"{time.perf_counter() - phase_started:.1f}s."
-            )
-            phase_started = time.perf_counter()
             progress("Installing the SQL game-tic runtime...")
-            conn.autocommit = True
-            with conn.cursor() as cur:
-                install_cedarscript_runtime(cur)
-            conn.autocommit = False
-            progress(
-                "SQL game-tic runtime installed in "
-                f"{time.perf_counter() - phase_started:.1f}s."
-            )
-            with conn:
-                with conn.cursor() as cur:
-                    # Insert WAD row and get wad_id
-                    wad_id = insert_wad(cur, wad_type, args.wad)
-                    progress(f"Created WAD record {wad_id}; loading global assets...")
+            # Insert WAD row and get wad_id
+            wad_id = insert_wad(con, wad_type, args.wad)
+            progress(f"Created WAD record {wad_id}; loading global assets...")
 
-                    progress("Loading SQL gameplay catalogs...")
-                    load_game_data(cur)
-                    # Load WAD-global textures (flats + composited wall textures)
-                    load_textures(fp, cur, lumps, selected_maps)
-                    # Sprite definitions were refreshed; restore caches for
-                    # maps that were already present before this import.
-                    progress("Refreshing renderer Thing caches for existing maps...")
-                    materialize_render_things(cur)
-            progress("Global assets committed.")
+            # Load WAD-global textures (flats + composited wall textures)
+            load_textures(fp, con, lumps, selected_maps)
+        except:
+            con.rollback()
+            raise
+        con.commit()
+        progress("Global assets committed.")
 
             # Process each map in its own transaction for clean rollbacks
-            selected_index = 0
-            for i, L in enumerate(lumps):
-                if not _is_map_marker(L["name"]):
-                    continue
-                marker, by_name = _gather_map_lumps(lumps, i)
-                if requested_maps and marker.upper() not in requested_maps:
-                    continue
+        selected_index = 0
+        for i, L in enumerate(lumps):
+            if not _is_map_marker(L["name"]):
+                continue
+            marker, by_name = _gather_map_lumps(lumps, i)
+            if requested_maps and marker.upper() not in requested_maps:
+                continue
 
-                selected_index += 1
-                phase_started = time.perf_counter()
-                progress(
-                    f"[{selected_index}/{len(selected_maps)}] Loading map {marker}..."
-                )
-                with conn:
-                    with conn.cursor() as cur:
-                        map_id = insert_map(cur, wad_id, marker)
-                        load_map(fp, cur, map_id, by_name)
-                        # commit happens via context manager
-                progress(
+            selected_index += 1
+            phase_started = time.perf_counter()
+            progress(
+                f"[{selected_index}/{len(selected_maps)}] Loading map {marker}..."
+            )
+            con.begin()
+            try:
+                map_id = insert_map(con, wad_id, marker)
+                load_map(fp, con, map_id, by_name)
+
+            except:
+                con.rollback()
+                raise
+            con.commit()
+
+            progress(
                     f"[{selected_index}/{len(selected_maps)}] Loaded {marker} "
                     f"as map_id={map_id} in "
                     f"{time.perf_counter() - phase_started:.1f}s."
                 )
 
-            # The crossing flags are a cache of line_special_defs, so they
+                # The crossing flags are a cache of line_special_defs, so they
             # are refreshed once every map is in -- both the ones just loaded
             # and any that were already there when the catalogue changed.
             with conn:
