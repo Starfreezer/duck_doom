@@ -547,12 +547,12 @@ def _split_statements(sql: str):
 
 
 
-def insert_wad(cur, wad_type: str, wad_path: str) -> int:
-    cur.execute(
-        "INSERT INTO wads (wad_type, wad_path) VALUES (%s, %s) RETURNING wad_id;",
-        (wad_type, os.path.abspath(wad_path)),
+def insert_wad(con, wad_type: str, wad_path: str) -> int:
+    con.execute(
+        "INSERT INTO wads (wad_type, wad_path) VALUES (?, ?) RETURNING wad_id;",
+        [wad_type, os.path.abspath(wad_path)],
     )
-    return cur.fetchone()[0]
+    return con.fetchone()[0]
 
 
 LOADER_MAP_TABLES = (
@@ -847,7 +847,7 @@ def load_sprites(fp, cur, lumps):
     cur.execute("TRUNCATE render_things;")
     return _load_sprites(fp, cur, lumps)
 
-
+# TODO: HERE
 def load_textures(fp, cur, lumps, map_names=()):
     """Populate wall, flat, COLORMAP, and sprite data from the WAD.
     Silently skips if the WAD has no texture lumps (e.g. a map-only PWAD)."""
