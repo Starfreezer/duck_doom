@@ -357,7 +357,7 @@ CREATE TABLE IF NOT EXISTS colormap_rgb (
 -- dimensions vary, so walltex_meta stores width/height for UV wrapping plus
 -- one row-major palette-index byte per texel.
 -- NOTE: Was walltex_meta
-CREATE TABLE IF NOT EXISTS walltetxure_columns (
+CREATE TABLE IF NOT EXISTS wall_tetxure_columns (
   name   TEXT,
   width  INT NOT NULL,
   height INT NOT NULL,
@@ -367,9 +367,12 @@ CREATE TABLE IF NOT EXISTS walltetxure_columns (
 );
 
 -- Flats are always packed 64x64 row-major palette-index bitmaps.
-CREATE TABLE IF NOT EXISTS flat_textures (
-  name TEXT PRIMARY KEY,
-  palette_indices BYTEA NOT NULL
+-- NOTE WAS flat_textures
+CREATE TABLE IF NOT EXISTS flat_texture_rows (
+  name TEXT,
+  row INT NOT NULL,
+  palette_indices UTINYINT[],
+  PRIMARY KEY (name,row)
 );
 
 CREATE TABLE IF NOT EXISTS sprite_frames (
