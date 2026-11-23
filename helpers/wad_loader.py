@@ -11,7 +11,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-
+# TODO: Adapt loader functions
 LE = "<"  # little-endian struct prefix
 DB_NAME = "duck_doom.db"
 DEFAULT_SCHEMA = Path(__file__).resolve().parent / "sql" / "schema.sql"
@@ -1241,7 +1241,7 @@ def main():
                 )
 
             # The crossing flags are a cache of line_special_defs, so they
-            # are refreshed once every map is in.
+            # are refreshed once every map is in the DB.
             con.begin()
             try:
                 progress("Stamping line special flags...")
