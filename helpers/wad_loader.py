@@ -1169,15 +1169,10 @@ def load_map(fp, cur, map_id: int, by_name: Dict[str, Dict]):
 # -------------------------
 
 def main():
-    ap = argparse.ArgumentParser(description="Load classic DOOM WAD maps into PostgreSQL.")
+    ap = argparse.ArgumentParser(description="Load classic DOOM WAD maps into DuckDB.")
     ap.add_argument("wad", help="Path to IWAD/PWAD file")
     ap.add_argument("maps", nargs="*", help="Optional map names to load (e.g., MAP01 E1M1)")
-    ap.add_argument(
-        "--schema",
-        default=DEFAULT_SCHEMA,
-        help="Schema path (default: sql/schema.sql; applied idempotently)",
-    )
-    ap.add_argument("--db",default=DB_NAME,help="DudkDB Database File")
+    ap.add_argument("--db", default=DB_NAME, help="DuckDB database file")
 
     args = ap.parse_args()
 
@@ -1200,74 +1195,68 @@ def main():
         progress("Connecting to the database...")
         con = duckdb.connect(args.db)
         progress("Connected.")
-         
 
-        con.begin()
         try:
-            # CedarDB requires CREATE INDEX outside a transaction.
-            phase_started = time.perf_counter()
-            progress("Installing the SQL game-tic runtime...")
-            # Insert WAD row and get wad_id
-            wad_id = insert_wad(con, wad_type, args.wad)
-            progress(f"Created WAD record {wad_id}; loading global assets...")
-
-            # Load WAD-global textures (flats + composited wall textures)
-            load_textures(fp, con, lumps, selected_maps)
-        except:
-            con.rollback()
-            raise
-        con.commit()
-        progress("Global assets committed.")
-
-            # Process each map in its own transaction for clean rollbacks
-        selected_index = 0
-        for i, L in enumerate(lumps):
-            if not _is_map_marker(L["name"]):
-                continue
-            marker, by_name = _gather_map_lumps(lumps, i)
-            if requested_maps and marker.upper() not in requested_maps:
-                continue
-
-            selected_index += 1
-            phase_started = time.perf_counter()
-            progress(
-                f"[{selected_index}/{len(selected_maps)}] Loading map {marker}..."
-            )
             con.begin()
             try:
-                map_id = insert_map(con, wad_id, marker)
-                load_map(fp, con, map_id, by_name)
+                wad_id = insert_wad(con, wad_type, args.wad)
+                progress(f"Created WAD record {wad_id}; loading global assets...")
 
+                # Load WAD-global textures (flats + composited wall textures)
+                load_textures(fp, con, lumps, selected_maps)
             except:
                 con.rollback()
                 raise
             con.commit()
+            progress("Global assets committed.")
 
-            progress(
+            # Process each map in its own transaction for clean rollbacks just in case
+            selected_index = 0
+            for i, L in enumerate(lumps):
+                if not _is_map_marker(L["name"]):
+                    continue
+                marker, by_name = _gather_map_lumps(lumps, i)
+                if requested_maps and marker.upper() not in requested_maps:
+                    continue
+
+                selected_index += 1
+                phase_started = time.perf_counter()
+                progress(
+                    f"[{selected_index}/{len(selected_maps)}] Loading map {marker}..."
+                )
+
+                con.begin()
+                try:
+                    map_id = insert_map(con, wad_id, marker)
+                    load_map(fp, con, map_id, by_name)
+                except:
+                    con.rollback()
+                    raise
+                con.commit()
+
+                progress(
                     f"[{selected_index}/{len(selected_maps)}] Loaded {marker} "
                     f"as map_id={map_id} in "
                     f"{time.perf_counter() - phase_started:.1f}s."
                 )
 
-                # The crossing flags are a cache of line_special_defs, so they
-            # are refreshed once every map is in -- both the ones just loaded
-            # and any that were already there when the catalogue changed.
-            with conn:
-                with conn.cursor() as cur:
-                    progress("Stamping line special flags...")
-                    stamp_line_specials(cur)
-                    progress("Refreshing derived geometry...")
-                    refresh_derived(cur)
+            # The crossing flags are a cache of line_special_defs, so they
+            # are refreshed once every map is in.
+            con.begin()
+            try:
+                progress("Stamping line special flags...")
+                run_sql(con, "sql/loader/stamp_line_specials.sql")
 
-            # Leave the optimizer with fresh statistics. Without them the
-            # game tic plans badly -- measured at 8.4 ms per tic against
-            # 2.5 ms after ANALYZE -- and the tic runs 35 times a second, so
-            # the renderer loses that time. Costs about 0.1 s here.
+                progress("Refreshing derived geometry...")
+                run_sql(con, "sql/loader/materialize_import_tables.sql")
+            except:
+                con.rollback()
+                raise
+            con.commit()
+
+            # Leave the optimizer with fresh statistics.
             progress("Refreshing optimizer statistics...")
-            conn.autocommit = True
-            with conn.cursor() as cur:
-                cur.execute("ANALYZE")
-            conn.autocommit = False
+            con.execute("ANALYZE")
 
             progress(
                 f"Import complete: {selected_index} maps loaded in "
@@ -1275,7 +1264,7 @@ def main():
             )
 
         finally:
-            conn.close()
+            con.close()
 
 
 if __name__ == "__main__":
