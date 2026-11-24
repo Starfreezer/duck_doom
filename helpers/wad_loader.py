@@ -601,7 +601,7 @@ def _per_map_delete_order(cur):
 def clear_map(cur, map_id: int) -> None:
     """Drop everything this loader owns for a map, children first."""
     for table in _per_map_delete_order(cur):
-        cur.execute(f"DELETE FROM {table} WHERE map_id = %s", (map_id,))
+        cur.execute(f"DELETE FROM {table} WHERE map_id = ?", (map_id,))
 
 
 def insert_map(con, wad_id: int, name: str) -> int:
@@ -628,7 +628,7 @@ def insert_map(con, wad_id: int, name: str) -> int:
     if music_name is not None:
         con.execute(
             """INSERT INTO map_music (map_id,music_name)
-               SELECT %s,%s FROM music_assets WHERE name=?
+               SELECT ?,? FROM music_assets WHERE name=?
                ON CONFLICT (map_id) DO UPDATE
                SET music_name=EXCLUDED.music_name""",
             (map_id, music_name, music_name),
