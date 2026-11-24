@@ -139,9 +139,9 @@ def load_ui_patches(fp, con, lumps):
 
 
 
-def load_sounds(fp, cur, lumps):
+def load_sounds(fp, con, lumps):
     """Load the last occurrence of every Doom DMX DS* sound as a WAV."""
-    cur.execute("TRUNCATE sound_assets;")
+    con.execute("TRUNCATE sound_assets;")
 
     # WAD lookup semantics are last-lump-wins. Registered/Ultimate IWADs can
     # contain duplicate DS names, so keying the decoded rows by name matters.
@@ -166,16 +166,13 @@ def load_sounds(fp, cur, lumps):
             wav_file.setsampwidth(1)
             wav_file.setframerate(sample_rate)
             wav_file.writeframes(samples)
-        rows[name] = (name, psycopg2.Binary(wav_buffer.getvalue()), len(samples))
+        rows[name] = (name,(wav_buffer.getvalue()), len(samples))
 
     if rows:
-        execute_values(
-            cur,
-            """INSERT INTO sound_assets (name, wav_data)
-               VALUES %s""",
-            [(name, wav_data) for name, wav_data, _ in rows.values()],
-            page_size=200,
-        )
+        con.executemany(
+        """INSERT INTO sound_assets (name, wav_data)
+           VALUES (?,?)""",
+        [(name, wav_data) for name, wav_data, _ in rows.values()])
         total_samples = sum(row[2] for row in rows.values())
     return len(rows), total_samples
 
@@ -976,14 +973,14 @@ def load_textures(fp, con, lumps, map_names=()):
 
 
     progress("Decoding and loading status-bar patches...")
-    n_ui_patches, ui_skipped = load_ui_patches(fp, con, lumps)
+    n_ui_patches, ui_skipped = load_ui_patches(fp, con, lumps) # Done
     progress(f"Loaded {n_ui_patches} status-bar patches.")
     if ui_skipped:
         progress(f"  WARNING: {len(ui_skipped)} UI patches are not in this WAD "
                  f"and will render as holes: {', '.join(ui_skipped)}")
 
     progress("Decoding and loading Doom sound effects...")
-    n_sounds, n_sound_samples = load_sounds(fp, cur, lumps)
+    n_sounds, n_sound_samples = load_sounds(fp, con, lumps) #WIP
     progress(
         f"Loaded {n_sounds} sound effects ({n_sound_samples} PCM samples)."
     )
