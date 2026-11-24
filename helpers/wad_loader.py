@@ -952,13 +952,28 @@ def load_textures(fp, con, lumps, map_names=()):
             fp.seek(l["ofs"])
             raw = fp.read(4096)
             name = l["name"]
-            flat_rows.append((name, psycopg2.Binary(raw)))
+            flat_rows.append((name, bytes(raw)))
             n_flats += 1
+
     progress(f"Loading {n_flats} packed flats ({n_flats * 4096} pixels)...")
-    execute_values(cur,
-        """INSERT INTO flat_textures
-           (name, palette_indices) VALUES %s""",
-        flat_rows, page_size=500)
+    # Same as above we simply transform the already correct version into our new representation
+    # Will also make it easiert to change later
+    flat_row_data = []
+    for name, raw in flat_rows:
+        for row in range(64):
+            palette_indices = list(
+                raw[row * 64:(row + 1) * 64]
+            )
+            flat_row_data.append((name, row, palette_indices))
+
+    if flat_row_data:
+        con.executemany(
+            """INSERT INTO flat_texture_rows
+               (name, row, palette_indices)
+               VALUES (?, ?, ?)""",
+            flat_row_data,
+        )
+
 
     progress("Decoding and loading status-bar patches...")
     n_ui_patches, ui_skipped = load_ui_patches(fp, cur, lumps)
