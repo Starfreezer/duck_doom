@@ -23,11 +23,10 @@ CREATE OR REPLACE TYPE sound_cue AS ENUM ('sight', 'active', 'pain', 'death', 'x
 CREATE OR REPLACE TYPE ammo_kind AS ENUM ('bullets', 'shells', 'cells', 'rockets');
 CREATE OR REPLACE TYPE bsp_child AS ENUM ('NODE', 'SSECTOR');
 
-
-CREATE OR REPLACE SEQUENCE wad_id_seq START 1;
-CREATE OR REPLACE SEQUENCE map_id_seq START 1; 
-CREATE OR REPLACE SEQUENCE sound_id_seq START 1;
-CREATE OR REPLACE SEQUENCE mp_input_id_seq START 1;
+CREATE SEQUENCE IF NOT EXISTS wad_id_seq START 1;
+CREATE SEQUENCE IF NOT EXISTS map_id_seq START 1;
+CREATE SEQUENCE IF NOT EXISTS sound_id_seq START 1;
+CREATE SEQUENCE IF NOT EXISTS mp_input_id_seq START 1;
 
 CREATE TABLE IF NOT EXISTS wads (
   wad_id        INTEGER PRIMARY KEY DEFAULT nextval('wad_id_seq'),
@@ -193,7 +192,7 @@ JOIN sidedefs r ON r.map_id = ld.map_id AND r.id = ld.right_sd_id
 JOIN sidedefs l ON l.map_id = ld.map_id AND l.id = ld.left_sd_id
 WITH NO DATA;
 */
-CREATE OR REPLACE TABLE sector_adjacency (
+CREATE TABLE IF NOT EXISTS sector_adjacency (
     map_id INTEGER,
     linedef_id INTEGER,
     sector_id INTEGER,
@@ -222,7 +221,7 @@ LEFT JOIN sidedefs ls ON ls.map_id=ld.map_id AND ls.id=ld.left_sd_id
 WITH NO DATA;
 */
 
-CREATE OR REPLACE TABLE linedef_geom (
+CREATE TABLE IF NOT EXISTS linedef_geom (
     map_id INTEGER,
     linedef_id INTEGER,
     x1 INTEGER,
@@ -264,7 +263,7 @@ CROSS JOIN LATERAL generate_series(1, w.depth) AS g(d)
 WHERE w.child_kind='SSECTOR'
 WITH NO DATA;
 */
-CREATE OR REPLACE TABLE node_path_steps (
+CREATE TABLE IF NOT EXISTS node_path_steps (
     map_id     INTEGER NOT NULL,
     ssector_id INTEGER NOT NULL,
     depth      INTEGER NOT NULL,
@@ -427,7 +426,7 @@ FROM ui_patch_pixels WHERE name LIKE 'ST%'
 WITH NO DATA;
 */
 
-CREATE OR REPLACE TABLE ui_hud_pixels (
+CREATE TABLE IF NOT EXISTS ui_hud_pixels (
     name          VARCHAR NOT NULL,
     dx            INTEGER NOT NULL,
     dy            INTEGER NOT NULL,
@@ -463,7 +462,7 @@ JOIN colormap_rgb cm
 WHERE c.rn=1
 WITH NO DATA;
 */
-CREATE OR REPLACE TABLE ui_static_pixels (
+CREATE TABLE IF NOT EXISTS ui_static_pixels (
     x             INTEGER NOT NULL,
     y             INTEGER NOT NULL,
     rgb           BLOB NOT NULL,

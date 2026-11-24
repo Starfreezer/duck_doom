@@ -7,7 +7,6 @@ import re
 import struct
 import time
 import wave
-from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -20,8 +19,28 @@ def run_sql(con, path):
     sql = Path(path).read_text(encoding="utf-8")
     con.execute(sql)
 
+def run_map_sql(con, path, map_id):
+    sql = Path(path).read_text(encoding="utf-8")
+    sql = sql.replace("$MAP_ID", str(int(map_id)))
+    con.execute(sql)
+
 def progress(message: str):
     print(f"[wad-loader] {message}", flush=True)
+
+# Materializing helpers
+def materialize_render_segs(con, map_id):
+    run_map_sql(
+        con,
+        "sql/loader/materialize_render_segs.sql",
+        map_id,
+
+    )
+def materialize_render_things(con, map_id):
+    run_map_sql(
+        con,
+        "sql/loader/materialize_render_things.sql",
+        map_id,
+    )
 
 
 # The real vanilla status bar: background, big red digit font (health/armor),
@@ -341,7 +360,7 @@ def sky_lump_for_map(map_name):
         return "SKY1" if number < 12 else "SKY2" if number < 21 else "SKY3"
     return None
 
-
+'''
 def render_music(midis):
     """{name: midi} -> {name: ogg or None}, rendered across the cores."""
     if not midis:
@@ -358,7 +377,7 @@ def render_music(midis):
             except Exception:
                 out[name] = None
     return out
-
+'''
 ''' NOTE I ajusted the music functions using AI for now since i did not look 
     into how it really works yet. 
     Ai summary below
@@ -566,37 +585,43 @@ LOADER_MAP_TABLES = (
     "sectors", "segs", "sidedefs", "ssectors", "things", "vertexes",
 )
 
-
-def _per_map_delete_order(cur):
+def _per_map_delete_order(con):
     """LOADER_MAP_TABLES, children before the parents they reference."""
-    cur.execute(
-        """SELECT tc.table_name, ccu.table_name
-           FROM information_schema.table_constraints tc
-           JOIN information_schema.constraint_column_usage ccu
-             ON ccu.constraint_name = tc.constraint_name
-           WHERE tc.constraint_type = 'FOREIGN KEY'
-             AND tc.table_schema = 'public'
-           GROUP BY 1, 2"""
+    con.execute(
+        """
+        SELECT tc.table_name, ccu.table_name
+        FROM information_schema.table_constraints tc
+        JOIN information_schema.constraint_column_usage ccu
+          ON ccu.constraint_catalog = tc.constraint_catalog
+         AND ccu.constraint_schema = tc.constraint_schema
+         AND ccu.constraint_name = tc.constraint_name
+        WHERE tc.constraint_type = 'FOREIGN KEY'
+          AND tc.table_schema = current_schema()
+        GROUP BY 1, 2
+        """
     )
+
     tables = set(LOADER_MAP_TABLES)
     parents = {t: set() for t in tables}
-    for child, parent in cur.fetchall():
+
+    for child, parent in con.fetchall():
         if child in tables and parent in tables and child != parent:
             parents[child].add(parent)
-    # Emit a table once nothing still queued references it, so a child always
-    # lands before the parent it points at -- the order a DELETE needs.
+
     ordered, remaining = [], dict(parents)
     while remaining:
         referenced = {p for t in remaining for p in parents[t]}
         free = sorted(t for t in remaining if t not in referenced)
-        if not free:                      # a cycle would hang the loop
+
+        if not free:
             ordered.extend(sorted(remaining))
             break
+
         ordered.extend(free)
         for t in free:
             del remaining[t]
-    return ordered
 
+    return ordered
 
 def clear_map(cur, map_id: int) -> None:
     """Drop everything this loader owns for a map, children first."""
@@ -851,7 +876,7 @@ def load_sprites(fp, con, lumps):
     return _load_sprites(fp, con, lumps)
 
 # TODO: HERE
-def load_textures(fp, con, lumps, map_names=()):
+def load_textures(fp, con, lumps):
     """Populate wall, flat, COLORMAP, and sprite data from the WAD.
     Silently skips if the WAD has no texture lumps (e.g. a map-only PWAD)."""
     lmap = _lump_map(lumps)
@@ -1151,20 +1176,32 @@ def load_map(fp, con, map_id: int, by_name: Dict[str, Dict]):
         rows = _rows_from_lump(fp, by_name["SEGS"], "HHhHhh", 12)
         data = [(idx, map_id, v1, v2, angle, ld, dir_, off_)
                 for idx, (v1, v2, angle, ld, dir_, off_) in enumerate(rows)]
+        '''
         execute_values(con,
             "INSERT INTO segs (id, map_id, v1_id, v2_id, angle, linedef_id, direction, offs) VALUES %s",
             data, page_size=1000
         )
+        '''
+        con.executemany("""
+            INSERT INTO segs (id, map_id, v1_id, v2_id, angle, linedef_id, direction, offs)
+            VALUES(?,?,?,?,?,?,?,?)
+        """,data)
 
     # SSECTORS
     if "SSECTORS" in by_name:
         rows = _rows_from_lump(fp, by_name["SSECTORS"], "HH", 4)
         data = [(idx, map_id, cnt, first)
                 for idx, (cnt, first) in enumerate(rows)]
+        '''
         execute_values(con,
             "INSERT INTO ssectors (id, map_id, seg_count, first_seg_id) VALUES %s",
             data, page_size=1000
         )
+        '''
+        con.executemany("""
+            INSERT INTO ssectors (id,map_id,seg_count,first_seg_id)
+            VALUES(?,?,?,?)
+        """,data)
 
     # --- NODES (relational children) ---
     if "NODES" in by_name:
@@ -1199,10 +1236,18 @@ def load_map(fp, con, map_id: int, by_name: Dict[str, Dict]):
             children_data.append((map_id, idx, 'L', lk, lnode, lssec, ltop, lbot, lleft, lright))
 
         # bulk insert
+        '''
         execute_values(con,
             "INSERT INTO nodes (id, map_id, x, y, dx, dy) VALUES %s",
             nodes_data, page_size=1000
         )
+        '''
+        con.executemany("""
+            INSERT INTO nodes (id, map_id, x, y, dx, dy)
+            VALUES(?,?,?,?,?,?)
+        """,nodes_data)
+
+        '''
         execute_values(con,
             """INSERT INTO node_children
             (map_id, node_id, side, child_kind, child_node_id, child_ssector_id,
@@ -1210,33 +1255,55 @@ def load_map(fp, con, map_id: int, by_name: Dict[str, Dict]):
             VALUES %s""",
             children_data, page_size=1000
         )
+        '''
+        con.executemany("""
+            INSERT INTO node_children
+            (map_id, node_id, side, child_kind, child_node_id, child_ssector_id,
+                bbox_top, bbox_bottom, bbox_left, bbox_right)
+            VALUES(?,?,?,?,?,?,?,?,?,?)
+        """,children_data)
 
 
     # REJECT
     if "REJECT" in by_name:
-        data = _slice_bytes(fp, by_name["REJECT"]["ofs"], by_name["REJECT"]["size"])
-        con.execute(
-            "INSERT INTO reject_lumps (map_id, data) VALUES (%s, %s) ON CONFLICT (map_id) DO UPDATE SET data = EXCLUDED.data;",
-            (map_id, psycopg2.Binary(data)),
+        data = _slice_bytes(
+            fp,
+            by_name["REJECT"]["ofs"],
+            by_name["REJECT"]["size"],
         )
+        con.execute(
+            """INSERT INTO reject_lumps (map_id, data)
+               VALUES (?, ?)
+               ON CONFLICT (map_id) DO UPDATE
+               SET data = EXCLUDED.data""",
+            (map_id, data),
+        )
+
 
     # BLOCKMAP
     if "BLOCKMAP" in by_name:
-        data = _slice_bytes(fp, by_name["BLOCKMAP"]["ofs"], by_name["BLOCKMAP"]["size"])
+        data = _slice_bytes(
+            fp,
+            by_name["BLOCKMAP"]["ofs"],
+            by_name["BLOCKMAP"]["size"],
+        )
+
         if len(data) >= 8:
             origin_x, origin_y, cols, rows = _unpack("hhhh", data[:8])
         else:
             origin_x = origin_y = cols = rows = 0
+
         con.execute(
-            """INSERT INTO blockmaps (map_id, origin_x, origin_y, cols, rows, payload)
-               VALUES (%s, %s, %s, %s, %s, %s)
+            """INSERT INTO blockmaps
+               (map_id, origin_x, origin_y, cols, rows, payload)
+               VALUES (?, ?, ?, ?, ?, ?)
                ON CONFLICT (map_id) DO UPDATE
                SET origin_x = EXCLUDED.origin_x,
                    origin_y = EXCLUDED.origin_y,
                    cols = EXCLUDED.cols,
                    rows = EXCLUDED.rows,
-                   payload = EXCLUDED.payload;""",
-            (map_id, origin_x, origin_y, cols, rows, psycopg2.Binary(data)),
+                   payload = EXCLUDED.payload""",
+            (map_id, origin_x, origin_y, cols, rows, data),
         )
 
     progress("  Materializing renderer segment cache...")
@@ -1284,7 +1351,7 @@ def main():
                 progress(f"Created WAD record {wad_id}; loading global assets...")
 
                 # Load WAD-global textures (flats + composited wall textures)
-                load_textures(fp, con, lumps, selected_maps)
+                load_textures(fp, con, lumps)
             except:
                 con.rollback()
                 raise
