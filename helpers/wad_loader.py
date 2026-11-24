@@ -85,10 +85,10 @@ UI_PATCH_NAMES = (
 )
 
 
-def load_ui_patches(fp, cur, lumps):
+def load_ui_patches(fp, con, lumps):
     """Decode the real status-bar patches (STBAR/STTNUM/STFST/...) verbatim."""
-    cur.execute("TRUNCATE ui_patches;")
-    cur.execute("TRUNCATE ui_patch_pixels;")
+    con.execute("TRUNCATE ui_patches;")
+    con.execute("TRUNCATE ui_patch_pixels;")
 
     lmap = {l["name"]: l for l in lumps}
     rows = []
@@ -118,25 +118,25 @@ def load_ui_patches(fp, cur, lumps):
                         pixel_rows.append((name, u, v, palette_index))
         rows.append((
             name, width, height, left, top,
-            psycopg2.Binary(bytes(pixels)), psycopg2.Binary(bytes(mask)),
+            (bytes(pixels)),(bytes(mask)),
         ))
-
     if rows:
-        execute_values(
-            cur,
+        con.executemany(
             """INSERT INTO ui_patches
                (name, width, height, left_offset, top_offset, pixels, mask)
-               VALUES %s""",
-            rows, page_size=100,
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            rows,
         )
-        execute_values(
-            cur,
+    if pixel_rows:
+        con.executemany(
             """INSERT INTO ui_patch_pixels
-               (name, dx, dy, palette_index) VALUES %s""",
-            pixel_rows, page_size=5000,
+               (name, dx, dy, palette_index)
+               VALUES (?, ?, ?, ?)""",
+            pixel_rows,
         )
-        materialize_ui_pixels(cur)
+
     return len(rows), skipped
+
 
 
 def load_sounds(fp, cur, lumps):
@@ -976,7 +976,7 @@ def load_textures(fp, con, lumps, map_names=()):
 
 
     progress("Decoding and loading status-bar patches...")
-    n_ui_patches, ui_skipped = load_ui_patches(fp, cur, lumps)
+    n_ui_patches, ui_skipped = load_ui_patches(fp, con, lumps)
     progress(f"Loaded {n_ui_patches} status-bar patches.")
     if ui_skipped:
         progress(f"  WARNING: {len(ui_skipped)} UI patches are not in this WAD "
