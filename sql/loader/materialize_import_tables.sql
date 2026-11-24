@@ -1,7 +1,6 @@
 -- Refresh the DuckDB tables that replace CedarDB/PostgreSQL materialized views.
 -- All MATERIALIZE VIEW of the CedarDB implementation was moved here 
 
-BEGIN TRANSACTION;
 
 -- sector_adjacency
 -- Which sectors touch which, represented as a directed edge list both ways.
@@ -207,5 +206,4 @@ JOIN colormap_rgb cm
  AND cm.palette_index = c.palette_index
 WHERE c.rn = 1;
 
-COMMIT;
 
