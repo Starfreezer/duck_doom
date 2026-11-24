@@ -357,7 +357,7 @@ CREATE TABLE IF NOT EXISTS colormap_rgb (
 -- dimensions vary, so walltex_meta stores width/height for UV wrapping plus
 -- one row-major palette-index byte per texel.
 -- NOTE: Was walltex_meta
-CREATE TABLE IF NOT EXISTS wall_tetxure_columns (
+CREATE TABLE IF NOT EXISTS wall_texture_columns (
   name   TEXT,
   width  INT NOT NULL,
   height INT NOT NULL,
