@@ -848,7 +848,7 @@ def load_sprites(fp, cur, lumps):
     return _load_sprites(fp, cur, lumps)
 
 # TODO: HERE
-def load_textures(fp, cur, lumps, map_names=()):
+def load_textures(fp, con, lumps, map_names=()):
     """Populate wall, flat, COLORMAP, and sprite data from the WAD.
     Silently skips if the WAD has no texture lumps (e.g. a map-only PWAD)."""
     lmap = _lump_map(lumps)
@@ -865,8 +865,8 @@ def load_textures(fp, cur, lumps, map_names=()):
         f"Decoded {len(patch_cache)} patches and {len(texdefs)} wall textures."
     )
 
-    cur.execute("""TRUNCATE walltex_meta;
-                   TRUNCATE flat_textures;
+    con.execute("""TRUNCATE walltexure_columns;
+      con             TRUNCATE flat_texture_rows;
                    TRUNCATE colormap_rgb;""")
 
     palettes = _load_palettes(fp, lmap) or [palette]
@@ -880,15 +880,14 @@ def load_textures(fp, cur, lumps, map_names=()):
         ]
     progress(f"Loading {len(colormap_rows)} COLORMAP entries...")
     colormap_rows = [
-        row + (psycopg2.Binary(bytes(row[4:7])),)
+        row + ((bytes(row[4:7])),)
         for row in colormap_rows
     ]
-    execute_values(
-        cur,
-        """INSERT INTO colormap_rgb
-           (pal, level, palette_index, mapped_index, r, g, b, rgb) VALUES %s""",
-        colormap_rows,
-        page_size=2000,
+    con.executemany(
+    """INSERT INTO colormap_rgb
+       (pal, level, palette_index, mapped_index, r, g, b, rgb)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+    colormap_rows,
     )
     # --- Wall textures: one packed palette-index BYTEA per texture ---
     progress(f"Compositing and loading {len(texdefs)} wall textures...")
