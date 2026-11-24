@@ -890,6 +890,7 @@ def load_textures(fp, con, lumps, map_names=()):
     colormap_rows,
     )
     # --- Wall textures: one packed palette-index BYTEA per texture ---
+        # --- Wall textures: composite first, then split into columns ---
     progress(f"Compositing and loading {len(texdefs)} wall textures...")
     meta_rows = []
     n_wall_px = 0
@@ -915,14 +916,29 @@ def load_textures(fp, con, lumps, map_names=()):
                         ty = oy + td + row
                         if 0 <= ty < h:
                             tex[ty * w + tx] = palette_index
-        meta_rows.append((name, w, h, psycopg2.Binary(bytes(tex))))
+        meta_rows.append((name, w, h, bytes(tex)))
         n_wall_px += len(tex)
         if texture_index % 25 == 0 or texture_index == len(texdefs):
             progress(f"Wall textures: {texture_index}/{len(texdefs)} complete.")
-    execute_values(cur,
-        """INSERT INTO walltex_meta
-           (name, width, height, palette_indices) VALUES %s""",
-        meta_rows, page_size=500)
+    
+    # We transform to the original cedarDB array to ensure correctness.
+    progress(f"Transforming Wall textures into col based representation")
+    wall_rows = []
+    for name, w, h, tex in meta_rows:
+        for col in range(w):
+            palette_indices = [
+                tex[row * w + col]
+                for row in range(h)
+            ]
+            wall_rows.append((name, w, h, col, palette_indices))
+
+    if wall_rows:
+        con.executemany(
+            """INSERT INTO wall_texture_columns
+               (name, width, height, col, palette_indices)
+               VALUES (?, ?, ?, ?, ?)""",
+            wall_rows,
+        )
 
     # --- Flats: one packed 64x64 palette-index BYTEA per lump ---
     names = [l["name"] for l in lumps]
