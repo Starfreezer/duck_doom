@@ -1037,7 +1037,7 @@ def load_map(fp, con, map_id: int, by_name: Dict[str, Dict]):
             data, page_size=1000
         )
         '''
-        con.executemany("INSERT INTO vertexes (id,map_id,x,y) VALUES ?",data)
+        con.executemany("INSERT INTO vertexes (id,map_id,x,y) VALUES (?,?,?,?)",data)
 
     # SECTORS
     if "SECTORS" in by_name:
@@ -1070,7 +1070,7 @@ def load_map(fp, con, map_id: int, by_name: Dict[str, Dict]):
             spawn_floor_height, spawn_ceil_height, spawn_floor_tex,
             floor_tex, ceil_tex, light_level, spawn_light_level,
             special, tag)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
         """,data)
 
     # SIDEDEFS
@@ -1087,12 +1087,20 @@ def load_map(fp, con, map_id: int, by_name: Dict[str, Dict]):
             mid = _nullable_tex(raw[off + 20:off + 28])
             sector_id, = _unpack("h", raw[off + 28:off + 30])
             data.append((idx, map_id, x_off, y_off, up, low, mid, sector_id))
+        '''
         execute_values(con,
             """INSERT INTO sidedefs
                (id, map_id, x_offset, y_offset, upper_tex, lower_tex, mid_tex, sector_id)
                VALUES %s""",
             data, page_size=1000
         )
+        '''
+        con.executemany("""
+            INSERT INTO sidedefs (id,map_id,x_offset,y_offset,upper_tex,lower_tex,
+            mid_tex,sector_id)
+            VALUES(?,?,?,?,?,?,?,?)
+                        """,data)
+
 
     # LINEDEFS
     if "LINEDEFS" in by_name:
@@ -1102,18 +1110,27 @@ def load_map(fp, con, map_id: int, by_name: Dict[str, Dict]):
             right_sd = -1 if right_sd == 0xFFFF else right_sd
             left_sd = -1 if left_sd == 0xFFFF else left_sd
             data.append((idx, map_id, v1, v2, flags, special, tag, right_sd, left_sd))
+        '''
         execute_values(con,
             """INSERT INTO linedefs
                (id, map_id, v1_id, v2_id, flags, special, tag, right_sd_id, left_sd_id)
                VALUES %s""",
             data, page_size=1000
         )
+        '''
+        con.executemany(
+                """
+                INSERT INTO linedefs 
+                (id,map_id,v1_id,v2_id,flags,special,tag,right_sd_id,left_sd_id)
+                VALUES(?,?,?,?,?,?,?,?,?)
+                """, data)
 
     # THINGS
     if "THINGS" in by_name:
         rows = _rows_from_lump(fp, by_name["THINGS"], "hhhhH", 10)
         data = [(idx, map_id, x, y, angle, typ, flags, x, y, angle)
                 for idx, (x, y, angle, typ, flags) in enumerate(rows)]
+        '''
         execute_values(con,
             """INSERT INTO things
                (id, map_id, x, y, angle, type, flags,
@@ -1121,6 +1138,13 @@ def load_map(fp, con, map_id: int, by_name: Dict[str, Dict]):
                VALUES %s""",
             data, page_size=1000
         )
+        '''
+        con.executemany("""
+            INSERT INTO things 
+            (id,map_id,x,y,angle,type,flags,
+            spawn_x,spawn_y,spawn_angle)
+            VALUES(?,?,?,?,?,?,?,?,?,?)
+        """,data)
 
     # SEGS
     if "SEGS" in by_name:
