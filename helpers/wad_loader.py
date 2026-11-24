@@ -359,11 +359,30 @@ def render_music(midis):
                 out[name] = None
     return out
 
-
-def load_music(fp, cur, lumps, render_audio=True, map_names=()):
+''' NOTE I ajusted the music functions using AI for now since i did not look 
+    into how it really works yet. 
+    Ai summary below
+'''
+# Doom music loading notes:
+# - Keep the original MUS lump bytes and convert them to standard MIDI with
+#   mus_to_midi(); this is the actual Doom music conversion we still need.
+# - DuckDB accepts normal Python bytes directly, so psycopg2.Binary(...) is
+#   no longer necessary.
+# - Replace PostgreSQL execute_values(...) with DuckDB con.executemany(...).
+# - The old optional midi_render step was removed. It only generated an extra
+#   pre-rendered audio format for browser playback and is not required for
+#   MUS -> MIDI conversion.
+# - audio_data and audio_format are therefore stored as NULL for now.
+# - The function still returns (track_count, total_midi_bytes, 0) so the
+#   surrounding loader code can keep the same return-value structure.
+# - The old render_audio and map_names parameters were removed because both
+#   existed only for optional pre-rendered audio generation. render_audio
+#   enabled/disabled that step, while map_names determined which map music
+#   tracks should be rendered. Since we now store all valid MUS tracks as MIDI
+#   and do not render additional audio, neither parameter is needed anymore.
+def load_music(fp, con, lumps):
     """Load MUS originals plus preconverted MIDI and rebuild map selection."""
     rows = {}
-    midis = {}
     for lump in lumps:
         name = lump["name"]
         if not name.startswith("D_") or lump["size"] < 16:
@@ -376,49 +395,37 @@ def load_music(fp, cur, lumps, render_audio=True, map_names=()):
             midi = mus_to_midi(mus)
         except ValueError:
             continue
-        midis[name] = midi
         rows[name] = (
-            name, psycopg2.Binary(mus), psycopg2.Binary(midi), len(midi),
-            None, None, 0,
+            name, mus, midi, len(midi),
         )
 
-    cur.execute("SELECT name FROM maps")
-    known = {name for (name,) in cur.fetchall()} | {n.upper() for n in map_names}
-    wanted = {music_lump_for_map(name) for name in known}
-    wanted &= set(rows)
-    if render_audio and wanted:
-        for name, audio in render_music(
-                {name: midis[name] for name in sorted(wanted)}).items():
-            if audio:
-                head = rows[name]
-                rows[name] = (head[0], head[1], head[2], head[3],
-                              psycopg2.Binary(audio), midi_render.AUDIO_FORMAT,
-                              len(audio))
+    con.execute("TRUNCATE music_assets;")
+    con.execute("TRUNCATE map_music;")
 
-    cur.execute("TRUNCATE music_assets;")
-    cur.execute("TRUNCATE map_music;")
     if rows:
-        execute_values(
-            cur,
+        con.executemany(
             """INSERT INTO music_assets
-                 (name,mus_data,midi_data,audio_data,audio_format) VALUES %s""",
-            [(name, mus, midi, audio, fmt)
-             for name, mus, midi, _, audio, fmt, _ in rows.values()],
-            page_size=100,
+                 (name,mus_data,midi_data,audio_data,audio_format)
+               VALUES (?, ?, ?, ?, ?)""",
+            [(name, mus, midi, None, None)
+             for name, mus, midi, _ in rows.values()],
         )
-    cur.execute("SELECT map_id,name FROM maps")
+
+    con.execute("SELECT map_id,name FROM maps")
     mappings = [
         (map_id, music_lump_for_map(map_name))
-        for map_id, map_name in cur.fetchall()
+        for map_id, map_name in con.fetchall()
     ]
     mappings = [row for row in mappings if row[1] in rows]
+
     if mappings:
-        execute_values(
-            cur, "INSERT INTO map_music (map_id,music_name) VALUES %s",
-            mappings, page_size=100,
+        con.executemany(
+            """INSERT INTO map_music (map_id,music_name)
+               VALUES (?, ?)""",
+            mappings,
         )
-    return (len(rows), sum(row[3] for row in rows.values()),
-            sum(row[6] for row in rows.values()))
+
+    return (len(rows), sum(row[3] for row in rows.values()), 0)
 
 # WAD parsing helpers
 # -------------------------
@@ -501,7 +508,8 @@ def _gather_map_lumps(lumps: List[Dict], start_idx: int) -> Tuple[str, Dict[str,
 # -------------------------
 
 
-
+'''
+Not used anymore, keeping for now just in case
 def _split_statements(sql: str):
     """Split a schema script into single statements."""
     statements, current = [], []
@@ -541,7 +549,7 @@ def _split_statements(sql: str):
         statements.append(tail)
     return statements
 
-
+'''
 
 
 def insert_wad(con, wad_type: str, wad_path: str) -> int:
@@ -596,31 +604,31 @@ def clear_map(cur, map_id: int) -> None:
         cur.execute(f"DELETE FROM {table} WHERE map_id = %s", (map_id,))
 
 
-def insert_map(cur, wad_id: int, name: str) -> int:
-    cur.execute("SELECT map_id FROM maps WHERE name = %s ORDER BY map_id", (name,))
-    existing = [row[0] for row in cur.fetchall()]
+def insert_map(con, wad_id: int, name: str) -> int:
+    con.execute("SELECT map_id FROM maps WHERE name = ? ORDER BY map_id", (name,))
+    existing = [row[0] for row in con.fetchall()]
     for stale in existing[1:]:            # duplicates from before this change
-        clear_map(cur, stale)
-        cur.execute("DELETE FROM maps WHERE map_id = %s", (stale,))
+        clear_map(con, stale)
+        con.execute("DELETE FROM maps WHERE map_id = ?", (stale,))
     if existing:
         map_id = existing[0]
-        clear_map(cur, map_id)
-        cur.execute(
-            "UPDATE maps SET wad_id = %s, sky_texture = %s WHERE map_id = %s",
+        clear_map(con, map_id)
+        con.execute(
+            "UPDATE maps SET wad_id = ?, sky_texture = ? WHERE map_id = ?",
             (wad_id, sky_lump_for_map(name), map_id),
         )
     else:
-        cur.execute(
-            "INSERT INTO maps (wad_id, name, sky_texture) VALUES (%s, %s, %s) "
+        con.execute(
+            "INSERT INTO maps (wad_id, name, sky_texture) VALUES (?, ?, ?) "
             "RETURNING map_id;",
             (wad_id, name, sky_lump_for_map(name)),
         )
-        map_id = cur.fetchone()[0]
+        map_id = con.fetchone()[0]
     music_name = music_lump_for_map(name)
     if music_name is not None:
-        cur.execute(
+        con.execute(
             """INSERT INTO map_music (map_id,music_name)
-               SELECT %s,%s FROM music_assets WHERE name=%s
+               SELECT %s,%s FROM music_assets WHERE name=?
                ON CONFLICT (map_id) DO UPDATE
                SET music_name=EXCLUDED.music_name""",
             (map_id, music_name, music_name),
@@ -762,8 +770,7 @@ def _parse_texture_lump(fp, lmap, lump_name):
         out.append((name, width, height, patches))
     return out
 
-
-def _load_sprites(fp, cur, lumps):
+def _load_sprites(fp, con, lumps):
     """Decode transparent sprite posts and their angle/frame registrations."""
     names = [l["name"] for l in lumps]
     if "S_START" not in names or "S_END" not in names:
@@ -771,8 +778,7 @@ def _load_sprites(fp, cur, lumps):
 
     start, end = names.index("S_START"), names.index("S_END")
     frame_rows = {}
-    lump_rows = {}
-    pixel_count = 0
+    pixel_rows = {}
 
     for lump in lumps[start + 1:end]:
         match = re.match(
@@ -800,49 +806,49 @@ def _load_sprites(fp, cur, lumps):
                 width, height, left, top,
             )
 
-        pixels = bytearray(width * height)
-        mask = bytearray(width * height)
+        lump_pixels = []
         for u, posts in cols.items():
             for top_delta, post_pixels in posts:
                 for row, palette_index in enumerate(post_pixels):
                     v = top_delta + row
                     if 0 <= v < height:
-                        offset = v * width + u
-                        pixels[offset] = palette_index
-                        mask[offset] = 1
-                        pixel_count += 1
-        lump_rows[lump["name"]] = (
-            lump["name"], psycopg2.Binary(bytes(pixels)),
-            psycopg2.Binary(bytes(mask)),
+                        lump_pixels.append((
+                            lump["name"], u, v, palette_index,
+                        ))
+        pixel_rows[lump["name"]] = lump_pixels
+
+    pixels = [
+        row
+        for lump_pixels in pixel_rows.values()
+        for row in lump_pixels
+    ]
+
+    if pixels:
+        con.executemany(
+            """INSERT INTO sprite_pixels
+               (lump_name, x, y, palette_index)
+               VALUES (?, ?, ?, ?)""",
+            pixels,
         )
 
-    if lump_rows:
-        execute_values(
-            cur,
-            """INSERT INTO sprite_lumps (lump_name, pixels, mask)
-               VALUES %s""",
-            list(lump_rows.values()),
-            page_size=200,
-        )
     if frame_rows:
-        execute_values(
-            cur,
+        con.executemany(
             """INSERT INTO sprite_frames
                (sprite, frame, rotation, lump_name, flipped,
                 width, height, left_offset, top_offset)
-               VALUES %s""",
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             list(frame_rows.values()),
-            page_size=2000,
         )
-    return len(lump_rows), pixel_count
 
+    return len(pixel_rows), len(pixels)
 
-def load_sprites(fp, cur, lumps):
+def load_sprites(fp, con, lumps):
     """Refresh sprite-only assets without rebuilding wall/flat textures."""
-    cur.execute("TRUNCATE sprite_frames;")
-    cur.execute("TRUNCATE sprite_lumps;")
-    cur.execute("TRUNCATE render_things;")
-    return _load_sprites(fp, cur, lumps)
+    con.execute("TRUNCATE sprite_frames;")
+    #cur.execute("TRUNCATE sprite_lumps;")
+    con.execute("TRUNCATE sprite_pixels")
+    #con.execute("TRUNCATE render_things;")
+    return _load_sprites(fp, con, lumps)
 
 # TODO: HERE
 def load_textures(fp, con, lumps, map_names=()):
@@ -862,9 +868,9 @@ def load_textures(fp, con, lumps, map_names=()):
         f"Decoded {len(patch_cache)} patches and {len(texdefs)} wall textures."
     )
 
-    con.execute("""TRUNCATE walltexure_columns;
-      con             TRUNCATE flat_texture_rows;
-                   TRUNCATE colormap_rgb;""")
+    con.execute("TRUNCATE wall_texture_columns;")
+    con.execute("TRUNCATE flat_texture_rows;")
+    con.execute("TRUNCATE colormap_rgb;")
 
     palettes = _load_palettes(fp, lmap) or [palette]
     colormap_rows = _load_colormap(fp, lmap, palettes)
@@ -980,10 +986,14 @@ def load_textures(fp, con, lumps, map_names=()):
                  f"and will render as holes: {', '.join(ui_skipped)}")
 
     progress("Decoding and loading Doom sound effects...")
-    n_sounds, n_sound_samples = load_sounds(fp, con, lumps) #WIP
+    n_sounds, n_sound_samples = load_sounds(fp, con, lumps) #DONE
     progress(
         f"Loaded {n_sounds} sound effects ({n_sound_samples} PCM samples)."
     )
+    
+    #Not sure how to handle Audio yet, problem for future Lukas
+    # For now outsourced to AI
+    '''
     progress("Converting and loading Doom music...")
     why = midi_render.unavailable_reason()
     if why:
@@ -995,9 +1005,17 @@ def load_textures(fp, con, lumps, map_names=()):
     if n_audio_bytes:
         detail += f", {n_audio_bytes // 1024} KiB rendered audio"
     progress(f"Loaded {detail}).")
+    '''
+    progress("Converting and loading Doom music...")
+    n_music, n_midi_bytes, n_audio_bytes = load_music(
+        fp, con, lumps)
+    detail = f"{n_music} music tracks ({n_midi_bytes} MIDI bytes"
+    if n_audio_bytes:
+        detail += f", {n_audio_bytes // 1024} KiB rendered audio"
+    progress(f"Loaded {detail}).")
 
     progress("Decoding and loading sprites and gameplay definitions...")
-    n_sprites, n_sprite_px = load_sprites(fp, cur, lumps)
+    n_sprites, n_sprite_px = load_sprites(fp, con, lumps)
     progress(
         f"Loaded {len(meta_rows)} wall textures ({n_wall_px} px), "
         f"{n_flats} flats, and {n_sprites} sprites ({n_sprite_px} opaque px)."
