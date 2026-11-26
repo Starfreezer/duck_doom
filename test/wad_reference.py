@@ -99,3 +99,187 @@ def get_flats(wad_lumps):
             ))
 
     return flat_rows
+
+def get_lump(wad_lumps, name):
+    for lump in wad_lumps:
+        if lump["name"] == name:
+            return lump["data"]
+    raise ValueError(f"Lump not found: {name}")
+
+def get_palettes(wad_lumps):
+    raw = get_lump(wad_lumps, "PLAYPAL")
+
+    count = len(raw) // 768
+
+    assert len(raw) % 768 == 0
+    assert count > 0
+
+    return [
+        decode_rows(raw[p * 768:(p + 1) * 768], "BBB")
+        for p in range(count)
+    ]
+
+def get_colormap(wad_lumps):
+    raw = get_lump(wad_lumps, "COLORMAP")
+
+    levels = min(34, len(raw) // 256)
+
+    return [
+        raw[level * 256:(level + 1) * 256]
+        for level in range(levels)
+    ]
+
+
+def get_pnames(wad_lumps):
+    raw = get_lump(wad_lumps, "PNAMES")
+
+    cnt = struct.unpack_from("<i", raw, 0)[0]
+
+    names = []
+    o = 4
+
+    for _ in range(cnt):
+        names.append(decode_texture(raw[o:o + 8]))
+        o += 8
+
+    return names
+
+
+def decode_patch(data):
+    """Decode a Doom patch into dimensions, offsets and column posts."""
+
+    w, h, left_offset, top_offset = struct.unpack_from(
+        "<hhhh", data, 0
+    )
+
+    if w <= 0 or h <= 0 or 8 + 4 * w > len(data):
+        raise ValueError("Invalid Doom patch dimensions")
+
+    colofs = struct.unpack_from(f"<{w}i", data, 8)
+
+    cols = {}
+
+    for x in range(w):
+        o = colofs[x]
+        posts = []
+
+        while True:
+            td = data[o]
+
+            if td == 0xFF:
+                break
+
+            ln = data[o + 1]
+
+            px = data[o + 3:o + 3 + ln]
+
+            posts.append((td, px))
+
+            o += ln + 4
+
+        cols[x] = posts
+
+    return w, h, left_offset, top_offset, cols
+
+
+def get_patches(wad_lumps):
+    names = [l["name"] for l in wad_lumps]
+
+    if "P_START" not in names or "P_END" not in names:
+        return {}
+
+    i = names.index("P_START")
+    j = names.index("P_END")
+
+    cache = {}
+
+    for l in wad_lumps[i + 1:j]:
+        if l["size"] <= 0:
+            continue
+
+        cache[l["name"]] = decode_patch(l["data"])
+
+    return cache
+
+
+
+def parse_texture_lump(wad_lumps, lump_name):
+    names = [l["name"] for l in wad_lumps]
+
+    if lump_name not in names:
+        return []
+
+    data = get_lump(wad_lumps, lump_name)
+
+    n = struct.unpack_from("<i", data, 0)[0]
+    offs = struct.unpack_from(f"<{n}i", data, 4)
+
+    out = []
+
+    for o in offs:
+        name = decode_texture(data[o:o + 8])
+
+        _masked, width, height, _coldir, patchcount = \
+            struct.unpack_from("<ihhih", data, o + 8)
+
+        patches = []
+        po = o + 22
+
+        for _ in range(patchcount):
+            ox, oy, pi, _sd, _cm = struct.unpack_from(
+                "<hhhhh", data, po
+            )
+
+            patches.append((ox, oy, pi))
+            po += 10
+
+        out.append((name, width, height, patches))
+
+    return out
+
+
+def get_wall_textures(wad_lumps):
+    pnames = get_pnames(wad_lumps)
+    patch_cache = get_patches(wad_lumps)
+
+    texdefs = (
+        parse_texture_lump(wad_lumps, "TEXTURE1")
+        + parse_texture_lump(wad_lumps, "TEXTURE2")
+    )
+
+    meta_rows = []
+
+    for name, w, h, patches in texdefs:
+        if w <= 0 or h <= 0:
+            continue
+
+        tex = bytearray(w * h)
+
+        for ox, oy, pi in patches:
+            if pi < 0 or pi >= len(pnames):
+                continue
+
+            pname = pnames[pi]
+            patch = patch_cache.get(pname)
+
+            if patch is None:
+                continue
+
+            pw, _ph, _left, _top, cols = patch
+
+            for x in range(pw):
+                tx = ox + x
+
+                if tx < 0 or tx >= w:
+                    continue
+
+                for td, pxbytes in cols.get(x, []):
+                    for row, palette_index in enumerate(pxbytes):
+                        ty = oy + td + row
+
+                        if 0 <= ty < h:
+                            tex[ty * w + tx] = palette_index
+
+        meta_rows.append((name, w, h, bytes(tex)))
+
+    return meta_rows
