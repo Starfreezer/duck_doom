@@ -282,4 +282,62 @@ def get_wall_textures(wad_lumps):
 
         meta_rows.append((name, w, h, bytes(tex)))
 
-    return meta_rows
+    return meta_rows 
+
+def get_sprites(wad_lumps):
+    names = [l["name"] for l in wad_lumps]
+
+    if "S_START" not in names or "S_END" not in names:
+        return {}, {}
+
+    start = names.index("S_START")
+    end = names.index("S_END")
+
+    frame_rows = {}
+    sprite_lumps = {}
+
+    for lump in wad_lumps[start + 1:end]:
+        match = re.match(
+            r"^([A-Z0-9]{4})([A-Z])([0-8])(?:([A-Z])([0-8]))?$",
+            lump["name"],
+        )
+
+        if not match or lump["size"] < 12:
+            continue
+
+        width, height, left, top, cols = decode_patch(
+            lump["data"]
+        )
+
+        sprite, frame1, rotation1, frame2, rotation2 = match.groups()
+
+        frame_rows[(sprite, frame1, int(rotation1))] = (
+            sprite, frame1, int(rotation1), lump["name"], False,
+            width, height, left, top,
+        )
+
+        if frame2 is not None:
+            frame_rows[(sprite, frame2, int(rotation2))] = (
+                sprite, frame2, int(rotation2), lump["name"], True,
+                width, height, left, top,
+            )
+
+        pixels = bytearray(width * height)
+        mask = bytearray(width * height)
+
+        for u, posts in cols.items():
+            for top_delta, post_pixels in posts:
+                for row, palette_index in enumerate(post_pixels):
+                    v = top_delta + row
+
+                    if 0 <= v < height:
+                        offset = v * width + u
+
+                        pixels[offset] = palette_index
+                        mask[offset] = 1
+
+        sprite_lumps[lump["name"]] = (
+            width, height, bytes(pixels), bytes(mask)
+        )
+
+    return frame_rows, sprite_lumps
