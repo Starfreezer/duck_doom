@@ -341,3 +341,46 @@ def get_sprites(wad_lumps):
         )
 
     return frame_rows, sprite_lumps
+
+
+
+
+
+
+
+
+def get_ui_patches(wad_lumps, patch_names):
+    lmap = {l["name"]: l for l in wad_lumps}
+
+    rows = []
+
+    for name in patch_names:
+        lump = lmap.get(name)
+
+        if lump is None or lump["size"] <= 0:
+            continue
+
+        width, height, left, top, cols = decode_patch(
+            lump["data"]
+        )
+
+        pixels = bytearray(width * height)
+        mask = bytearray(width * height)
+
+        for u, posts in cols.items():
+            for top_delta, post_pixels in posts:
+                for row, palette_index in enumerate(post_pixels):
+                    v = top_delta + row
+
+                    if 0 <= v < height:
+                        offset = v * width + u
+
+                        pixels[offset] = palette_index
+                        mask[offset] = 1
+
+        rows.append((
+            name, width, height, left, top,
+            bytes(pixels), bytes(mask)
+        ))
+
+    return rows
