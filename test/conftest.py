@@ -13,16 +13,36 @@ SCHEMA_PATH = ROOT / "sql" / "schema.sql"
 GAME_DATA_PATH = ROOT / "sql" / "loader" / "game_data.sql"
 LOADER_PATH = ROOT / "wad_loader.py"
 
+DB_PATH = ROOT / "duck_doom_test.db"
+
+def pytest_addoption(parser):
+    parser.addoption(
+        "--reuse-db",
+        action="store_true",
+        default=False,
+        help="Reuse the existing test database if available",
+    )
+
 
 @pytest.fixture(scope="session")
 def wad_path():
     assert WAD_PATH.is_file(), f"WAD not found: {WAD_PATH}"
     return WAD_PATH
 
-
 @pytest.fixture(scope="session")
-def db_path(tmp_path_factory, wad_path):
-    db = tmp_path_factory.mktemp("doomdb") / "test.db"
+def db_path(request, wad_path):
+    db = DB_PATH
+
+    reuse_db = request.config.getoption("--reuse-db")
+
+    if reuse_db and db.is_file():
+        print(f"\nReusing existing database: {db}")
+        return db
+
+    if db.exists():
+        db.unlink()
+
+    print(f"\nBuilding test database: {db}")
 
     # Initialize database
     con = duckdb.connect(str(db))
@@ -48,7 +68,6 @@ def db_path(tmp_path_factory, wad_path):
     )
 
     return db
-
 
 @pytest.fixture
 def con(db_path):
