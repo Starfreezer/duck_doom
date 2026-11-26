@@ -5,6 +5,8 @@ import sys
 
 from pathlib import Path
 
+from wad_reference import read_wad, get_map_lumps
+
 
 ROOT = Path(__file__).resolve().parent
 
@@ -77,3 +79,15 @@ def con(db_path):
         yield connection
     finally:
         connection.close()
+
+
+
+
+@pytest.fixture(scope="session")
+def wad_lumps(wad_path):
+    return read_wad(wad_path)
+
+
+@pytest.fixture(scope="session")
+def map_lumps(wad_lumps):
+    return get_map_lumps(wad_lumps, "E1M1")

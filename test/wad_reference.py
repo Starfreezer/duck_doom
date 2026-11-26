@@ -62,3 +62,11 @@ def get_map_lumps(lumps, map_name):
 def decode_rows(data, fmt):
     """Decode fixed-size binary records from a lump."""
     return list(struct.iter_unpack("<" + fmt, data))
+
+def decode_texture(raw8):
+    """Decode an 8-byte WAD texture name."""
+    name = raw8.replace(b"\x00", b"").decode(
+        "ascii", errors="ignore"
+    ).strip().upper()
+
+    return name if name != "" else None
