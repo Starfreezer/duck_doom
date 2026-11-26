@@ -1,5 +1,5 @@
 
-from wad_reference import decode_rows, decode_texture
+from wad_reference import decode_rows, decode_texture, decode_rows, decode_texture, decode_child
 
 # MAP 
 def test_map_imported(con):
@@ -341,5 +341,126 @@ def test_node_data(con, map_lumps):
         ORDER BY id
         """
     ).fetchall()
+
+    assert actual == expected
+
+
+def test_node_children_count(con, map_lumps):
+    expected = (len(map_lumps["NODES"]) // 28) * 2
+
+    actual = con.execute(
+        "SELECT COUNT(*) FROM node_children"
+    ).fetchone()[0]
+
+    assert actual == expected
+
+
+def test_node_children_data(con, map_lumps):
+    rows = decode_rows(
+        map_lumps["NODES"], "hhhhhhhhhhhhHH"
+    )
+
+    expected = []
+
+    for idx, row in enumerate(rows):
+        rtop, rbot, rleft, rright = row[4:8]
+        ltop, lbot, lleft, lright = row[8:12]
+        rchild_u16, lchild_u16 = row[12:14]
+
+        rk, rnode, rssec = decode_child(rchild_u16)
+        lk, lnode, lssec = decode_child(lchild_u16)
+
+        expected.append((
+            idx, "R", rk, rnode, rssec,
+            rtop, rbot, rleft, rright
+        ))
+
+        expected.append((
+            idx, "L", lk, lnode, lssec,
+            ltop, lbot, lleft, lright
+        ))
+
+    expected.sort(key=lambda row: (row[0], row[1]))
+
+    actual = con.execute(
+        """
+        SELECT
+            node_id,
+            side,
+            child_kind,
+            child_node_id,
+            child_ssector_id,
+            bbox_top,
+            bbox_bottom,
+            bbox_left,
+            bbox_right
+        FROM node_children
+        ORDER BY node_id, side
+        """
+    ).fetchall()
+
+    assert actual == expected
+
+
+
+# REJECT 
+def test_reject_count(con, map_lumps):
+    expected = 1 if "REJECT" in map_lumps else 0
+
+    actual = con.execute(
+        "SELECT COUNT(*) FROM reject_lumps"
+    ).fetchone()[0]
+
+    assert actual == expected
+
+
+def test_reject_data(con, map_lumps):
+    expected = map_lumps["REJECT"]
+
+    actual = con.execute(
+        "SELECT data FROM reject_lumps"
+    ).fetchone()[0]
+
+    assert actual == expected
+
+
+
+# BLOCKMAP 
+
+def test_blockmap_count(con, map_lumps):
+    expected = 1 if "BLOCKMAP" in map_lumps else 0
+
+    actual = con.execute(
+        "SELECT COUNT(*) FROM blockmaps"
+    ).fetchone()[0]
+
+    assert actual == expected
+
+
+def test_blockmap_data(con, map_lumps):
+    data = map_lumps["BLOCKMAP"]
+
+    if len(data) >= 8:
+        origin_x, origin_y, cols, rows = decode_rows(
+            data[:8], "hhhh"
+        )[0]
+    else:
+        origin_x = origin_y = cols = rows = 0
+
+    expected = (
+        origin_x, origin_y, cols, rows, data
+    )
+
+    actual = con.execute(
+        """
+        SELECT
+            origin_x,
+            origin_y,
+            cols,
+            rows,
+            payload
+        FROM blockmaps
+        """
+    ).fetchone()
 
     assert actual == expected

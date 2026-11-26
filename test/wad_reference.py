@@ -70,3 +70,32 @@ def decode_texture(raw8):
     ).strip().upper()
 
     return name if name != "" else None
+
+
+
+# If highest bit is 1 the node is a leaf else it another node
+def decode_child(u16):
+    if (u16 & 0x8000) != 0:
+        return ("SSECTOR", None, u16 & 0x7FFF)
+    else:
+        return ("NODE", u16, None)
+
+
+def get_flats(wad_lumps):
+    names = [l["name"] for l in wad_lumps]
+
+    flat_rows = []
+
+    if "F_START" in names and "F_END" in names:
+        i = names.index("F_START")
+        j = names.index("F_END")
+
+        for l in wad_lumps[i + 1:j]:
+            if l["size"] != 4096:
+                continue
+
+            flat_rows.append((
+                l["name"], l["data"]
+            ))
+
+    return flat_rows
