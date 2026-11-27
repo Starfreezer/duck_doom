@@ -257,7 +257,69 @@ def expected_render_segs(con):
             light_bias,
         ))
 
-    return expected
+    return expected 
+
+
+
+@pytest.fixture
+def expected_node_path_steps(con):
+    roots = dict(con.execute(
+        """
+        SELECT map_id, MAX(id)
+        FROM nodes
+        GROUP BY map_id
+        """
+    ).fetchall())
+
+    node_children = {
+        (map_id, node_id, side): (
+            child_kind, child_node_id, child_ssector_id
+        )
+        for map_id, node_id, side,
+            child_kind, child_node_id, child_ssector_id
+        in con.execute(
+            """
+            SELECT map_id, node_id, side,
+                   child_kind, child_node_id, child_ssector_id
+            FROM node_children
+            """
+        ).fetchall()
+    }
+
+    expected = []
+
+    def walk(map_id, node_id, path):
+        # Prevent infinite recursion in case of a BSP cycle.
+        assert node_id not in [n for n, s in path]
+
+        for side in ("R", "L"):
+
+            child_kind, child_node_id, child_ssector_id = (
+                node_children[(map_id, node_id, side)]
+            )
+
+            new_path = path + [(node_id, side)]
+
+            if child_kind == "NODE":
+                walk(map_id, child_node_id, new_path)
+
+            elif child_kind == "SSECTOR":
+                for depth, (n, s) in enumerate(new_path, 1):
+                    expected.append((
+                        map_id,
+                        child_ssector_id,
+                        depth,
+                        n,
+                        s,
+                    ))
+
+            else:
+                raise ValueError(f"Unknown child kind: {child_kind}")
+
+    for map_id, root in roots.items():
+        walk(map_id, root, [])
+
+    return sorted(expected)
 
 def test_render_seg_count(con):
     expected = con.execute(
@@ -597,6 +659,251 @@ def test_linedef_geom_data(con):
             bsec
         FROM linedef_geom
         ORDER BY map_id, linedef_id
+        """
+    ).fetchall()
+
+    assert actual == expected
+
+
+def test_node_path_steps_count(con, expected_node_path_steps):
+    expected = len(expected_node_path_steps)
+
+    actual = con.execute(
+        "SELECT COUNT(*) FROM node_path_steps"
+    ).fetchone()[0]
+
+    assert expected > 0
+    assert actual == expected
+
+
+def test_node_path_steps_coverage(con):
+    expected = con.execute(
+        """
+        SELECT map_id, id
+        FROM ssectors
+        ORDER BY map_id, id
+        """
+    ).fetchall()
+
+    actual = con.execute(
+        """
+        SELECT DISTINCT map_id, ssector_id
+        FROM node_path_steps
+        ORDER BY map_id, ssector_id
+        """
+    ).fetchall()
+
+    assert actual == expected
+
+
+def test_node_path_steps_data(con, expected_node_path_steps):
+    actual = con.execute(
+        """
+        SELECT
+            map_id,
+            ssector_id,
+            depth,
+            node_id,
+            side
+        FROM node_path_steps
+        ORDER BY map_id, ssector_id, depth
+        """
+    ).fetchall()
+
+    assert actual == expected_node_path_steps
+
+
+
+def test_ui_hud_pixel_count(con):
+    expected = con.execute(
+        """
+        SELECT COUNT(*)
+        FROM ui_patch_pixels
+        WHERE name LIKE 'ST%'
+        """
+    ).fetchone()[0]
+
+    actual = con.execute(
+        "SELECT COUNT(*) FROM ui_hud_pixels"
+    ).fetchone()[0]
+
+    assert expected > 0
+    assert actual == expected
+
+
+def test_ui_hud_pixel_data(con):
+    rows = con.execute(
+        """
+        SELECT name, dx, dy, palette_index
+        FROM ui_patch_pixels
+        ORDER BY name, dx, dy
+        """
+    ).fetchall()
+
+    expected = [
+        row for row in rows
+        if row[0].startswith("ST")
+    ]
+
+    actual = con.execute(
+        """
+        SELECT name, dx, dy, palette_index
+        FROM ui_hud_pixels
+        ORDER BY name, dx, dy
+        """
+    ).fetchall()
+
+    assert actual == expected
+
+
+@pytest.fixture
+def expected_ui_static_pixels(con):
+    static_layers = [
+        ("STBAR", 0, 0, 168),
+        ("STTPRCNT", 1, 90, 172),
+        ("STTPRCNT", 1, 221, 172),
+        ("STARMS", 1, 104, 168),
+    ]
+
+    patches = {
+        name: tuple(values)
+        for name, *values in con.execute(
+            """
+            SELECT name, width, height,
+                   left_offset, top_offset,
+                   pixels, mask
+            FROM ui_patches
+            """
+        ).fetchall()
+    }
+
+    colormap = dict(con.execute(
+        """
+        SELECT palette_index, rgb
+        FROM colormap_rgb
+        WHERE pal = 0 AND level = 0
+        """
+    ).fetchall())
+
+    composed = {}
+
+    for name, layer, x, y in static_layers:
+
+        if name not in patches:
+            continue
+
+        w, h, left, top, pixels, mask = patches[name]
+
+        for offset, opaque in enumerate(mask):
+
+            if not opaque:
+                continue
+
+            dy, dx = divmod(offset, w)
+
+            px = x - left + dx
+            py = y - top + dy
+
+            palette_index = pixels[offset]
+
+            key = (px, py)
+            priority = (-layer, name)
+
+            if (
+                key not in composed
+                or priority < composed[key][0]
+            ):
+                composed[key] = (
+                    priority,
+                    palette_index,
+                )
+
+    expected = []
+
+    for (x, y), (_, palette_index) in composed.items():
+        rgb = colormap[palette_index]
+
+        expected.append((
+            x, y, rgb, palette_index
+        ))
+
+    return sorted(expected)
+
+
+
+def test_ui_static_pixel_count(con, expected_ui_static_pixels):
+    expected = len(expected_ui_static_pixels)
+
+    actual = con.execute(
+        "SELECT COUNT(*) FROM ui_static_pixels"
+    ).fetchone()[0]
+
+    assert expected > 0
+    assert actual == expected 
+
+
+
+def test_ui_static_pixel_data(con, expected_ui_static_pixels):
+    actual = con.execute(
+        """
+        SELECT x, y, rgb, palette_index
+        FROM ui_static_pixels
+        ORDER BY x, y
+        """
+    ).fetchall()
+
+    assert actual == expected_ui_static_pixels
+
+
+
+def test_line_special_flags(con):
+    line_special_defs = {
+        special: tuple(flags)
+        for special, *flags in con.execute(
+            """
+            SELECT special,
+                   cross_activated,
+                   cross_once,
+                   monster_crossable,
+                   scrolls
+            FROM line_special_defs
+            """
+        ).fetchall()
+    }
+
+    assert line_special_defs
+
+    linedefs = con.execute(
+        """
+        SELECT map_id, id, special
+        FROM linedefs
+        ORDER BY map_id, id
+        """
+    ).fetchall()
+
+    expected = []
+
+    for map_id, ld, special in linedefs:
+
+        flags = line_special_defs.get(
+            special,
+            (False, False, False, False)
+        )
+
+        expected.append((
+            map_id, ld, *flags
+        ))
+
+    actual = con.execute(
+        """
+        SELECT map_id,
+               id,
+               cross_activated,
+               cross_once,
+               monster_crossable,
+               scrolls
+        FROM linedefs
+        ORDER BY map_id, id
         """
     ).fetchall()
 
