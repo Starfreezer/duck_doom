@@ -15,6 +15,69 @@ LE = "<"  # little-endian struct prefix
 DB_NAME = "duck_doom.db"
 DEFAULT_SCHEMA = Path(__file__).resolve().parent / "sql" / "schema.sql"
 
+
+GEOMETRY_REFERENCES = (
+    ("sidedefs", "sector_id", "sectors"),
+    ("linedefs", "v1_id", "vertexes"),
+    ("linedefs", "v2_id", "vertexes"),
+    ("segs", "v1_id", "vertexes"),
+    ("segs", "v2_id", "vertexes"),
+    ("segs", "linedef_id", "linedefs"),
+    ("ssectors", "first_seg_id", "segs"),
+)
+
+
+def validate_map(con, map_id: int):
+    """Validate logical foreign keys before committing a map import."""
+
+    for child, column, parent in GEOMETRY_REFERENCES:
+
+        invalid = con.execute(
+            f"""
+            SELECT c.id, c.{column}
+            FROM {child} c
+            WHERE c.map_id = ?
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM {parent} p
+                  WHERE p.map_id = c.map_id
+                    AND p.id = c.{column}
+              )
+            LIMIT 1
+            """,
+            (map_id,)
+        ).fetchone()
+
+        if invalid is not None:
+            raise ValueError(
+                f"Invalid reference in map {map_id}: "
+                f"{child} row {invalid[0]}, "
+                f"{column}={invalid[1]} "
+                f"does not reference an existing {parent} row"
+            )
+
+    # Validate map ownership.
+    for table in LOADER_MAP_TABLES:
+
+        invalid = con.execute(
+            f"""
+            SELECT t.map_id
+            FROM {table} t
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM maps m
+                WHERE m.map_id = t.map_id
+            )
+            LIMIT 1
+            """
+        ).fetchone()
+
+        if invalid is not None:
+            raise ValueError(
+                f"Orphaned map data in {table}: "
+                f"map_id={invalid[0]}"
+            )
+
 def run_sql(con, path):
     sql = Path(path).read_text(encoding="utf-8")
     con.execute(sql)
@@ -585,49 +648,14 @@ LOADER_MAP_TABLES = (
     "sectors", "segs", "sidedefs", "ssectors", "things", "vertexes",
 )
 
-def _per_map_delete_order(con):
-    """LOADER_MAP_TABLES, children before the parents they reference."""
-    con.execute(
-        """
-        SELECT tc.table_name, ccu.table_name
-        FROM information_schema.table_constraints tc
-        JOIN information_schema.constraint_column_usage ccu
-          ON ccu.constraint_catalog = tc.constraint_catalog
-         AND ccu.constraint_schema = tc.constraint_schema
-         AND ccu.constraint_name = tc.constraint_name
-        WHERE tc.constraint_type = 'FOREIGN KEY'
-          AND tc.table_schema = current_schema()
-        GROUP BY 1, 2
-        """
-    )
+def clear_map(con, map_id: int) -> None:
+    """Drop everything this loader owns for a map."""
 
-    tables = set(LOADER_MAP_TABLES)
-    parents = {t: set() for t in tables}
-
-    for child, parent in con.fetchall():
-        if child in tables and parent in tables and child != parent:
-            parents[child].add(parent)
-
-    ordered, remaining = [], dict(parents)
-    while remaining:
-        referenced = {p for t in remaining for p in parents[t]}
-        free = sorted(t for t in remaining if t not in referenced)
-
-        if not free:
-            ordered.extend(sorted(remaining))
-            break
-
-        ordered.extend(free)
-        for t in free:
-            del remaining[t]
-
-    return ordered
-
-def clear_map(cur, map_id: int) -> None:
-    """Drop everything this loader owns for a map, children first."""
-    for table in _per_map_delete_order(cur):
-        cur.execute(f"DELETE FROM {table} WHERE map_id = ?", (map_id,))
-
+    for table in LOADER_MAP_TABLES:
+        con.execute(
+            f"DELETE FROM {table} WHERE map_id = ?",
+            (map_id,)
+        )
 
 def insert_map(con, wad_id: int, name: str) -> int:
     con.execute("SELECT map_id FROM maps WHERE name = ? ORDER BY map_id", (name,))
@@ -1241,6 +1269,8 @@ def load_map(fp, con, map_id: int, by_name: Dict[str, Dict]):
                    payload = EXCLUDED.payload""",
             (map_id, origin_x, origin_y, cols, rows, data),
         )
+    progress("  Validating map references...")
+    validate_map(con, map_id)
 
     progress("  Materializing renderer segment cache...")
     materialize_render_segs(con, map_id)

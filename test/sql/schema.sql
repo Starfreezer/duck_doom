@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS maps (
 -- Core geometry
 CREATE TABLE IF NOT EXISTS vertexes (
   id            INT NOT NULL, -- original index in lump
-  map_id        INT REFERENCES maps(map_id),
+  map_id        INT NOT NULL, -- Logical FK -> maps(map_id); validate during import.
   x             SMALLINT NOT NULL,
   y             SMALLINT NOT NULL,
   PRIMARY KEY (map_id, id)
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS vertexes (
 
 CREATE TABLE IF NOT EXISTS sectors (
   id            INT NOT NULL,
-  map_id        INT REFERENCES maps(map_id),
+  map_id        INT NOT NULL, -- Logical FK -> maps(map_id); validate during import.
   floor_height  SMALLINT NOT NULL,
   ceil_height   SMALLINT NOT NULL,
   spawn_floor_height SMALLINT NOT NULL,
@@ -69,20 +69,20 @@ CREATE TABLE IF NOT EXISTS sectors (
 
 CREATE TABLE IF NOT EXISTS sidedefs (
   id            INT NOT NULL,
-  map_id        INT REFERENCES maps(map_id),
+  map_id        INT NOT NULL, -- Logical FK -> maps(map_id); validate during import.
   x_offset      SMALLINT NOT NULL,
   y_offset      SMALLINT NOT NULL,
   upper_tex     VARCHAR(8) NOT NULL,
   lower_tex     VARCHAR(8) NOT NULL,
   mid_tex       VARCHAR(8) NOT NULL,
   sector_id     INT NOT NULL,
-  FOREIGN KEY (map_id, sector_id) REFERENCES sectors (map_id, id),
+  -- Logical FK: (map_id, sector_id) -> sectors(map_id, id); validate during import.
   PRIMARY KEY (map_id, id)
 );
 
 CREATE TABLE IF NOT EXISTS linedefs (
   id            INT NOT NULL,
-  map_id        INT REFERENCES maps(map_id),
+  map_id        INT NOT NULL, -- Logical FK -> maps(map_id); validate during import.
   v1_id         INT NOT NULL,
   v2_id         INT NOT NULL,
   flags         INT NOT NULL,
@@ -96,15 +96,15 @@ CREATE TABLE IF NOT EXISTS linedefs (
   scrolls          BOOLEAN NOT NULL DEFAULT FALSE,
   -- right_sd_id/left_sd_id take -1 for a missing side, which the renderer
   -- tests for, so those two carry no reference.
-  FOREIGN KEY (map_id, v1_id) REFERENCES vertexes (map_id, id),
-  FOREIGN KEY (map_id, v2_id) REFERENCES vertexes (map_id, id),
+  -- Logical FK: (map_id, v1_id) -> vertexes(map_id, id); validate during import.
+  -- Logical FK: (map_id, v2_id) -> vertexes(map_id, id); validate during import.
   PRIMARY KEY (map_id, id)
 );
 
 -- Gameplay entities
 CREATE TABLE IF NOT EXISTS things (
   id            INT NOT NULL,
-  map_id        INT REFERENCES maps(map_id),
+  map_id        INT NOT NULL, -- Logical FK -> maps(map_id); validate during import.
   x             REAL NOT NULL,
   y             REAL NOT NULL,
   z             REAL NOT NULL DEFAULT 41, -- eye height above floor (SQL spawn/movement)
@@ -121,16 +121,16 @@ CREATE TABLE IF NOT EXISTS things (
 
 CREATE TABLE IF NOT EXISTS segs (
   id            INT NOT NULL,
-  map_id        INT REFERENCES maps(map_id),
+  map_id        INT NOT NULL, -- Logical FK -> maps(map_id); validate during import.
   v1_id         INT NOT NULL,
   v2_id         INT NOT NULL,
   angle         SMALLINT NOT NULL,
   linedef_id    INT NOT NULL,
   direction     SMALLINT NOT NULL, -- 0=normal, 1=reversed
   offs          SMALLINT NOT NULL,
-  FOREIGN KEY (map_id, v1_id) REFERENCES vertexes (map_id, id),
-  FOREIGN KEY (map_id, v2_id) REFERENCES vertexes (map_id, id),
-  FOREIGN KEY (map_id, linedef_id) REFERENCES linedefs (map_id, id),
+  -- Logical FK: (map_id, v1_id) -> vertexes(map_id, id); validate during import.
+  -- Logical FK: (map_id, v2_id) -> vertexes(map_id, id); validate during import.
+  -- Logical FK: (map_id, linedef_id) -> linedefs(map_id, id); validate during import.
   PRIMARY KEY (map_id, id)
 );
 
@@ -145,16 +145,16 @@ CREATE TABLE IF NOT EXISTS sector_sound_origins (
 
 CREATE TABLE IF NOT EXISTS ssectors (
   id            INT NOT NULL,
-  map_id        INT REFERENCES maps(map_id),
+  map_id        INT NOT NULL, -- Logical FK -> maps(map_id); validate during import.
   seg_count     INT NOT NULL,
   first_seg_id  INT NOT NULL,
-  FOREIGN KEY (map_id, first_seg_id) REFERENCES segs (map_id, id),
+  -- Logical FK: (map_id, first_seg_id) -> segs(map_id, id); validate during import.
   PRIMARY KEY (map_id, id)
 );
 
 CREATE TABLE IF NOT EXISTS nodes (
   id   INT NOT NULL,
-  map_id INT REFERENCES maps(map_id),
+  map_id INT NOT NULL, -- Logical FK -> maps(map_id); validate during import.
   x  SMALLINT, -- partition line origin
   y  SMALLINT,
   dx SMALLINT, -- partition line direction
@@ -276,12 +276,12 @@ CREATE TABLE IF NOT EXISTS node_path_steps (
 
 -- Large binary lumps the WAD defines. We don't use them but we're a database so let's just keep them
 CREATE TABLE IF NOT EXISTS reject_lumps (
-  map_id   INT PRIMARY KEY REFERENCES maps(map_id),
+  map_id   INT PRIMARY KEY, -- Logical FK -> maps(map_id); validate during import.
   data     BYTEA
 );
 
 CREATE TABLE IF NOT EXISTS blockmaps (
-  map_id   INT PRIMARY KEY REFERENCES maps(map_id),
+  map_id   INT PRIMARY KEY, -- Logical FK -> maps(map_id); validate during import.
   origin_x SMALLINT NOT NULL,
   origin_y SMALLINT NOT NULL,
   cols     SMALLINT NOT NULL,
@@ -1431,4 +1431,5 @@ CREATE TABLE IF NOT EXISTS save_level_secret_discoveries AS
   SELECT 0::int AS slot, * FROM level_secret_discoveries WHERE FALSE;
 CREATE TABLE IF NOT EXISTS save_level_stats AS
   SELECT 0::int AS slot, * FROM level_stats WHERE FALSE;
+
 
