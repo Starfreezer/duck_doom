@@ -384,3 +384,55 @@ def get_ui_patches(wad_lumps, patch_names):
         ))
 
     return rows
+
+
+
+
+def get_sounds(wad_lumps):
+    rows = {}
+
+    for lump in wad_lumps:
+        name = lump["name"]
+
+        if not name.startswith("DS") or lump["size"] < 8:
+            continue
+
+        raw = lump["data"]
+
+        sample_format, sample_rate, sample_count = \
+            struct.unpack_from("<HHI", raw, 0)
+
+        if sample_format != 3 or sample_rate <= 0:
+            continue
+
+        sample_count = min(sample_count, len(raw) - 8)
+
+        samples = raw[8:8 + sample_count]
+
+        rows[name] = (
+            sample_rate,
+            sample_count,
+            samples,
+        )
+
+    return rows
+
+
+
+def get_music(wad_lumps):
+    rows = {}
+
+    for lump in wad_lumps:
+        name = lump["name"]
+
+        if not name.startswith("D_") or lump["size"] < 16:
+            continue
+
+        mus = lump["data"]
+
+        if not mus.startswith(b"MUS\x1a"):
+            continue
+
+        rows[name] = mus
+
+    return rows
