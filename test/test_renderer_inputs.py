@@ -8,6 +8,17 @@ ROOT = Path(__file__).resolve().parent.parent
 RENDERER_PATH = ROOT / "sql" / "renderer.sql"
 
 
+@pytest.fixture
+def renderer_state_con(renderer_con):
+    schema_path = ROOT / "sql" / "schema.sql"
+
+    renderer_con.execute(
+        schema_path.read_text(encoding="utf-8")
+    )
+
+    return renderer_con 
+
+
 def load_renderer_stage(stage, projection):
     """Extract a renderer CTE prefix and append a test projection."""
     body = RENDERER_PATH.read_text(encoding="utf-8")
@@ -90,3 +101,103 @@ def test_renderer_parameter_changes(renderer_con):
     assert second == [
         (2, 73, 4, 4, -50.25, 300.5, 65.0, 270.0)
     ]
+
+
+
+
+
+# Player clock tests 
+@pytest.mark.parametrize(
+    "player_rows, expected_t",
+    [
+        pytest.param(
+            [],
+            0,
+            id="empty-player-state",
+        ),
+        pytest.param(
+            [(1, 42, 350)],
+            350,
+            id="matching-player",
+        ),
+        pytest.param(
+            [(1, 73, 700), (2, 42, 1050)],
+            0,
+            id="no-matching-player",
+        ),
+        pytest.param(
+            [(1, 42, 350), (1, 73, 700), (2, 42, 1050)],
+            350,
+            id="ignore-other-players-and-maps",
+        ),
+    ],
+)
+def test_frame_clock(renderer_state_con, player_rows, expected_t):
+    if player_rows:
+        renderer_state_con.executemany(
+            """
+            INSERT INTO player_state
+                (map_id, player_thing_id, level_tics)
+            VALUES (?, ?, ?)
+            """,
+            player_rows,
+        )
+
+    sql = load_renderer_stage(
+        "frame_clock",
+        "SELECT t FROM frame_clock;"
+    )
+
+    params = (
+        1, 42, 2,
+        100.5, -200.25, 41.0, 90.0
+    )
+
+    rows = renderer_state_con.execute(
+        sql, params
+    ).fetchall()
+
+    assert rows == [(expected_t,)]
+
+
+
+def test_frame_clock_updates(renderer_state_con):
+    renderer_state_con.execute(
+        """
+        INSERT INTO player_state
+            (map_id, player_thing_id, level_tics)
+        VALUES (?, ?, ?)
+        """,
+        (1, 42, 350),
+    )
+
+    sql = load_renderer_stage(
+        "frame_clock",
+        "SELECT t FROM frame_clock;"
+    )
+
+    params = (
+        1, 42, 2,
+        100.5, -200.25, 41.0, 90.0
+    )
+
+    first = renderer_state_con.execute(
+        sql, params
+    ).fetchall()
+
+    renderer_state_con.execute(
+        """
+        UPDATE player_state
+        SET level_tics = level_tics + 1
+        WHERE map_id = ?
+          AND player_thing_id = ?
+        """,
+        (1, 42),
+    )
+
+    second = renderer_state_con.execute(
+        sql, params
+    ).fetchall()
+
+    assert first == [(350,)]
+    assert second == [(351,)]

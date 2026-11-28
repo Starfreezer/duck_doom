@@ -17,6 +17,18 @@ WITH RECURSIVE render_context AS (
 )
 -- @test-cut: inputs
 
+, frame_clock AS (
+    -- The gameplay clock, for the effects below that
+    -- are pure functions of it.
+    SELECT COALESCE(MAX(ps.level_tics), 0)::bigint AS t
+    FROM player_state ps
+    CROSS JOIN render_context rc
+    WHERE ps.map_id = rc.map_id
+      AND ps.player_thing_id = rc.player_thing_id
+)
+-- @test-cut: frame_clock
+
 SELECT *
 FROM render_context
-CROSS JOIN pos;
+CROSS JOIN pos
+CROSS JOIN frame_clock;
