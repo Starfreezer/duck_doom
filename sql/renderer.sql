@@ -28,7 +28,101 @@ WITH RECURSIVE render_context AS (
 )
 -- @test-cut: frame_clock
 
+, animated_light AS (
+    -- Doom hangs a light thinker off every animated sector.
+    -- The effect is a pure function of the gameplay clock
+    -- and the two lighting endpoints.
+
+    SELECT k.sector_id,
+        LEAST(255::smallint, GREATEST(0::smallint,
+            CASE k.special
+
+                -- Fast strobes
+                WHEN 2 THEN
+                    CASE WHEN ((k.t + k.phase) % 20) < 5
+                         THEN k.base_light
+                         ELSE k.dark_light END
+
+                WHEN 13 THEN
+                    CASE WHEN (k.t % 20) < 5
+                         THEN k.base_light
+                         ELSE k.dark_light END
+
+                -- Slow strobes
+                WHEN 3 THEN
+                    CASE WHEN ((k.t + k.phase) % 40) < 5
+                         THEN k.base_light
+                         ELSE k.dark_light END
+
+                WHEN 12 THEN
+                    CASE WHEN (k.t % 40) < 5
+                         THEN k.base_light
+                         ELSE k.dark_light END
+
+                -- Irregular flicker
+                WHEN 1 THEN
+                    CASE WHEN (
+                        (k.sector_id * 2654435761 + (k.t // 4)) % 8
+                    ) < 2
+                    THEN k.dark_light
+                    ELSE k.base_light END
+
+                -- Fire flicker
+                WHEN 17 THEN
+                    GREATEST(
+                        k.dark_light,
+                        k.base_light - (
+                            (
+                                (
+                                    ((k.t // 3) % 1000)
+                                    * ((k.t // 3) % 1000)
+                                    * 1103515245
+                                    + k.sector_id * 40503
+                                ) % 1009
+                            ) % 4
+                            * GREATEST(
+                                1,
+                                (k.base_light - k.dark_light) // 4
+                            )
+                        )::int
+                    )
+
+                -- Glow
+                WHEN 8 THEN
+                    k.dark_light + 8 * (
+                        CASE
+                            WHEN ((k.t + k.phase) % (2 * k.glow_steps))
+                                 < k.glow_steps
+                            THEN ((k.t + k.phase) % (2 * k.glow_steps))
+                            ELSE 2 * k.glow_steps
+                                 - ((k.t + k.phase) % (2 * k.glow_steps))
+                        END
+                    )
+
+                ELSE k.base_light
+            END
+        ))::smallint AS light_level
+
+    FROM (
+        SELECT
+            f.sector_id,
+            f.base_light,
+            f.dark_light,
+            f.special,
+            (f.sector_id * 7919) % 64 AS phase,
+            GREATEST(
+                1,
+                (f.base_light - f.dark_light) // 8
+            ) AS glow_steps,
+            fc.t
+        FROM sector_light_fx f
+        CROSS JOIN render_context rc
+        CROSS JOIN frame_clock fc
+        WHERE f.map_id = rc.map_id
+    ) k
+)
+-- @test-cut: animated_light
+
 SELECT *
-FROM render_context
-CROSS JOIN pos
-CROSS JOIN frame_clock;
+FROM animated_light
+ORDER BY sector_id;
