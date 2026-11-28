@@ -123,6 +123,28 @@ WITH RECURSIVE render_context AS (
 )
 -- @test-cut: animated_light
 
+, sectors_lit AS (
+    -- sectors with the animated light applied
+    SELECT s.map_id, s.id, s.floor_height, s.ceil_height,
+           s.spawn_floor_height, s.spawn_ceil_height, s.spawn_floor_tex,
+           s.spawn_light_level, s.floor_tex, s.ceil_tex,
+           COALESCE(a.light_level, s.light_level) AS light_level,
+           s.special, s.tag
+    FROM sectors s
+    CROSS JOIN render_context rc
+    LEFT JOIN animated_light a ON a.sector_id = s.id
+    WHERE s.map_id = rc.map_id
+)
+-- @test-cut: sectors_lit
+
+, scrolling_segs AS (
+    -- Special 48 scrolls its wall one unit a tic
+    SELECT ld.id AS linedef_id
+    FROM linedefs ld CROSS JOIN render_context rc
+    WHERE ld.map_id = rc.map_id AND ld.scrolls
+)
+-- @test-cut: scrolling_segs
+
 SELECT *
-FROM animated_light
-ORDER BY sector_id;
+FROM scrolling_segs
+ORDER BY linedef_id;
