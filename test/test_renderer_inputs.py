@@ -2,6 +2,7 @@ from pathlib import Path
 
 import duckdb
 import pytest
+import math
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -501,3 +502,170 @@ def test_scrolling_segs(
     ).fetchall()
 
     assert rows == expected_rows
+
+
+
+# Verify the renderer's projection constants and fixed settings.
+# These values should not depend on the selected map, player or
+# camera pose. Use approximate comparisons for floating-point
+# calculations to account for small numerical rounding differences.
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        (1, 42, 2, 100.5, -200.25, 41.0, 90.0),
+        (2, 73, 4, -50.25, 300.5, 65.0, 270.0),
+    ],
+)
+def test_render_settings(renderer_state_con, params):
+    sql = load_renderer_stage(
+        "render_settings",
+        "SELECT * FROM render_settings;"
+    )
+
+    rows = renderer_state_con.execute(
+        sql, params
+    ).fetchall()
+
+    assert len(rows) == 1
+
+    row = rows[0]
+
+    assert len(row) == 18
+
+    # Screen dimensions
+    assert row[:2] == (320, 168)
+
+    # Floating-point projection calculations
+    assert row[2:11] == pytest.approx(
+        (
+            1.5707963267948966,  # fov_rad
+            160.0,              # cx
+            84.0,               # cy
+            160.0,              # focal
+            1.0,                # tan_half_fov
+            0.001,              # near
+            2560.0,             # max_plane_depth
+            202.5,              # rotation_offset
+            45.0,               # rotation_span
+        ),
+        rel=1e-9,
+        abs=1e-12,
+    )
+
+    # Remaining fixed settings
+    assert row[11:] == (
+        32,     # light_index_invuln
+        23,     # light_psprite_bias
+        256.0,  # sky_columns
+        90.0,   # sky_degrees
+        128,    # sky_rows
+        100,    # sky_horizon_y
+        64,     # flat_size
+    )
+
+
+
+# Verify the renderer's projection constants and fixed settings.
+# These values should not depend on the selected map, player or
+# camera pose. Use approximate comparisons for floating-point
+# calculations to account for small numerical rounding differences.
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        (1, 42, 2, 100.5, -200.25, 41.0, 90.0),
+        (2, 73, 4, -50.25, 300.5, 65.0, 270.0),
+    ],
+)
+def test_render_settings(renderer_state_con, params):
+    sql = load_renderer_stage(
+        "render_settings",
+        "SELECT * FROM render_settings;"
+    )
+
+    rows = renderer_state_con.execute(
+        sql, params
+    ).fetchall()
+
+    assert len(rows) == 1
+
+    row = rows[0]
+
+    assert len(row) == 18
+
+    # Screen dimensions
+    assert row[:2] == (320, 168)
+
+    # Floating-point projection calculations
+    assert row[2:11] == pytest.approx(
+        (
+            1.5707963267948966,  # fov_rad
+            160.0,              # cx
+            84.0,               # cy
+            160.0,              # focal
+            1.0,                # tan_half_fov
+            0.001,              # near
+            2560.0,             # max_plane_depth
+            202.5,              # rotation_offset
+            45.0,               # rotation_span
+        ),
+        rel=1e-9,
+        abs=1e-12,
+    )
+
+    # Remaining fixed settings
+    assert row[11:] == (
+        32,     # light_index_invuln
+        23,     # light_psprite_bias
+        256.0,  # sky_columns
+        90.0,   # sky_degrees
+        128,    # sky_rows
+        100,    # sky_horizon_y
+        64,     # flat_size
+    )
+
+# Check that camera coordinates are preserved and that viewing angles
+# are correctly converted from degrees to radians. Include negative
+# and fractional angles to make sure we don't truncate or normalize them.
+
+@pytest.mark.parametrize(
+    "pose, expected_rad",
+    [
+        ((100.5, -200.25, 41.0, 0.0), 0.0),
+        ((100.5, -200.25, 41.0, 90.0), math.pi / 2),
+        ((100.5, -200.25, 41.0, 180.0), math.pi),
+        ((100.5, -200.25, 41.0, 270.0), 3 * math.pi / 2),
+        ((100.5, -200.25, 41.0, 360.0), 2 * math.pi),
+
+        # Negative angle
+        ((-50.25, 300.5, 65.0, -90.0), -math.pi / 2),
+
+        # Fractional angle and coordinates
+        ((-12.75, 43.125, -23.5, 22.5), math.pi / 8),
+    ],
+)
+def test_cam(renderer_state_con, pose, expected_rad):
+    sql = load_renderer_stage(
+        "cam",
+        "SELECT px, py, pz, view_rad FROM cam;"
+    )
+
+    params = (1, 42, 2, *pose)
+
+    rows = renderer_state_con.execute(
+        sql, params
+    ).fetchall()
+
+    assert len(rows) == 1
+    assert len(rows[0]) == 4
+
+    # Position should be preserved exactly.
+    assert rows[0][:3] == pose[:3]
+
+    # Allow for floating-point rounding in the conversion.
+    assert rows[0][3] == pytest.approx(
+        expected_rad,
+        rel=1e-9,
+        abs=1e-12,
+    )

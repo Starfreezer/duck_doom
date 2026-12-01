@@ -145,6 +145,43 @@ WITH RECURSIVE render_context AS (
 )
 -- @test-cut: scrolling_segs
 
+, render_settings AS (
+    SELECT
+      320::int  AS screen_w,
+      168::int  AS screen_h,  -- 200 minus the real 32px status bar
+      radians(90.0)::float8 AS fov_rad,
+      (screen_w/2.0) AS cx,
+      (screen_h/2.0) AS cy,
+      (screen_w/2.0)/tan(fov_rad/2.0) AS focal,
+      tan(fov_rad/2.0)::float8 AS tan_half_fov,
+      1e-3 AS near,
+      -- A flat is 64 world units across, so once one screen pixel steps more
+      -- than a quarter of that the surface stops resembling its texture and
+      -- turns to noise. The horizontal step of a plane is depth/focal, so this
+      -- caps a plane's drawable depth.
+      16.0 * ((screen_w/2.0)/tan(fov_rad/2.0)) AS max_plane_depth,
+      202.5::float8 AS rotation_offset,
+      45.0::float8  AS rotation_span,
+      32::int AS light_index_invuln,
+      23::int AS light_psprite_bias,
+      256.0 AS sky_columns,
+      90.0  AS sky_degrees,
+      128::int AS sky_rows,
+      100::int AS sky_horizon_y,
+      64::int AS flat_size
+)
+-- @test-cut: render_settings
+
+
+, cam AS (
+    SELECT
+        pos.x AS px,
+        pos.y AS py,
+        pos.z AS pz,  -- eye height above floor
+        radians(pos.angle) AS view_rad
+    FROM pos
+)
+-- @test-cut: cam
+
 SELECT *
-FROM scrolling_segs
-ORDER BY linedef_id;
+FROM cam;
