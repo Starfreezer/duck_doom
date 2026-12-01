@@ -953,3 +953,137 @@ def test_weapon_runtime_switch_weapon(renderer_weapon_con):
 
     assert first == [("PISG", "PISF", "A", 3.5, 64.0)]
     assert second == [("SHTG", "SHTF", "F", 3.5, 64.0)]
+
+
+
+# Repeated rendering must not advance the gameplay clock,
+# animation sequence or animation timers. Rendering should
+# only read the current gameplay state.
+
+def test_weapon_runtime_read_only(renderer_weapon_con):
+    con = renderer_weapon_con
+
+    con.execute(
+        """
+        INSERT INTO player_weapons (
+            map_id, player_thing_id, current_weapon,
+            state, seq_index, tics,
+            flash_seq_index, flash_tics
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (1, 42, 2, "fire", 1, 3, 0, 2),
+    )
+
+    con.execute(
+        """
+        INSERT INTO player_state (
+            map_id, player_thing_id, level_tics,
+            light_amp_tics, invuln_tics
+        )
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (1, 42, 350, 100, 50),
+    )
+
+    sql = load_renderer_stage(
+        "weapon_runtime",
+        "SELECT * FROM weapon_runtime;"
+    )
+
+    params = (
+        1, 42, 2,
+        100.5, -200.25, 41.0, 90.0
+    )
+
+    # Capture the complete stored gameplay state.
+    weapons_before = con.execute(
+        "SELECT * FROM player_weapons"
+    ).fetchall()
+
+    player_before = con.execute(
+        "SELECT * FROM player_state"
+    ).fetchall()
+
+    first = con.execute(sql, params).fetchall()
+
+    assert len(first) == 1
+
+    # Render another 10 times without advancing gameplay.
+    for _ in range(10):
+        current = con.execute(sql, params).fetchall()
+
+        assert current == first
+
+        assert con.execute(
+            "SELECT * FROM player_weapons"
+        ).fetchall() == weapons_before
+
+        assert con.execute(
+            "SELECT * FROM player_state"
+        ).fetchall() == player_before
+
+
+
+
+
+# Manually advance the weapon animation and verify that
+# the renderer immediately selects the new animation frame.
+# Repeated rendering alone must not advance the animation.
+
+def test_weapon_runtime_animation_progression(
+    renderer_weapon_con,
+):
+    con = renderer_weapon_con
+
+    con.execute(
+        """
+        INSERT INTO player_weapons (
+            map_id, player_thing_id, current_weapon,
+            state, seq_index
+        )
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (1, 42, 2, "ready", 0),
+    )
+
+    sql = load_renderer_stage(
+        "weapon_runtime",
+        """
+        SELECT frame, fullbright
+        FROM weapon_runtime;
+        """
+    )
+
+    params = (
+        1, 42, 2,
+        100.5, -200.25, 41.0, 90.0
+    )
+
+    # Initial animation frame.
+    first = con.execute(sql, params).fetchall()
+
+    assert first == [("A", False)]
+
+    # Rendering again should not advance the animation.
+    second = con.execute(sql, params).fetchall()
+
+    assert second == [("A", False)]
+
+    # Simulate the gameplay system advancing the animation.
+    con.execute(
+        """
+        UPDATE player_weapons
+        SET seq_index = 1
+        WHERE map_id = 1 AND player_thing_id = 42
+        """
+    )
+
+    third = con.execute(sql, params).fetchall()
+
+    assert third == [("B", True)]
+
+    # The new animation frame should remain stable.
+    fourth = con.execute(sql, params).fetchall()
+
+    assert fourth == [("B", True)]
