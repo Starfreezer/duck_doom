@@ -233,6 +233,91 @@ WITH RECURSIVE render_context AS (
       AND ff.seq_index = w.flash_seq_index
 )
 -- @test-cut: weapon_runtime
+, visible_children AS (
+    SELECT
+        nc.map_id, nc.node_id, nc.side,
+
+        -- Always keep a bounding box containing the camera.
+        (c.px BETWEEN nc.bbox_left AND nc.bbox_right
+         AND c.py BETWEEN nc.bbox_bottom AND nc.bbox_top)
+
+        OR (
+            -- Minimum over the left FOV boundary.
+            ((SIN(-c.view_rad)
+                - rs.tan_half_fov * COS(-c.view_rad))
+             * (CASE WHEN (SIN(-c.view_rad)
+                    - rs.tan_half_fov * COS(-c.view_rad)) >= 0
+                     THEN nc.bbox_left
+                     ELSE nc.bbox_right END)
+
+             + (COS(-c.view_rad)
+                + rs.tan_half_fov * SIN(-c.view_rad))
+             * (CASE WHEN (COS(-c.view_rad)
+                    + rs.tan_half_fov * SIN(-c.view_rad)) >= 0
+                     THEN nc.bbox_bottom
+                     ELSE nc.bbox_top END)
+
+             + (-c.px * SIN(-c.view_rad)
+                - c.py * COS(-c.view_rad)
+                + rs.tan_half_fov *
+                  (c.px * COS(-c.view_rad)
+                   - c.py * SIN(-c.view_rad)))
+            ) <= 0.5
+
+            AND
+
+            -- Minimum over the right FOV boundary.
+            ((-SIN(-c.view_rad)
+                - rs.tan_half_fov * COS(-c.view_rad))
+             * (CASE WHEN (-SIN(-c.view_rad)
+                    - rs.tan_half_fov * COS(-c.view_rad)) >= 0
+                     THEN nc.bbox_left
+                     ELSE nc.bbox_right END)
+
+             + (-COS(-c.view_rad)
+                + rs.tan_half_fov * SIN(-c.view_rad))
+             * (CASE WHEN (-COS(-c.view_rad)
+                    + rs.tan_half_fov * SIN(-c.view_rad)) >= 0
+                     THEN nc.bbox_bottom
+                     ELSE nc.bbox_top END)
+
+             + (c.px * SIN(-c.view_rad)
+                + c.py * COS(-c.view_rad)
+                + rs.tan_half_fov *
+                  (c.px * COS(-c.view_rad)
+                   - c.py * SIN(-c.view_rad)))
+            ) <= 0.5
+
+            AND
+
+            -- Minimum over the near clipping plane.
+            ((-COS(-c.view_rad))
+             * (CASE WHEN (-COS(-c.view_rad)) >= 0
+                     THEN nc.bbox_left
+                     ELSE nc.bbox_right END)
+
+             + SIN(-c.view_rad)
+             * (CASE WHEN SIN(-c.view_rad) >= 0
+                     THEN nc.bbox_bottom
+                     ELSE nc.bbox_top END)
+
+             + (rs.near
+                + c.px * COS(-c.view_rad)
+                - c.py * SIN(-c.view_rad))
+            ) <= 0.5
+
+        ) AS keep
+
+    FROM node_children nc
+    CROSS JOIN cam c
+    CROSS JOIN render_settings rs
+    CROSS JOIN render_context rctx
+    WHERE nc.map_id = rctx.map_id
+)
+-- @test-cut: visible_children
 
 SELECT *
-FROM weapon_runtime;
+FROM visible_children
+ORDER BY node_id, side;
+
+
