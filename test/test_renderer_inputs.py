@@ -669,3 +669,287 @@ def test_cam(renderer_state_con, pose, expected_rad):
         rel=1e-9,
         abs=1e-12,
     )
+
+
+@pytest.fixture
+def renderer_weapon_con(renderer_state_con):
+    con = renderer_state_con
+
+    con.executemany(
+        """
+        INSERT INTO weapon_defs (
+            weapon_id, name, slot, sprite, flash_sprite,
+            pellet_count, max_range,
+            dmg_dice_count, dmg_dice_mult
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        [
+            (2, "Pistol", 2, "PISG", "PISF",
+             1, 2048, 1, 5),
+
+            (3, "Shotgun", 3, "SHTG", "SHTF",
+             7, 2048, 1, 5),
+        ],
+    )
+
+    con.executemany(
+        """
+        INSERT INTO weapon_frames (
+            weapon_id, state, seq_index,
+            frame, tics, fullbright
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        [
+            (2, "ready", 0, "A", 1, False),
+            (2, "ready", 1, "B", 1, True),
+            (2, "fire",  1, "C", 1, False),
+            (2, "up",    0, "D", 1, True),
+            (2, "down",  0, "E", 1, True),
+            (2, "flash", 0, "A", 1, True),
+            (2, "flash", 1, "B", 1, False),
+
+            (3, "ready", 0, "F", 1, False),
+        ],
+    )
+
+    return con
+
+
+
+# Verify weapon frame selection, muzzle flashes and power-up lighting.
+# Use distinct synthetic frames so we can detect incorrect joins or
+# selection of the wrong animation state. Raising and lowering should
+# use the ready frame regardless of their own animation definitions.
+
+@pytest.mark.parametrize(
+    "state, seq, flash, amp, invuln, expected",
+    [
+        # Normal ready frame
+        ("ready", 0, None, 0, 0,
+         ("A", False, None, None, 0, False)),
+
+        # Different sequence within the same state
+        ("ready", 1, None, 0, 0,
+         ("B", True, None, None, 0, False)),
+
+        # Raising and lowering use the ready frame
+        ("up", 0, None, 0, 0,
+         ("A", False, None, None, 0, False)),
+
+        ("down", 0, None, 0, 0,
+         ("A", False, None, None, 0, False)),
+
+        # Firing with no muzzle flash
+        ("fire", 1, None, 0, 0,
+         ("C", False, None, None, 0, False)),
+
+        # First muzzle flash frame
+        ("fire", 1, 0, 0, 0,
+         ("C", False, "A", True, 1, False)),
+
+        # Second muzzle flash frame
+        ("fire", 1, 1, 0, 0,
+         ("C", False, "B", False, 2, False)),
+
+        # Light amplification overrides flash lighting
+        ("fire", 1, 1, 100, 0,
+         ("C", False, "B", False, 16, False)),
+
+        # Invulnerability
+        ("ready", 0, None, 0, 100,
+         ("A", False, None, None, 0, True)),
+    ],
+)
+def test_weapon_runtime(
+    renderer_weapon_con,
+    state,
+    seq,
+    flash,
+    amp,
+    invuln,
+    expected,
+):
+    con = renderer_weapon_con
+
+    con.execute(
+        """
+        INSERT INTO player_weapons (
+            map_id, player_thing_id, current_weapon,
+            state, seq_index, flash_seq_index, sx, sy
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (1, 42, 2, state, seq, flash, 3.5, 64.0),
+    )
+
+    con.execute(
+        """
+        INSERT INTO player_state (
+            map_id, player_thing_id,
+            light_amp_tics, invuln_tics
+        )
+        VALUES (?, ?, ?, ?)
+        """,
+        (1, 42, amp, invuln),
+    )
+
+    sql = load_renderer_stage(
+        "weapon_runtime",
+        """
+        SELECT frame, fullbright,
+               flash_frame, flash_fullbright,
+               extra_light, invuln
+        FROM weapon_runtime;
+        """
+    )
+
+    params = (
+        1, 42, 2,
+        100.5, -200.25, 41.0, 90.0
+    )
+
+    rows = con.execute(sql, params).fetchall()
+
+    assert rows == [expected]
+
+
+
+# Other players must not affect our weapon or lighting state.
+# Without a matching player weapon row, use the pistol fallback.
+
+def test_weapon_runtime_defaults(renderer_weapon_con):
+    con = renderer_weapon_con
+
+    con.executemany(
+        """
+        INSERT INTO player_weapons (
+            map_id, player_thing_id, current_weapon
+        )
+        VALUES (?, ?, ?)
+        """,
+        [
+            (1, 73, 3),
+            (2, 42, 3),
+        ],
+    )
+
+    con.executemany(
+        """
+        INSERT INTO player_state (
+            map_id, player_thing_id,
+            light_amp_tics, invuln_tics
+        )
+        VALUES (?, ?, ?, ?)
+        """,
+        [
+            (1, 73, 100, 100),
+            (2, 42, 100, 100),
+        ],
+    )
+
+    sql = load_renderer_stage(
+        "weapon_runtime",
+        "SELECT * FROM weapon_runtime;"
+    )
+
+    params = (
+        1, 42, 2,
+        100.5, -200.25, 41.0, 90.0
+    )
+
+    rows = con.execute(sql, params).fetchall()
+
+    assert rows == [
+        (
+            1, 42,
+            1.0, 32.0,
+            0, False,
+            "PISG", "PISF",
+            "A", False,
+            None, None,
+        )
+    ] 
+
+
+
+def test_weapon_runtime_initialized(renderer_weapon_con):
+    con = renderer_weapon_con
+
+    con.execute(
+        """
+        INSERT INTO player_weapons (
+            map_id, player_thing_id
+        )
+        VALUES (?, ?)
+        """,
+        (1, 42),
+    )
+
+    sql = load_renderer_stage(
+        "weapon_runtime",
+        "SELECT * FROM weapon_runtime;"
+    )
+
+    params = (
+        1, 42, 2,
+        100.5, -200.25, 41.0, 90.0
+    )
+
+    rows = con.execute(sql, params).fetchall()
+
+    assert rows == [
+        (
+            1, 42,
+            1.0, 128.0,
+            0, False,
+            "PISG", "PISF",
+            "A", False,
+            None, None,
+        )
+    ]
+
+
+
+def test_weapon_runtime_switch_weapon(renderer_weapon_con):
+    con = renderer_weapon_con
+
+    con.execute(
+        """
+        INSERT INTO player_weapons (
+            map_id, player_thing_id, current_weapon,
+            state, sx, sy
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (1, 42, 2, "ready", 3.5, 64.0),
+    )
+
+    sql = load_renderer_stage(
+        "weapon_runtime",
+        """
+        SELECT sprite, flash_sprite, frame, sx, sy
+        FROM weapon_runtime;
+        """
+    )
+
+    params = (
+        1, 42, 2,
+        100.5, -200.25, 41.0, 90.0
+    )
+
+    first = con.execute(sql, params).fetchall()
+
+    con.execute(
+        """
+        UPDATE player_weapons
+        SET current_weapon = 3
+        WHERE map_id = 1 AND player_thing_id = 42
+        """
+    )
+
+    second = con.execute(sql, params).fetchall()
+
+    assert first == [("PISG", "PISF", "A", 3.5, 64.0)]
+    assert second == [("SHTG", "SHTF", "F", 3.5, 64.0)]

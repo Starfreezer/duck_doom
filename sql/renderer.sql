@@ -183,5 +183,56 @@ WITH RECURSIVE render_context AS (
 )
 -- @test-cut: cam
 
+
+, weapon_runtime AS (
+    -- 'up'/'down' show the ready sprite while sx/sy slide.
+    SELECT rc.map_id, rc.player_thing_id,
+           COALESCE(w.sx, 1) AS sx,
+           COALESCE(w.sy, 32) AS sy,
+
+           -- The light amplification visor forces maximum brightness
+           CASE WHEN COALESCE(ps2.light_amp_tics, 0) > 0 THEN 16
+                ELSE COALESCE(w.flash_seq_index, -1) + 1
+           END AS extra_light,
+
+           -- Invulnerability uses the inverted COLORMAP
+           COALESCE(ps2.invuln_tics, 0) > 0 AS invuln,
+
+           wd.sprite, wd.flash_sprite,
+
+           CASE WHEN COALESCE(w.state, 'ready') IN ('up', 'down')
+                THEN rf.frame ELSE mf.frame
+           END AS frame,
+
+           CASE WHEN COALESCE(w.state, 'ready') IN ('up', 'down')
+                THEN rf.fullbright ELSE mf.fullbright
+           END AS fullbright,
+
+           ff.frame AS flash_frame,
+           ff.fullbright AS flash_fullbright
+
+    FROM render_context rc
+
+    LEFT JOIN player_weapons w ON w.map_id = rc.map_id
+      AND w.player_thing_id = rc.player_thing_id
+
+    LEFT JOIN player_state ps2 ON ps2.map_id = rc.map_id
+      AND ps2.player_thing_id = rc.player_thing_id
+
+    JOIN weapon_defs wd ON wd.weapon_id = COALESCE(w.current_weapon, 2)
+
+    LEFT JOIN weapon_frames rf ON rf.weapon_id = wd.weapon_id
+      AND rf.state = 'ready' AND rf.seq_index = 0
+
+    LEFT JOIN weapon_frames mf ON mf.weapon_id = wd.weapon_id
+      AND mf.state = COALESCE(w.state, 'ready')
+      AND mf.seq_index = COALESCE(w.seq_index, 0)
+
+    LEFT JOIN weapon_frames ff ON ff.weapon_id = wd.weapon_id
+      AND ff.state = 'flash'
+      AND ff.seq_index = w.flash_seq_index
+)
+-- @test-cut: weapon_runtime
+
 SELECT *
-FROM cam;
+FROM weapon_runtime;
