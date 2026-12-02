@@ -21,18 +21,22 @@ def renderer_state_con(renderer_con):
 
 
 def load_renderer_stage(stage, projection):
-    """Extract a renderer CTE prefix and append a test projection."""
     body = RENDERER_PATH.read_text(encoding="utf-8")
     marker = f"-- @test-cut: {stage}"
 
-    assert body.count(marker) == 1, (
-        f"Expected exactly one renderer marker: {marker}"
+    lines = body.splitlines()
+
+    matches = [
+        i for i, line in enumerate(lines)
+        if line.strip() == marker
+    ]
+
+    assert len(matches) == 1, (
+        f"Expected exactly one renderer marker: {marker}, "
+        f"found {len(matches)}"
     )
 
-    cut = body.index(marker)
-
-    return body[:cut] + "\n" + projection
-
+    return "\n".join(lines[:matches[0]]) + "\n" + projection
 
 @pytest.fixture
 def renderer_con():

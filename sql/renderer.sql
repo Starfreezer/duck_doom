@@ -416,6 +416,110 @@ WITH RECURSIVE render_context AS (
 )
 -- @test-cut: segs_with_verts
 
+
+, viewspace AS (
+    SELECT
+        s.seg_id,
+        s.direction,
+        s.linedef_id,
+        s.map_id,
+        s.seg_u1, s.seg_u2,
+
+        -- Translate and rotate the first vertex.
+        (s.x1 - c.px) * COS(-c.view_rad)
+        - (s.y1 - c.py) * SIN(-c.view_rad) AS x1,
+
+        -(
+            (s.x1 - c.px) * SIN(-c.view_rad)
+            + (s.y1 - c.py) * COS(-c.view_rad)
+        ) AS y1,
+
+        -- Same transformation for the second vertex.
+        (s.x2 - c.px) * COS(-c.view_rad)
+        - (s.y2 - c.py) * SIN(-c.view_rad) AS x2,
+
+        -(
+            (s.x2 - c.px) * SIN(-c.view_rad)
+            + (s.y2 - c.py) * COS(-c.view_rad)
+        ) AS y2
+
+    FROM segs_with_verts s
+    CROSS JOIN cam c
+)
+-- @test-cut: viewspace
+
+, visible AS (
+    -- Keep segments with at least one endpoint in front.
+    SELECT *
+    FROM viewspace
+    WHERE x1 > 0 OR x2 > 0
+)
+-- @test-cut: visible
+, clipped AS (
+    SELECT
+        seg_id,
+        direction,
+        linedef_id,
+        map_id,
+        seg_u1,
+        seg_u2,
+
+        CASE WHEN x1 < near
+             THEN near ELSE x1
+        END AS cx1,
+
+        CASE WHEN x1 < near
+             THEN y1 + (near - x1)
+                  * (y2 - y1) / (x2 - x1)
+             ELSE y1
+        END AS cy1,
+
+        CASE WHEN x2 < near
+             THEN near ELSE x2
+        END AS cx2,
+
+        CASE WHEN x2 < near
+             THEN y2 + (near - x2)
+                  * (y1 - y2) / (x1 - x2)
+             ELSE y2
+        END AS cy2
+
+    FROM visible
+    CROSS JOIN render_settings
+
+    -- Discard segments entirely before the near plane.
+    -- Slight adjustment to original render we use near instead of > 0 
+    -- Check out later if this causes problems
+    WHERE x1 >= near OR x2 >= near
+)
+-- @test-cut: clipped
+
+, projected AS (
+    SELECT
+        seg_id,
+        direction,
+        linedef_id,
+        map_id,
+
+        cx1, cy1,
+        cx2, cy2,
+
+        -- Project endpoints onto the screen.
+        cx + focal * (cy1 / cx1) AS screen_x1,
+        cx + focal * (cy2 / cx2) AS screen_x2,
+
+        -- Inverse depth for later interpolation.
+        1.0 / cx1 AS invx1,
+        1.0 / cx2 AS invx2,
+
+        seg_u1,
+        seg_u2
+
+    FROM clipped
+    CROSS JOIN render_settings
+)
+-- @test-cut: projected
+
 SELECT *
-FROM segs_with_verts
+FROM projected
 ORDER BY seg_id;
