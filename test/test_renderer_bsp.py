@@ -187,3 +187,166 @@ def test_visible_children_reference(
     )
 
     assert actual == expected
+
+
+@pytest.fixture
+def renderer_bsp_tree_con(renderer_state_con):
+    con = renderer_state_con
+
+    con.executemany(
+        """
+        INSERT INTO nodes (map_id, id, x, y, dx, dy)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        [
+            (1, 2, 0, 0, 0, 1),
+            (1, 1, 0, 0, 1, 0),
+        ],
+    )
+
+    con.executemany(
+        """
+        INSERT INTO node_children (
+            map_id, node_id, side, child_kind,
+            child_node_id, child_ssector_id,
+            bbox_left, bbox_right,
+            bbox_bottom, bbox_top
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        [
+            (1, 2, "L", "SSECTOR", None, 8,
+             -30, 0, -20, 30),
+
+            (1, 2, "R", "NODE", 1, None,
+             0, 30, -20, 30),
+
+            (1, 1, "L", "SSECTOR", None, 2,
+             0, 30, 0, 30),
+
+            (1, 1, "R", "SSECTOR", None, 5,
+             0, 30, -20, 0),
+        ],
+    )
+
+    con.executemany(
+        """
+        INSERT INTO node_path_steps (
+            map_id, ssector_id, depth, node_id, side
+        )
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        [
+            (1, 8, 1, 2, "L"),
+
+            (1, 2, 1, 2, "R"),
+            (1, 2, 2, 1, "L"),
+
+            (1, 5, 1, 2, "R"),
+            (1, 5, 2, 1, "R"),
+        ],
+    )
+
+    return con
+
+# Move the camera across partition lines and verify that
+# the BSP order changes accordingly. Subsector IDs are
+# deliberately not in traversal order.
+
+@pytest.mark.parametrize(
+    "pose, expected_order",
+    [
+        # Southeast, facing north
+        ((4.0, -4.0, 41.0, 90.0), [5, 2, 8]),
+
+        # Northeast, facing south
+        ((4.0, 4.0, 41.0, 270.0), [2, 5, 8]),
+
+        # Southwest, facing north
+        ((-4.0, -4.0, 41.0, 90.0), [8, 5, 2]),
+
+        # Northwest, facing south
+        ((-4.0, 4.0, 41.0, 270.0), [8, 2, 5]),
+
+        # Exactly on both partition lines
+        ((0.0, 0.0, 41.0, 90.0), [8, 2, 5]),
+    ],
+)
+def test_bsp_order(renderer_bsp_tree_con, pose, expected_order):
+    con = renderer_bsp_tree_con
+
+    sql = load_renderer_stage(
+        "bsp_order",
+        """
+        SELECT ssector_id, bsp_seq
+        FROM bsp_order
+        ORDER BY bsp_seq;
+        """
+    )
+
+    params = (1, 42, 2, *pose)
+
+    actual = con.execute(sql, params).fetchall()
+
+    expected = [
+        (ssector_id, seq)
+        for seq, ssector_id in enumerate(
+            expected_order, start=1
+        )
+    ]
+
+    assert actual == expected
+
+
+
+# Verify that culled children remove their subsectors
+# and that the remaining sequence numbers are contiguous.
+
+@pytest.mark.parametrize(
+    "pose, expected",
+    [
+        # Facing east: the western subtree is behind us.
+        (
+            (4.0, -4.0, 41.0, 0.0),
+            [(5, 1), (2, 2)],
+        ),
+
+        # Facing north from the northeast:
+        # the southern child is behind us.
+        (
+            (4.0, 4.0, 41.0, 90.0),
+            [(2, 1), (8, 2)],
+        ),
+    ],
+)
+def test_bsp_order_pruning(renderer_bsp_tree_con, pose, expected):
+    con = renderer_bsp_tree_con
+
+    sql = load_renderer_stage(
+        "bsp_order",
+        """
+        SELECT ssector_id, bsp_seq
+        FROM bsp_order
+        ORDER BY bsp_seq;
+        """
+    )
+
+    actual = con.execute(
+        sql, (1, 42, 2, *pose)
+    ).fetchall()
+
+    assert actual == expected 
+
+
+def test_bsp_order_other_map(renderer_bsp_tree_con):
+    con = renderer_bsp_tree_con
+
+    sql = load_renderer_stage(
+        "bsp_order",
+        "SELECT * FROM bsp_order;"
+    )
+
+    # Only map 1 has BSP data in our fixture.
+    params = (2, 42, 2, 4.0, -4.0, 41.0, 90.0)
+
+    assert con.execute(sql, params).fetchall() == []
