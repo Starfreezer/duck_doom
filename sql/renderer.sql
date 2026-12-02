@@ -316,8 +316,106 @@ WITH RECURSIVE render_context AS (
 )
 -- @test-cut: visible_children
 
+
+, bsp_order AS (
+    SELECT s.ssector_id,
+           ROW_NUMBER() OVER (ORDER BY s.sort_key) AS bsp_seq
+    FROM (
+        SELECT st.ssector_id,
+
+               -- Pack front/back choices into a sorting key.
+               SUM(
+                   CASE WHEN st.side = fs.front_side
+                        THEN 0::bigint
+                        ELSE (1::bigint << (40 - st.depth))
+                   END
+               ) AS sort_key,
+
+               -- Every child along the path must be kept.
+               BOOL_AND(vc.keep) AS visible
+
+        FROM node_path_steps st
+
+        CROSS JOIN render_context rc
+
+        JOIN nodes n
+          ON n.map_id = st.map_id
+         AND n.id = st.node_id
+
+        CROSS JOIN pos p
+
+        CROSS JOIN LATERAL (
+            SELECT CASE
+                WHEN (p.x - n.x)::bigint * n.dy::bigint
+                   - (p.y - n.y)::bigint * n.dx::bigint > 0
+                THEN 'R'
+                ELSE 'L'
+            END AS front_side
+        ) fs
+
+        JOIN visible_children vc
+          ON vc.map_id = st.map_id
+         AND vc.node_id = st.node_id
+         AND vc.side = st.side
+
+        WHERE st.map_id = rc.map_id
+        GROUP BY st.ssector_id
+    ) s
+
+    WHERE s.visible
+)
+-- @test-cut: bsp_order
+
+
+, player_sector AS (
+    SELECT sec.*
+    FROM bsp_order bo
+
+    JOIN render_context rc ON TRUE
+
+    JOIN render_segs sg
+      ON sg.map_id = rc.map_id
+     AND sg.ssector_id = bo.ssector_id
+
+    JOIN sectors_lit sec
+      ON sec.map_id = rc.map_id
+     AND sec.id = sg.fsec
+
+    WHERE bo.bsp_seq = 1
+    ORDER BY sg.seg_id
+    LIMIT 1
+)
+-- @test-cut: player_sector
+
+, segs_with_verts AS (
+    SELECT
+        s.seg_id,
+        s.direction,
+        s.linedef_id,
+        s.map_id,
+        s.x1, s.y1,
+        s.x2, s.y2,
+        s.seg_u1, s.seg_u2
+
+    FROM render_segs s
+
+    -- Only process subsectors retained by the BSP walk.
+    JOIN bsp_order bo
+      ON bo.ssector_id = s.ssector_id
+
+    CROSS JOIN pos
+    CROSS JOIN render_context rc
+
+    WHERE s.map_id = rc.map_id
+
+      -- Keep only segments facing the camera.
+      AND (s.x2::bigint - s.x1::bigint)
+          * (pos.y - s.y1)::bigint
+        - (s.y2::bigint - s.y1::bigint)
+          * (pos.x - s.x1)::bigint < 0
+)
+-- @test-cut: segs_with_verts
+
 SELECT *
-FROM visible_children
-ORDER BY node_id, side;
-
-
+FROM segs_with_verts
+ORDER BY seg_id;

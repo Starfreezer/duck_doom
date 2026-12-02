@@ -217,3 +217,91 @@ def test_e1m1_bsp_renderer(
     ]
 
     assert actual_order == expected_order
+
+
+def reference_containing_subsector(
+    nodes, children, x, y
+):
+    node_id = max(nodes)
+
+    while True:
+        nx, ny, dx, dy = nodes[node_id]
+
+        cross = (x - nx) * dy - (y - ny) * dx
+
+        side = "R" if cross > 0 else "L"
+
+        kind, child_node, child_ssector, _ = (
+            children[(node_id, side)]
+        )
+
+        if kind == "SSECTOR":
+            return child_ssector
+
+        assert kind == "NODE"
+
+        node_id = child_node
+
+
+
+@pytest.mark.parametrize(
+    "angle_offset",
+    [0, 45, 90, 135, 180, 225, 270, 315],
+)
+def test_e1m1_player_sector(
+    con, e1m1_bsp, angle_offset
+):
+    map_id, player, nodes, children = e1m1_bsp
+
+    player_id, x, y, spawn_angle = player
+
+    # Find the containing subsector independently.
+    ssector_id = reference_containing_subsector(
+        nodes, children, x, y
+    )
+
+    # Resolve its sector using the raw map tables.
+    expected = con.execute(
+        """
+        SELECT sd.sector_id
+        FROM ssectors ss
+
+        JOIN segs sg
+          ON sg.map_id = ss.map_id
+         AND sg.id = ss.first_seg_id
+
+        JOIN linedefs ld
+          ON ld.map_id = sg.map_id
+         AND ld.id = sg.linedef_id
+
+        JOIN sidedefs sd
+          ON sd.map_id = ld.map_id
+         AND sd.id = CASE
+             WHEN sg.direction = 0
+             THEN ld.right_sd_id
+             ELSE ld.left_sd_id
+         END
+
+        WHERE ss.map_id = ?
+          AND ss.id = ?
+        """,
+        (map_id, ssector_id),
+    ).fetchall()
+
+    assert len(expected) == 1
+
+    sql = load_renderer_stage(
+        "player_sector",
+        "SELECT id FROM player_sector"
+    )
+
+    angle = (spawn_angle + angle_offset) % 360
+
+    params = (
+        map_id, player_id, 2,
+        x, y, 41.0, angle,
+    )
+
+    actual = con.execute(sql, params).fetchall()
+
+    assert actual == expected
