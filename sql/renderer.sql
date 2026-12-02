@@ -519,7 +519,17 @@ WITH RECURSIVE render_context AS (
     CROSS JOIN render_settings
 )
 -- @test-cut: projected
+, on_screen AS (
+    -- Keep segments overlapping the horizontal screen bounds.
+    SELECT p.*
+    FROM projected p
+    CROSS JOIN render_settings rs
+
+    WHERE GREATEST(p.screen_x1, p.screen_x2) >= 0
+      AND LEAST(p.screen_x1, p.screen_x2) < rs.screen_w
+)
+-- @test-cut: on_screen
 
 SELECT *
-FROM projected
+FROM on_screen
 ORDER BY seg_id;

@@ -718,3 +718,119 @@ def test_projected_preserves_metadata(
             0.0, 7.0,
         )
     ]
+
+
+@pytest.mark.parametrize(
+    "pose, keep",
+    [
+        # Entirely inside the screen.
+        ((4.0, -4.0, 41.0, 0.0), True),
+
+        # Entirely outside the right edge.
+        ((4.0, -4.0, 41.0, 90.0), False),
+
+        # Entirely outside the left edge.
+        ((4.0, -4.0, 41.0, 270.0), False),
+
+        # Spanning the entire screen.
+        ((8.0, -4.0, 41.0, 0.0), True),
+
+        # Crossing the left screen edge.
+        ((6.0, -6.0, 41.0, 0.0), True),
+
+        # Crossing the right screen edge.
+        ((6.0, -2.0, 41.0, 0.0), True),
+    ],
+)
+def test_on_screen(renderer_geometry_con, pose, keep):
+    con = renderer_geometry_con
+
+    params = (1, 42, 2, *pose)
+
+    projected_sql = load_renderer_stage(
+        "projected",
+        """
+        SELECT *
+        FROM projected
+        WHERE seg_id = 100
+        """
+    )
+
+    on_screen_sql = load_renderer_stage(
+        "on_screen",
+        """
+        SELECT *
+        FROM on_screen
+        WHERE seg_id = 100
+        """
+    )
+
+    before = con.execute(
+        projected_sql, params
+    ).fetchall()
+
+    after = con.execute(
+        on_screen_sql, params
+    ).fetchall()
+
+    # Make sure the segment reached our filter.
+    assert len(before) == 1
+
+    assert after == (before if keep else [])
+
+
+def test_on_screen_boundaries(renderer_con):
+    # Extract the production on_screen CTE.
+    prefix = load_renderer_stage("projected", "")
+    full = load_renderer_stage("on_screen", "")
+
+    assert full.startswith(prefix)
+    on_screen_cte = full[len(prefix):]
+
+    sql = """
+    WITH render_settings AS (
+        SELECT 320::INTEGER AS screen_w
+    ),
+    projected (
+        seg_id, screen_x1, screen_x2
+    ) AS (
+        VALUES
+            -- Touches the left edge.
+            (1, -100.0, 0.0),
+
+            -- Entirely outside the left edge.
+            (2, -100.0, -0.001),
+
+            -- Touches the right boundary from outside.
+            (3, 320.0, 400.0),
+
+            -- Partially inside the right edge.
+            (4, 319.999, 400.0),
+
+            -- Spans the entire screen.
+            (5, -100.0, 400.0),
+
+            -- Same span with reversed endpoints.
+            (6, 400.0, -100.0),
+
+            -- Both endpoints at the left boundary.
+            (7, 0.0, 0.0),
+
+            -- Both endpoints at the right boundary.
+            (8, 320.0, 320.0)
+    )
+    """ + on_screen_cte + """
+    SELECT seg_id
+    FROM on_screen
+    ORDER BY seg_id
+    """
+
+    rows = renderer_con.execute(sql).fetchall()
+
+    assert rows == [
+        (1,),
+        (4,),
+        (5,),
+        (6,),
+        (7,),
+    ]
