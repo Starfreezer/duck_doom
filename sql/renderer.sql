@@ -530,6 +530,55 @@ WITH RECURSIVE render_context AS (
 )
 -- @test-cut: on_screen
 
+, heights AS (
+    SELECT
+        p.*,
+        s.fsec,
+        s.bsec,
+
+        -- Apply scrolling texture offset.
+        (s.x_offset + CASE
+            WHEN sc.linedef_id IS NULL THEN 0
+            ELSE fc.t
+        END) AS x_offset,
+
+        s.y_offset,
+        s.upper_tex,
+        s.mid_tex,
+        s.lower_tex,
+        s.flags,
+
+        -- Front sector properties.
+        s.f_floor,
+        s.f_ceil,
+        s.f_ceil_tex,
+        COALESCE(alf.light_level, s.f_light) AS f_light,
+
+        -- Back sector properties.
+        s.b_floor,
+        s.b_ceil,
+        s.b_ceil_tex,
+        COALESCE(alb.light_level, s.b_light) AS b_light
+
+    FROM on_screen p
+
+    JOIN render_segs s
+      ON s.map_id = p.map_id
+     AND s.seg_id = p.seg_id
+
+    CROSS JOIN frame_clock fc
+
+    LEFT JOIN animated_light alf
+      ON alf.sector_id = s.fsec
+
+    LEFT JOIN animated_light alb
+      ON alb.sector_id = s.bsec
+
+    LEFT JOIN scrolling_segs sc
+      ON sc.linedef_id = s.linedef_id
+)
+-- @test-cut: heights
+
 SELECT *
-FROM on_screen
+FROM heights
 ORDER BY seg_id;
