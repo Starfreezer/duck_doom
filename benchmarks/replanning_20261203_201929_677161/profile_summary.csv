@@ -1,0 +1,59 @@
+method,observation,angle,profile_sql_start,latency_ms,planner_ms,optimizer_ms,physical_planner_ms,cpu_ms
+numbered,same_1,90.0,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3:",12.700526,3.752503,5.33289,0.22122799999999998,0.5353870000000002
+numbered,same_2,90.0,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3:",12.484998000000001,3.738315,5.278037,0.20452700000000001,0.5440190000000001
+numbered,changed_1,100.0,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3:",12.670238000000001,3.808448,5.288136,0.18655200000000002,0.5299380000000001
+numbered,changed_2,100.0,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3:",12.625173,3.79873,5.287886,0.18804600000000002,0.54097
+prepared_full,same_1,90.0,"EXECUTE bench_render(1, 0, 2, 1056.0, -3616.0, 41.0, 90.0)",13.30571,4.7143109999999995,5.2028739999999996,0.19019999999999998,0.5350339999999998
+prepared_full,same_2,90.0,"EXECUTE bench_render(1, 0, 2, 1056.0, -3616.0, 41.0, 90.0)",13.701768,4.779103,5.3270990000000005,0.194608,0.5604900000000002
+prepared_full,changed_1,100.0,"EXECUTE bench_render(1, 0, 2, 1056.0, -3616.0, 41.0, 100.0)",13.770047,4.860858,5.288065,0.194287,0.5646580000000001
+prepared_full,changed_2,100.0,"EXECUTE bench_render(1, 0, 2, 1056.0, -3616.0, 41.0, 100.0)",13.392062999999998,4.78824,5.231548,0.18824600000000002,0.5112239999999999
+prepared_typed,same_1,90.0,"EXECUTE bench_render(CAST(1 AS INTEGER), CAST(0 AS INTEGER), CAST(2 AS INTEGER), CAST(1056.0 AS DOUBLE), CAST(-3616.0 AS DOUBLE), CAST(41.0 AS DOUBLE)",13.711732000000001,4.925576,5.26445,0.19284400000000002,0.5734670000000002
+prepared_typed,same_2,90.0,"EXECUTE bench_render(CAST(1 AS INTEGER), CAST(0 AS INTEGER), CAST(2 AS INTEGER), CAST(1056.0 AS DOUBLE), CAST(-3616.0 AS DOUBLE), CAST(41.0 AS DOUBLE)",13.694715,4.811204,5.343761,0.188917,0.5513990000000003
+prepared_typed,changed_1,100.0,"EXECUTE bench_render(CAST(1 AS INTEGER), CAST(0 AS INTEGER), CAST(2 AS INTEGER), CAST(1056.0 AS DOUBLE), CAST(-3616.0 AS DOUBLE), CAST(41.0 AS DOUBLE)",13.313304,4.751251,5.178047,0.188737,0.5429579999999999
+prepared_typed,changed_2,100.0,"EXECUTE bench_render(CAST(1 AS INTEGER), CAST(0 AS INTEGER), CAST(2 AS INTEGER), CAST(1056.0 AS DOUBLE), CAST(-3616.0 AS DOUBLE), CAST(41.0 AS DOUBLE)",13.748928000000001,4.835408999999999,5.308143,0.19574,0.5268770000000003
+direct_constant,same_1,90.0,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- ",12.504545,3.818166,5.184068,0.18515,0.5304800000000001
+direct_constant,same_2,90.0,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- ",12.291081,3.662813,5.150585,0.20618899999999998,0.510303
+prepared_constant,same_1,90.0,EXECUTE bench_render,13.364881,4.742844000000001,5.144844,0.188777,0.5483570000000003
+prepared_constant,same_2,90.0,EXECUTE bench_render,13.628729,4.821441999999999,5.343349,0.18865700000000002,0.5388800000000004
+direct_table,same_1,90.0,"WITH RECURSIVE render_context AS (
+    SELECT map_id::int AS map_id, player_thing_id::int AS player_thing_id,
+           skill::int AS skill,
+        ",12.49118,3.735331,4.811434,0.205879,0.624356
+direct_table,same_2,90.0,"WITH RECURSIVE render_context AS (
+    SELECT map_id::int AS map_id, player_thing_id::int AS player_thing_id,
+           skill::int AS skill,
+        ",12.359141000000001,3.7111449999999997,4.747594,0.21998600000000001,0.6354839999999997
+direct_table,changed_1,100.0,"WITH RECURSIVE render_context AS (
+    SELECT map_id::int AS map_id, player_thing_id::int AS player_thing_id,
+           skill::int AS skill,
+        ",12.389498,3.742715,4.824178,0.20855400000000002,0.5775680000000003
+direct_table,changed_2,100.0,"WITH RECURSIVE render_context AS (
+    SELECT map_id::int AS map_id, player_thing_id::int AS player_thing_id,
+           skill::int AS skill,
+        ",12.52283,3.854026,4.775665999999999,0.20656,0.5775649999999998
+prepared_table,same_1,90.0,EXECUTE bench_render,13.302813,4.704261000000001,4.602679999999999,0.21187,0.5616030000000004
+prepared_table,same_2,90.0,EXECUTE bench_render,13.365753,4.845319,4.742924,0.20644,0.609711
+prepared_table,changed_1,100.0,EXECUTE bench_render,13.296462,4.847403,4.723658,0.232089,0.577585
+prepared_table,changed_2,100.0,EXECUTE bench_render,13.653036,5.02035,4.767582,0.208013,0.6178619999999999

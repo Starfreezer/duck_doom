@@ -1,0 +1,1 @@
+SELECT SUM(v)::BIGINT FROM b05_a

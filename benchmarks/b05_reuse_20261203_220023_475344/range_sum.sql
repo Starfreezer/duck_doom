@@ -1,0 +1,1 @@
+SELECT SUM(i)::BIGINT FROM range(1000) t(i)

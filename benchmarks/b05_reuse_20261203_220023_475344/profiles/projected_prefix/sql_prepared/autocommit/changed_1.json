@@ -1,0 +1,969 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0,
+        "total_read_operations": 0,
+        "total_read_time": 0.0,
+        "total_write_operations": 0,
+        "total_write_time": 0.0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "name": "RESULT_COLLECTOR",
+            "timing": 0.000003191,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 0,
+                    "intermediate_size_bytes": 0,
+                    "name": "EXECUTE",
+                    "timing": 0.0,
+                    "type": "EXECUTE",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Projections": [
+                                    "CAST(#0 AS INTEGER)",
+                                    "#1",
+                                    "#2",
+                                    "#3",
+                                    "#4"
+                                ],
+                                "Estimated Cardinality": "145"
+                            },
+                            "intermediate_rows": 82,
+                            "intermediate_size_bytes": 2952,
+                            "name": "PROJECTION",
+                            "timing": 4.48e-7,
+                            "type": "PROJECTION",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Order By": "seg_id ASC",
+                                        "Estimated Cardinality": "145"
+                                    },
+                                    "intermediate_rows": 82,
+                                    "intermediate_size_bytes": 2788,
+                                    "name": "ORDER_BY",
+                                    "timing": 0.000028408000000000003,
+                                    "type": "ORDER_BY",
+                                    "children": [
+                                        {
+                                            "extra_info": {
+                                                "Projections": [
+                                                    "CAST(#0 AS SMALLINT)",
+                                                    "#1",
+                                                    "#2",
+                                                    "#3",
+                                                    "#4"
+                                                ],
+                                                "Estimated Cardinality": "145"
+                                            },
+                                            "intermediate_rows": 82,
+                                            "intermediate_size_bytes": 2788,
+                                            "name": "PROJECTION",
+                                            "timing": 5.25e-7,
+                                            "type": "PROJECTION",
+                                            "children": [
+                                                {
+                                                    "extra_info": {
+                                                        "Projections": [
+                                                            "seg_id",
+                                                            "screen_x1",
+                                                            "screen_x2",
+                                                            "invx1",
+                                                            "invx2"
+                                                        ],
+                                                        "Estimated Cardinality": "145"
+                                                    },
+                                                    "intermediate_rows": 82,
+                                                    "intermediate_size_bytes": 2952,
+                                                    "name": "PROJECTION",
+                                                    "timing": 0.00000215,
+                                                    "type": "PROJECTION",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {},
+                                                            "intermediate_rows": 82,
+                                                            "intermediate_size_bytes": 4264,
+                                                            "name": "CROSS_PRODUCT",
+                                                            "timing": 0.0000021219999999999998,
+                                                            "type": "CROSS_PRODUCT",
+                                                            "children": [
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Projections": [
+                                                                            "seg_id",
+                                                                            "cx1",
+                                                                            "cy1",
+                                                                            "cx2",
+                                                                            "cy2"
+                                                                        ],
+                                                                        "Estimated Cardinality": "145"
+                                                                    },
+                                                                    "intermediate_rows": 82,
+                                                                    "intermediate_size_bytes": 2952,
+                                                                    "name": "PROJECTION",
+                                                                    "timing": 0.000008347,
+                                                                    "type": "PROJECTION",
+                                                                    "children": [
+                                                                        {
+                                                                            "extra_info": {
+                                                                                "Projections": [
+                                                                                    "seg_id",
+                                                                                    "(x1 < near)",
+                                                                                    "near",
+                                                                                    "x1",
+                                                                                    "y1",
+                                                                                    "y2",
+                                                                                    "x2",
+                                                                                    "(x2 < near)"
+                                                                                ],
+                                                                                "Estimated Cardinality": "145"
+                                                                            },
+                                                                            "intermediate_rows": 82,
+                                                                            "intermediate_size_bytes": 3772,
+                                                                            "name": "PROJECTION",
+                                                                            "timing": 0.000001061,
+                                                                            "type": "PROJECTION",
+                                                                            "children": [
+                                                                                {
+                                                                                    "extra_info": {
+                                                                                        "Join Type": "INNER",
+                                                                                        "Condition": "((x1 >= near) OR (x2 >= near))",
+                                                                                        "Estimated Cardinality": "145"
+                                                                                    },
+                                                                                    "intermediate_rows": 82,
+                                                                                    "intermediate_size_bytes": 3608,
+                                                                                    "name": "BLOCKWISE_NL_JOIN",
+                                                                                    "timing": 0.000008082999999999999,
+                                                                                    "type": "BLOCKWISE_NL_JOIN",
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "extra_info": {
+                                                                                                "Projections": [
+                                                                                                    "seg_id",
+                                                                                                    "x1",
+                                                                                                    "y1",
+                                                                                                    "x2",
+                                                                                                    "y2"
+                                                                                                ],
+                                                                                                "Estimated Cardinality": "145"
+                                                                                            },
+                                                                                            "intermediate_rows": 82,
+                                                                                            "intermediate_size_bytes": 2952,
+                                                                                            "name": "PROJECTION",
+                                                                                            "timing": 0.000002151,
+                                                                                            "type": "PROJECTION",
+                                                                                            "children": [
+                                                                                                {
+                                                                                                    "extra_info": {
+                                                                                                        "Projections": [
+                                                                                                            "seg_id",
+                                                                                                            "(CAST(x1 AS DOUBLE) - px)",
+                                                                                                            "cos(#3)",
+                                                                                                            "(CAST(y1 AS DOUBLE) - py)",
+                                                                                                            "sin(#3)",
+                                                                                                            "(CAST(x2 AS DOUBLE) - px)",
+                                                                                                            "(CAST(y2 AS DOUBLE) - py)"
+                                                                                                        ],
+                                                                                                        "Estimated Cardinality": "145"
+                                                                                                    },
+                                                                                                    "intermediate_rows": 82,
+                                                                                                    "intermediate_size_bytes": 4264,
+                                                                                                    "name": "PROJECTION",
+                                                                                                    "timing": 0.000001226,
+                                                                                                    "type": "PROJECTION",
+                                                                                                    "children": [
+                                                                                                        {
+                                                                                                            "extra_info": {
+                                                                                                                "Projections": [
+                                                                                                                    "seg_id",
+                                                                                                                    "x1",
+                                                                                                                    "px",
+                                                                                                                    "-(view_rad)",
+                                                                                                                    "y1",
+                                                                                                                    "py",
+                                                                                                                    "x2",
+                                                                                                                    "y2"
+                                                                                                                ],
+                                                                                                                "Estimated Cardinality": "145"
+                                                                                                            },
+                                                                                                            "intermediate_rows": 82,
+                                                                                                            "intermediate_size_bytes": 2952,
+                                                                                                            "name": "PROJECTION",
+                                                                                                            "timing": 3.02e-7,
+                                                                                                            "type": "PROJECTION",
+                                                                                                            "children": [
+                                                                                                                {
+                                                                                                                    "extra_info": {
+                                                                                                                        "Join Type": "INNER",
+                                                                                                                        "Condition": "(((((CAST(x1 AS DOUBLE) - px) * cos(-(view_rad))) - ((CAST(y1 AS DOUBLE) - py) * sin(-(view_rad)))) > 0.0) OR ((((CAST(x2 AS DOUBLE) - px) * cos(-(view_rad))) - ((CAST(y2 AS DOUBLE) - py) * sin(-(view_rad)))) > 0.0))",
+                                                                                                                        "Estimated Cardinality": "145"
+                                                                                                                    },
+                                                                                                                    "intermediate_rows": 82,
+                                                                                                                    "intermediate_size_bytes": 2952,
+                                                                                                                    "name": "BLOCKWISE_NL_JOIN",
+                                                                                                                    "timing": 0.000012626999999999996,
+                                                                                                                    "type": "BLOCKWISE_NL_JOIN",
+                                                                                                                    "children": [
+                                                                                                                        {
+                                                                                                                            "extra_info": {
+                                                                                                                                "Projections": [
+                                                                                                                                    "seg_id",
+                                                                                                                                    "x1",
+                                                                                                                                    "y1",
+                                                                                                                                    "x2",
+                                                                                                                                    "y2"
+                                                                                                                                ],
+                                                                                                                                "Estimated Cardinality": "145"
+                                                                                                                            },
+                                                                                                                            "intermediate_rows": 86,
+                                                                                                                            "intermediate_size_bytes": 1032,
+                                                                                                                            "name": "PROJECTION",
+                                                                                                                            "timing": 1.95e-7,
+                                                                                                                            "type": "PROJECTION",
+                                                                                                                            "children": [
+                                                                                                                                {
+                                                                                                                                    "extra_info": {
+                                                                                                                                        "Join Type": "INNER",
+                                                                                                                                        "Conditions": "map_id = map_id",
+                                                                                                                                        "Estimated Cardinality": "145"
+                                                                                                                                    },
+                                                                                                                                    "intermediate_rows": 86,
+                                                                                                                                    "intermediate_size_bytes": 1376,
+                                                                                                                                    "name": "HASH_JOIN",
+                                                                                                                                    "timing": 0.000015353,
+                                                                                                                                    "type": "HASH_JOIN",
+                                                                                                                                    "children": [
+                                                                                                                                        {
+                                                                                                                                            "extra_info": {
+                                                                                                                                                "Join Type": "INNER",
+                                                                                                                                                "Condition": "((((CAST(x2 AS BIGINT) - CAST(x1 AS BIGINT)) * CAST((y - CAST(y1 AS DOUBLE)) AS BIGINT)) - ((CAST(y2 AS BIGINT) - CAST(y1 AS BIGINT)) * CAST((x - CAST(x1 AS DOUBLE)) AS BIGINT))) < 0)",
+                                                                                                                                                "Estimated Cardinality": "145"
+                                                                                                                                            },
+                                                                                                                                            "intermediate_rows": 86,
+                                                                                                                                            "intermediate_size_bytes": 3128,
+                                                                                                                                            "name": "BLOCKWISE_NL_JOIN",
+                                                                                                                                            "timing": 0.000011841000000000002,
+                                                                                                                                            "type": "BLOCKWISE_NL_JOIN",
+                                                                                                                                            "children": [
+                                                                                                                                                {
+                                                                                                                                                    "extra_info": {
+                                                                                                                                                        "Join Type": "INNER",
+                                                                                                                                                        "Conditions": "ssector_id = ssector_id",
+                                                                                                                                                        "Estimated Cardinality": "145"
+                                                                                                                                                    },
+                                                                                                                                                    "intermediate_rows": 179,
+                                                                                                                                                    "intermediate_size_bytes": 3612,
+                                                                                                                                                    "name": "HASH_JOIN",
+                                                                                                                                                    "timing": 0.000032221,
+                                                                                                                                                    "type": "HASH_JOIN",
+                                                                                                                                                    "children": [
+                                                                                                                                                        {
+                                                                                                                                                            "extra_info": {
+                                                                                                                                                                "Table": "duck_doom_test.main.render_segs",
+                                                                                                                                                                "Type": "Sequential Scan",
+                                                                                                                                                                "Projections": [
+                                                                                                                                                                    "ssector_id",
+                                                                                                                                                                    "map_id",
+                                                                                                                                                                    "x2",
+                                                                                                                                                                    "x1",
+                                                                                                                                                                    "y1",
+                                                                                                                                                                    "y2",
+                                                                                                                                                                    "seg_id"
+                                                                                                                                                                ],
+                                                                                                                                                                "Dynamic Filters": [
+                                                                                                                                                                    "optional: ssector_id IN PRF(ssector_id)",
+                                                                                                                                                                    "(map_id = 1)"
+                                                                                                                                                                ],
+                                                                                                                                                                "Estimated Cardinality": "732"
+                                                                                                                                                            },
+                                                                                                                                                            "intermediate_rows": 179,
+                                                                                                                                                            "intermediate_size_bytes": 3580,
+                                                                                                                                                            "name": "SEQ_SCAN",
+                                                                                                                                                            "row_groups_scanned": 1,
+                                                                                                                                                            "rows_scanned": 732,
+                                                                                                                                                            "timing": 0.000013551999999999998,
+                                                                                                                                                            "total_row_groups_to_scan": 1,
+                                                                                                                                                            "type": "TABLE_SCAN"
+                                                                                                                                                        },
+                                                                                                                                                        {
+                                                                                                                                                            "extra_info": {
+                                                                                                                                                                "Projections": "#0",
+                                                                                                                                                                "Estimated Cardinality": "61"
+                                                                                                                                                            },
+                                                                                                                                                            "intermediate_rows": 56,
+                                                                                                                                                            "intermediate_size_bytes": 224,
+                                                                                                                                                            "name": "PROJECTION",
+                                                                                                                                                            "timing": 7.8e-8,
+                                                                                                                                                            "type": "PROJECTION",
+                                                                                                                                                            "children": [
+                                                                                                                                                                {
+                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                        "Expression": "visible",
+                                                                                                                                                                        "Estimated Cardinality": "61"
+                                                                                                                                                                    },
+                                                                                                                                                                    "intermediate_rows": 56,
+                                                                                                                                                                    "intermediate_size_bytes": 280,
+                                                                                                                                                                    "name": "FILTER",
+                                                                                                                                                                    "timing": 0.000002472,
+                                                                                                                                                                    "type": "FILTER",
+                                                                                                                                                                    "children": [
+                                                                                                                                                                        {
+                                                                                                                                                                            "extra_info": {
+                                                                                                                                                                                "Projections": [
+                                                                                                                                                                                    "CAST(#0 AS INTEGER)",
+                                                                                                                                                                                    "#1"
+                                                                                                                                                                                ],
+                                                                                                                                                                                "Estimated Cardinality": "307"
+                                                                                                                                                                            },
+                                                                                                                                                                            "intermediate_rows": 237,
+                                                                                                                                                                            "intermediate_size_bytes": 1185,
+                                                                                                                                                                            "name": "PROJECTION",
+                                                                                                                                                                            "timing": 3.89e-7,
+                                                                                                                                                                            "type": "PROJECTION",
+                                                                                                                                                                            "children": [
+                                                                                                                                                                                {
+                                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                                        "Groups": "#0",
+                                                                                                                                                                                        "Aggregates": "bool_and(#1)",
+                                                                                                                                                                                        "Estimated Cardinality": "307"
+                                                                                                                                                                                    },
+                                                                                                                                                                                    "intermediate_rows": 237,
+                                                                                                                                                                                    "intermediate_size_bytes": 474,
+                                                                                                                                                                                    "name": "PERFECT_HASH_GROUP_BY",
+                                                                                                                                                                                    "timing": 0.000007306000000000001,
+                                                                                                                                                                                    "type": "PERFECT_HASH_GROUP_BY",
+                                                                                                                                                                                    "children": [
+                                                                                                                                                                                        {
+                                                                                                                                                                                            "extra_info": {
+                                                                                                                                                                                                "Projections": [
+                                                                                                                                                                                                    "ssector_id",
+                                                                                                                                                                                                    "keep"
+                                                                                                                                                                                                ],
+                                                                                                                                                                                                "Estimated Cardinality": "1969"
+                                                                                                                                                                                            },
+                                                                                                                                                                                            "intermediate_rows": 2228,
+                                                                                                                                                                                            "intermediate_size_bytes": 4456,
+                                                                                                                                                                                            "name": "PROJECTION",
+                                                                                                                                                                                            "timing": 1.65e-7,
+                                                                                                                                                                                            "type": "PROJECTION",
+                                                                                                                                                                                            "children": [
+                                                                                                                                                                                                {
+                                                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                                                        "Projections": [
+                                                                                                                                                                                                            "CAST(#0 AS UTINYINT)",
+                                                                                                                                                                                                            "#1"
+                                                                                                                                                                                                        ],
+                                                                                                                                                                                                        "Estimated Cardinality": "1969"
+                                                                                                                                                                                                    },
+                                                                                                                                                                                                    "intermediate_rows": 2228,
+                                                                                                                                                                                                    "intermediate_size_bytes": 4456,
+                                                                                                                                                                                                    "name": "PROJECTION",
+                                                                                                                                                                                                    "timing": 9.53e-7,
+                                                                                                                                                                                                    "type": "PROJECTION",
+                                                                                                                                                                                                    "children": [
+                                                                                                                                                                                                        {
+                                                                                                                                                                                                            "extra_info": {
+                                                                                                                                                                                                                "Join Type": "INNER",
+                                                                                                                                                                                                                "Conditions": [
+                                                                                                                                                                                                                    "map_id = map_id",
+                                                                                                                                                                                                                    "map_id = map_id",
+                                                                                                                                                                                                                    "node_id = node_id",
+                                                                                                                                                                                                                    "side = side"
+                                                                                                                                                                                                                ],
+                                                                                                                                                                                                                "Estimated Cardinality": "1969"
+                                                                                                                                                                                                            },
+                                                                                                                                                                                                            "intermediate_rows": 2228,
+                                                                                                                                                                                                            "intermediate_size_bytes": 11140,
+                                                                                                                                                                                                            "name": "HASH_JOIN",
+                                                                                                                                                                                                            "timing": 0.000058370999999999994,
+                                                                                                                                                                                                            "type": "HASH_JOIN",
+                                                                                                                                                                                                            "children": [
+                                                                                                                                                                                                                {
+                                                                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                                                                        "Projections": [
+                                                                                                                                                                                                                            "#0",
+                                                                                                                                                                                                                            "#1",
+                                                                                                                                                                                                                            "#2",
+                                                                                                                                                                                                                            "#3",
+                                                                                                                                                                                                                            "#0"
+                                                                                                                                                                                                                        ],
+                                                                                                                                                                                                                        "Estimated Cardinality": "1969"
+                                                                                                                                                                                                                    },
+                                                                                                                                                                                                                    "intermediate_rows": 2228,
+                                                                                                                                                                                                                    "intermediate_size_bytes": 71552,
+                                                                                                                                                                                                                    "name": "PROJECTION",
+                                                                                                                                                                                                                    "timing": 4.1799999999999996e-7,
+                                                                                                                                                                                                                    "type": "PROJECTION",
+                                                                                                                                                                                                                    "children": [
+                                                                                                                                                                                                                        {
+                                                                                                                                                                                                                            "extra_info": {
+                                                                                                                                                                                                                                "Join Type": "INNER",
+                                                                                                                                                                                                                                "Conditions": [
+                                                                                                                                                                                                                                    "map_id = map_id",
+                                                                                                                                                                                                                                    "node_id = id"
+                                                                                                                                                                                                                                ],
+                                                                                                                                                                                                                                "Estimated Cardinality": "1969"
+                                                                                                                                                                                                                            },
+                                                                                                                                                                                                                            "intermediate_rows": 2228,
+                                                                                                                                                                                                                            "intermediate_size_bytes": 80464,
+                                                                                                                                                                                                                            "name": "HASH_JOIN",
+                                                                                                                                                                                                                            "timing": 0.000040489,
+                                                                                                                                                                                                                            "type": "HASH_JOIN",
+                                                                                                                                                                                                                            "children": [
+                                                                                                                                                                                                                                {
+                                                                                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                                                                                        "Table": "duck_doom_test.main.node_path_steps",
+                                                                                                                                                                                                                                        "Type": "Sequential Scan",
+                                                                                                                                                                                                                                        "Projections": [
+                                                                                                                                                                                                                                            "map_id",
+                                                                                                                                                                                                                                            "node_id",
+                                                                                                                                                                                                                                            "side",
+                                                                                                                                                                                                                                            "ssector_id"
+                                                                                                                                                                                                                                        ],
+                                                                                                                                                                                                                                        "Dynamic Filters": [
+                                                                                                                                                                                                                                            "((map_id = 1) AND ((map_id = 1) AND (map_id = 1)))",
+                                                                                                                                                                                                                                            "((optional: (node_id >= 0) AND optional: (node_id <= 235)) AND (optional: (node_id >= 0) AND optional: (node_id <= 235)))",
+                                                                                                                                                                                                                                            "(optional: (side >= 'L') AND optional: (side <= 'R'))"
+                                                                                                                                                                                                                                        ],
+                                                                                                                                                                                                                                        "Estimated Cardinality": "2228"
+                                                                                                                                                                                                                                    },
+                                                                                                                                                                                                                                    "intermediate_rows": 2228,
+                                                                                                                                                                                                                                    "intermediate_size_bytes": 62640,
+                                                                                                                                                                                                                                    "name": "SEQ_SCAN",
+                                                                                                                                                                                                                                    "row_groups_scanned": 1,
+                                                                                                                                                                                                                                    "rows_scanned": 2228,
+                                                                                                                                                                                                                                    "timing": 0.000011947000000000001,
+                                                                                                                                                                                                                                    "total_row_groups_to_scan": 1,
+                                                                                                                                                                                                                                    "type": "TABLE_SCAN"
+                                                                                                                                                                                                                                },
+                                                                                                                                                                                                                                {
+                                                                                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                                                                                        "Join Type": "INNER",
+                                                                                                                                                                                                                                        "Conditions": "map_id = map_id",
+                                                                                                                                                                                                                                        "Estimated Cardinality": "236"
+                                                                                                                                                                                                                                    },
+                                                                                                                                                                                                                                    "intermediate_rows": 236,
+                                                                                                                                                                                                                                    "intermediate_size_bytes": 1888,
+                                                                                                                                                                                                                                    "name": "HASH_JOIN",
+                                                                                                                                                                                                                                    "timing": 0.000008299999999999998,
+                                                                                                                                                                                                                                    "type": "HASH_JOIN",
+                                                                                                                                                                                                                                    "children": [
+                                                                                                                                                                                                                                        {
+                                                                                                                                                                                                                                            "extra_info": {
+                                                                                                                                                                                                                                                "Table": "duck_doom_test.main.nodes",
+                                                                                                                                                                                                                                                "Type": "Sequential Scan",
+                                                                                                                                                                                                                                                "Projections": [
+                                                                                                                                                                                                                                                    "map_id",
+                                                                                                                                                                                                                                                    "id"
+                                                                                                                                                                                                                                                ],
+                                                                                                                                                                                                                                                "Dynamic Filters": "(map_id = 1)",
+                                                                                                                                                                                                                                                "Estimated Cardinality": "236"
+                                                                                                                                                                                                                                            },
+                                                                                                                                                                                                                                            "intermediate_rows": 236,
+                                                                                                                                                                                                                                            "intermediate_size_bytes": 1888,
+                                                                                                                                                                                                                                            "name": "SEQ_SCAN",
+                                                                                                                                                                                                                                            "row_groups_scanned": 1,
+                                                                                                                                                                                                                                            "rows_scanned": 236,
+                                                                                                                                                                                                                                            "timing": 0.000001274,
+                                                                                                                                                                                                                                            "total_row_groups_to_scan": 1,
+                                                                                                                                                                                                                                            "type": "TABLE_SCAN"
+                                                                                                                                                                                                                                        },
+                                                                                                                                                                                                                                        {
+                                                                                                                                                                                                                                            "extra_info": {},
+                                                                                                                                                                                                                                            "intermediate_rows": 1,
+                                                                                                                                                                                                                                            "intermediate_size_bytes": 8,
+                                                                                                                                                                                                                                            "name": "CROSS_PRODUCT",
+                                                                                                                                                                                                                                            "timing": 0.000002482,
+                                                                                                                                                                                                                                            "type": "CROSS_PRODUCT",
+                                                                                                                                                                                                                                            "children": [
+                                                                                                                                                                                                                                                {
+                                                                                                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                                                                                                        "Projections": "map_id",
+                                                                                                                                                                                                                                                        "Estimated Cardinality": "1"
+                                                                                                                                                                                                                                                    },
+                                                                                                                                                                                                                                                    "intermediate_rows": 1,
+                                                                                                                                                                                                                                                    "intermediate_size_bytes": 4,
+                                                                                                                                                                                                                                                    "name": "PROJECTION",
+                                                                                                                                                                                                                                                    "timing": 1.46e-7,
+                                                                                                                                                                                                                                                    "type": "PROJECTION",
+                                                                                                                                                                                                                                                    "children": [
+                                                                                                                                                                                                                                                        {
+                                                                                                                                                                                                                                                            "extra_info": {},
+                                                                                                                                                                                                                                                            "intermediate_rows": 1,
+                                                                                                                                                                                                                                                            "intermediate_size_bytes": 4,
+                                                                                                                                                                                                                                                            "name": "DUMMY_SCAN",
+                                                                                                                                                                                                                                                            "timing": 2e-8,
+                                                                                                                                                                                                                                                            "type": "DUMMY_SCAN"
+                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                                },
+                                                                                                                                                                                                                                                {
+                                                                                                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                                                                                                        "Projections": "42",
+                                                                                                                                                                                                                                                        "Estimated Cardinality": "1"
+                                                                                                                                                                                                                                                    },
+                                                                                                                                                                                                                                                    "intermediate_rows": 1,
+                                                                                                                                                                                                                                                    "intermediate_size_bytes": 4,
+                                                                                                                                                                                                                                                    "name": "PROJECTION",
+                                                                                                                                                                                                                                                    "timing": 1.07e-7,
+                                                                                                                                                                                                                                                    "type": "PROJECTION",
+                                                                                                                                                                                                                                                    "children": [
+                                                                                                                                                                                                                                                        {
+                                                                                                                                                                                                                                                            "extra_info": {
+                                                                                                                                                                                                                                                                "Projections": "42",
+                                                                                                                                                                                                                                                                "Estimated Cardinality": "1"
+                                                                                                                                                                                                                                                            },
+                                                                                                                                                                                                                                                            "intermediate_rows": 1,
+                                                                                                                                                                                                                                                            "intermediate_size_bytes": 4,
+                                                                                                                                                                                                                                                            "name": "PROJECTION",
+                                                                                                                                                                                                                                                            "timing": 7.8e-8,
+                                                                                                                                                                                                                                                            "type": "PROJECTION",
+                                                                                                                                                                                                                                                            "children": [
+                                                                                                                                                                                                                                                                {
+                                                                                                                                                                                                                                                                    "extra_info": {},
+                                                                                                                                                                                                                                                                    "intermediate_rows": 1,
+                                                                                                                                                                                                                                                                    "intermediate_size_bytes": 4,
+                                                                                                                                                                                                                                                                    "name": "DUMMY_SCAN",
+                                                                                                                                                                                                                                                                    "timing": 3e-8,
+                                                                                                                                                                                                                                                                    "type": "DUMMY_SCAN"
+                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                },
+                                                                                                                                                                                                                {
+                                                                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                                                                        "Projections": [
+                                                                                                                                                                                                                            "map_id",
+                                                                                                                                                                                                                            "node_id",
+                                                                                                                                                                                                                            "side",
+                                                                                                                                                                                                                            "keep"
+                                                                                                                                                                                                                        ],
+                                                                                                                                                                                                                        "Estimated Cardinality": "472"
+                                                                                                                                                                                                                    },
+                                                                                                                                                                                                                    "intermediate_rows": 472,
+                                                                                                                                                                                                                    "intermediate_size_bytes": 11800,
+                                                                                                                                                                                                                    "name": "PROJECTION",
+                                                                                                                                                                                                                    "timing": 0.000032727,
+                                                                                                                                                                                                                    "type": "PROJECTION",
+                                                                                                                                                                                                                    "children": [
+                                                                                                                                                                                                                        {
+                                                                                                                                                                                                                            "extra_info": {},
+                                                                                                                                                                                                                            "intermediate_rows": 472,
+                                                                                                                                                                                                                            "intermediate_size_bytes": 35872,
+                                                                                                                                                                                                                            "name": "CROSS_PRODUCT",
+                                                                                                                                                                                                                            "timing": 0.0000025470000000000003,
+                                                                                                                                                                                                                            "type": "CROSS_PRODUCT",
+                                                                                                                                                                                                                            "children": [
+                                                                                                                                                                                                                                {
+                                                                                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                                                                                        "Join Type": "INNER",
+                                                                                                                                                                                                                                        "Conditions": "map_id = map_id",
+                                                                                                                                                                                                                                        "Estimated Cardinality": "472"
+                                                                                                                                                                                                                                    },
+                                                                                                                                                                                                                                    "intermediate_rows": 472,
+                                                                                                                                                                                                                                    "intermediate_size_bytes": 16992,
+                                                                                                                                                                                                                                    "name": "HASH_JOIN",
+                                                                                                                                                                                                                                    "timing": 0.00000931,
+                                                                                                                                                                                                                                    "type": "HASH_JOIN",
+                                                                                                                                                                                                                                    "children": [
+                                                                                                                                                                                                                                        {
+                                                                                                                                                                                                                                            "extra_info": {
+                                                                                                                                                                                                                                                "Table": "duck_doom_test.main.node_children",
+                                                                                                                                                                                                                                                "Type": "Sequential Scan",
+                                                                                                                                                                                                                                                "Projections": [
+                                                                                                                                                                                                                                                    "map_id",
+                                                                                                                                                                                                                                                    "node_id",
+                                                                                                                                                                                                                                                    "side",
+                                                                                                                                                                                                                                                    "bbox_left",
+                                                                                                                                                                                                                                                    "bbox_right",
+                                                                                                                                                                                                                                                    "bbox_bottom",
+                                                                                                                                                                                                                                                    "bbox_top"
+                                                                                                                                                                                                                                                ],
+                                                                                                                                                                                                                                                "Dynamic Filters": "(map_id = 1)",
+                                                                                                                                                                                                                                                "Estimated Cardinality": "472"
+                                                                                                                                                                                                                                            },
+                                                                                                                                                                                                                                            "intermediate_rows": 472,
+                                                                                                                                                                                                                                            "intermediate_size_bytes": 15104,
+                                                                                                                                                                                                                                            "name": "SEQ_SCAN",
+                                                                                                                                                                                                                                            "row_groups_scanned": 1,
+                                                                                                                                                                                                                                            "rows_scanned": 472,
+                                                                                                                                                                                                                                            "timing": 0.000008562,
+                                                                                                                                                                                                                                            "total_row_groups_to_scan": 1,
+                                                                                                                                                                                                                                            "type": "TABLE_SCAN"
+                                                                                                                                                                                                                                        },
+                                                                                                                                                                                                                                        {
+                                                                                                                                                                                                                                            "extra_info": {
+                                                                                                                                                                                                                                                "Projections": "map_id",
+                                                                                                                                                                                                                                                "Estimated Cardinality": "1"
+                                                                                                                                                                                                                                            },
+                                                                                                                                                                                                                                            "intermediate_rows": 1,
+                                                                                                                                                                                                                                            "intermediate_size_bytes": 4,
+                                                                                                                                                                                                                                            "name": "PROJECTION",
+                                                                                                                                                                                                                                            "timing": 1.17e-7,
+                                                                                                                                                                                                                                            "type": "PROJECTION",
+                                                                                                                                                                                                                                            "children": [
+                                                                                                                                                                                                                                                {
+                                                                                                                                                                                                                                                    "extra_info": {},
+                                                                                                                                                                                                                                                    "intermediate_rows": 1,
+                                                                                                                                                                                                                                                    "intermediate_size_bytes": 4,
+                                                                                                                                                                                                                                                    "name": "DUMMY_SCAN",
+                                                                                                                                                                                                                                                    "timing": 3e-8,
+                                                                                                                                                                                                                                                    "type": "DUMMY_SCAN"
+                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                },
+                                                                                                                                                                                                                                {
+                                                                                                                                                                                                                                    "extra_info": {},
+                                                                                                                                                                                                                                    "intermediate_rows": 1,
+                                                                                                                                                                                                                                    "intermediate_size_bytes": 40,
+                                                                                                                                                                                                                                    "name": "CROSS_PRODUCT",
+                                                                                                                                                                                                                                    "timing": 0.000006547,
+                                                                                                                                                                                                                                    "type": "CROSS_PRODUCT",
+                                                                                                                                                                                                                                    "children": [
+                                                                                                                                                                                                                                        {
+                                                                                                                                                                                                                                            "extra_info": {
+                                                                                                                                                                                                                                                "Projections": [
+                                                                                                                                                                                                                                                    "px",
+                                                                                                                                                                                                                                                    "py",
+                                                                                                                                                                                                                                                    "view_rad"
+                                                                                                                                                                                                                                                ],
+                                                                                                                                                                                                                                                "Estimated Cardinality": "1"
+                                                                                                                                                                                                                                            },
+                                                                                                                                                                                                                                            "intermediate_rows": 1,
+                                                                                                                                                                                                                                            "intermediate_size_bytes": 24,
+                                                                                                                                                                                                                                            "name": "PROJECTION",
+                                                                                                                                                                                                                                            "timing": 3.22e-7,
+                                                                                                                                                                                                                                            "type": "PROJECTION",
+                                                                                                                                                                                                                                            "children": [
+                                                                                                                                                                                                                                                {
+                                                                                                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                                                                                                        "Projections": [
+                                                                                                                                                                                                                                                            "x",
+                                                                                                                                                                                                                                                            "y",
+                                                                                                                                                                                                                                                            "angle"
+                                                                                                                                                                                                                                                        ],
+                                                                                                                                                                                                                                                        "Estimated Cardinality": "1"
+                                                                                                                                                                                                                                                    },
+                                                                                                                                                                                                                                                    "intermediate_rows": 1,
+                                                                                                                                                                                                                                                    "intermediate_size_bytes": 24,
+                                                                                                                                                                                                                                                    "name": "PROJECTION",
+                                                                                                                                                                                                                                                    "timing": 2.14e-7,
+                                                                                                                                                                                                                                                    "type": "PROJECTION",
+                                                                                                                                                                                                                                                    "children": [
+                                                                                                                                                                                                                                                        {
+                                                                                                                                                                                                                                                            "extra_info": {},
+                                                                                                                                                                                                                                                            "intermediate_rows": 1,
+                                                                                                                                                                                                                                                            "intermediate_size_bytes": 4,
+                                                                                                                                                                                                                                                            "name": "DUMMY_SCAN",
+                                                                                                                                                                                                                                                            "timing": 1.9e-8,
+                                                                                                                                                                                                                                                            "type": "DUMMY_SCAN"
+                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                        },
+                                                                                                                                                                                                                                        {
+                                                                                                                                                                                                                                            "extra_info": {
+                                                                                                                                                                                                                                                "Projections": [
+                                                                                                                                                                                                                                                    "tan_half_fov",
+                                                                                                                                                                                                                                                    "near"
+                                                                                                                                                                                                                                                ],
+                                                                                                                                                                                                                                                "Estimated Cardinality": "1"
+                                                                                                                                                                                                                                            },
+                                                                                                                                                                                                                                            "intermediate_rows": 1,
+                                                                                                                                                                                                                                            "intermediate_size_bytes": 16,
+                                                                                                                                                                                                                                            "name": "PROJECTION",
+                                                                                                                                                                                                                                            "timing": 1.26e-7,
+                                                                                                                                                                                                                                            "type": "PROJECTION",
+                                                                                                                                                                                                                                            "children": [
+                                                                                                                                                                                                                                                {
+                                                                                                                                                                                                                                                    "extra_info": {},
+                                                                                                                                                                                                                                                    "intermediate_rows": 1,
+                                                                                                                                                                                                                                                    "intermediate_size_bytes": 4,
+                                                                                                                                                                                                                                                    "name": "DUMMY_SCAN",
+                                                                                                                                                                                                                                                    "timing": 2e-8,
+                                                                                                                                                                                                                                                    "type": "DUMMY_SCAN"
+                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                }
+                                                                                                                                                                                                            ]
+                                                                                                                                                                                                        }
+                                                                                                                                                                                                    ]
+                                                                                                                                                                                                }
+                                                                                                                                                                                            ]
+                                                                                                                                                                                        }
+                                                                                                                                                                                    ]
+                                                                                                                                                                                }
+                                                                                                                                                                            ]
+                                                                                                                                                                        }
+                                                                                                                                                                    ]
+                                                                                                                                                                }
+                                                                                                                                                            ]
+                                                                                                                                                        }
+                                                                                                                                                    ]
+                                                                                                                                                },
+                                                                                                                                                {
+                                                                                                                                                    "extra_info": {
+                                                                                                                                                        "Projections": [
+                                                                                                                                                            "x",
+                                                                                                                                                            "y"
+                                                                                                                                                        ],
+                                                                                                                                                        "Estimated Cardinality": "1"
+                                                                                                                                                    },
+                                                                                                                                                    "intermediate_rows": 1,
+                                                                                                                                                    "intermediate_size_bytes": 16,
+                                                                                                                                                    "name": "PROJECTION",
+                                                                                                                                                    "timing": 1.56e-7,
+                                                                                                                                                    "type": "PROJECTION",
+                                                                                                                                                    "children": [
+                                                                                                                                                        {
+                                                                                                                                                            "extra_info": {},
+                                                                                                                                                            "intermediate_rows": 1,
+                                                                                                                                                            "intermediate_size_bytes": 4,
+                                                                                                                                                            "name": "DUMMY_SCAN",
+                                                                                                                                                            "timing": 2e-8,
+                                                                                                                                                            "type": "DUMMY_SCAN"
+                                                                                                                                                        }
+                                                                                                                                                    ]
+                                                                                                                                                }
+                                                                                                                                            ]
+                                                                                                                                        },
+                                                                                                                                        {
+                                                                                                                                            "extra_info": {
+                                                                                                                                                "Projections": "map_id",
+                                                                                                                                                "Estimated Cardinality": "1"
+                                                                                                                                            },
+                                                                                                                                            "intermediate_rows": 1,
+                                                                                                                                            "intermediate_size_bytes": 4,
+                                                                                                                                            "name": "PROJECTION",
+                                                                                                                                            "timing": 1.56e-7,
+                                                                                                                                            "type": "PROJECTION",
+                                                                                                                                            "children": [
+                                                                                                                                                {
+                                                                                                                                                    "extra_info": {},
+                                                                                                                                                    "intermediate_rows": 1,
+                                                                                                                                                    "intermediate_size_bytes": 4,
+                                                                                                                                                    "name": "DUMMY_SCAN",
+                                                                                                                                                    "timing": 2e-8,
+                                                                                                                                                    "type": "DUMMY_SCAN"
+                                                                                                                                                }
+                                                                                                                                            ]
+                                                                                                                                        }
+                                                                                                                                    ]
+                                                                                                                                }
+                                                                                                                            ]
+                                                                                                                        },
+                                                                                                                        {
+                                                                                                                            "extra_info": {
+                                                                                                                                "Projections": [
+                                                                                                                                    "px",
+                                                                                                                                    "py",
+                                                                                                                                    "view_rad"
+                                                                                                                                ],
+                                                                                                                                "Estimated Cardinality": "1"
+                                                                                                                            },
+                                                                                                                            "intermediate_rows": 1,
+                                                                                                                            "intermediate_size_bytes": 24,
+                                                                                                                            "name": "PROJECTION",
+                                                                                                                            "timing": 8.66e-7,
+                                                                                                                            "type": "PROJECTION",
+                                                                                                                            "children": [
+                                                                                                                                {
+                                                                                                                                    "extra_info": {
+                                                                                                                                        "Projections": [
+                                                                                                                                            "x",
+                                                                                                                                            "y",
+                                                                                                                                            "angle"
+                                                                                                                                        ],
+                                                                                                                                        "Estimated Cardinality": "1"
+                                                                                                                                    },
+                                                                                                                                    "intermediate_rows": 1,
+                                                                                                                                    "intermediate_size_bytes": 24,
+                                                                                                                                    "name": "PROJECTION",
+                                                                                                                                    "timing": 6.32e-7,
+                                                                                                                                    "type": "PROJECTION",
+                                                                                                                                    "children": [
+                                                                                                                                        {
+                                                                                                                                            "extra_info": {},
+                                                                                                                                            "intermediate_rows": 1,
+                                                                                                                                            "intermediate_size_bytes": 4,
+                                                                                                                                            "name": "DUMMY_SCAN",
+                                                                                                                                            "timing": 1.9e-8,
+                                                                                                                                            "type": "DUMMY_SCAN"
+                                                                                                                                        }
+                                                                                                                                    ]
+                                                                                                                                }
+                                                                                                                            ]
+                                                                                                                        }
+                                                                                                                    ]
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        }
+                                                                                                    ]
+                                                                                                }
+                                                                                            ]
+                                                                                        },
+                                                                                        {
+                                                                                            "extra_info": {
+                                                                                                "Projections": "near",
+                                                                                                "Estimated Cardinality": "1"
+                                                                                            },
+                                                                                            "intermediate_rows": 1,
+                                                                                            "intermediate_size_bytes": 8,
+                                                                                            "name": "PROJECTION",
+                                                                                            "timing": 6.71e-7,
+                                                                                            "type": "PROJECTION",
+                                                                                            "children": [
+                                                                                                {
+                                                                                                    "extra_info": {},
+                                                                                                    "intermediate_rows": 1,
+                                                                                                    "intermediate_size_bytes": 4,
+                                                                                                    "name": "DUMMY_SCAN",
+                                                                                                    "timing": 2.14e-7,
+                                                                                                    "type": "DUMMY_SCAN"
+                                                                                                }
+                                                                                            ]
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Projections": [
+                                                                            "cx",
+                                                                            "focal"
+                                                                        ],
+                                                                        "Estimated Cardinality": "1"
+                                                                    },
+                                                                    "intermediate_rows": 1,
+                                                                    "intermediate_size_bytes": 16,
+                                                                    "name": "PROJECTION",
+                                                                    "timing": 6.33e-7,
+                                                                    "type": "PROJECTION",
+                                                                    "children": [
+                                                                        {
+                                                                            "extra_info": {},
+                                                                            "intermediate_rows": 1,
+                                                                            "intermediate_size_bytes": 4,
+                                                                            "name": "DUMMY_SCAN",
+                                                                            "timing": 2.04e-7,
+                                                                            "type": "DUMMY_SCAN"
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000005507,
+        "aggregate_reuse": 0.000018747,
+        "build_side_probe_side": 0.000019846,
+        "column_lifetime": 0.000039567,
+        "common_aggregate": 0.000002636,
+        "common_subexpressions": 0.000102005,
+        "common_subplan": 0.00034744,
+        "cte_filter_pusher": 7.4e-7,
+        "cte_inlining": 0.000183395,
+        "deliminator": 0.000102122,
+        "duplicate_groups": 0.000028262,
+        "empty_result_pullup": 0.000001099,
+        "expression_rewriter": 0.000377044,
+        "filter_pullup": 0.000052447,
+        "filter_pushdown": 0.000119916,
+        "grouping_sets": 0.000012385,
+        "in_clause": 0.000006294,
+        "join_elimination": 0.000009709,
+        "join_filter_pushdown": 0.000062088,
+        "join_order": 0.000329861,
+        "late_materialization": 0.000001032,
+        "limit_pushdown": 0.000001333,
+        "outer_join_simplification": 0.000022464,
+        "partial_aggregate_pushdown": 0.000012297,
+        "partitioned_execution": 0.000001041,
+        "projection_placement": 0.000060998,
+        "projection_pullup": 0.000244637,
+        "redundant_order_keys": 0.000005798,
+        "regex_range": 8.85e-7,
+        "reorder_filter": 0.00001073,
+        "row_group_pruner": 6.72e-7,
+        "row_number_rewriter": 8.76e-7,
+        "sampling_pushdown": 6.42e-7,
+        "scalar_fn_pushdown": 6.62e-7,
+        "self_join_aggregate": 0.000002043,
+        "statistics_propagation": 0.000340931,
+        "top_n": 6.9e-7,
+        "top_n_window_elimination": 0.000001887,
+        "total_time": 0.002628804,
+        "type_pushdown": 0.000001099,
+        "unnest_rewriter": 0.000001401,
+        "unused_columns": 0.000076671,
+        "window_self_join": 0.000026034
+    },
+    "physical_planner": {
+        "column_binding": 0.000026345,
+        "create_plan": 0.000040082,
+        "resolve_types": 0.000001634,
+        "total_time": 0.000074833
+    },
+    "planner": {
+        "binding_time": 0.003985759,
+        "total_time": 0.002660121
+    },
+    "query": {
+        "cpu_time": 0.00034295999999999974,
+        "sql": "EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(100.0 AS DOUBLE))",
+        "total_intermediate_rows": 17939,
+        "total_intermediate_size_bytes": 372599,
+        "total_row_groups_scanned": 4,
+        "total_row_groups_to_scan": 4,
+        "total_rows_scanned": 3668,
+        "total_time": 0.00726728
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 13123504,
+        "peak_streaming_buffer_size": 0,
+        "peak_temp_dir_size": 0,
+        "total_bytes_spilled": 0,
+        "total_memory_allocated": 15728640
+    }
+}

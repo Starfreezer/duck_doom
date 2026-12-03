@@ -1,0 +1,801 @@
+case,method,transaction,observation,wall_ms,profile_sql,latency_ms,planner_ms,optimizer_ms,physical_planner_ms,cpu_ms
+select42,sql_prepared,autocommit,same_1,0.213233,EXECUTE b05_stmt,0.076691,0.021861,,0.002432,0.003171
+select42,sql_prepared,autocommit,same_2,0.191723,EXECUTE b05_stmt,0.070718,0.023757999999999998,,0.0025399999999999997,0.0031040000000000004
+select42,sql_prepared,autocommit,changed_1,0.169727,EXECUTE b05_stmt,0.056475,0.019399,,0.0019069999999999998,0.002451
+select42,sql_prepared,autocommit,changed_2,0.159151,EXECUTE b05_stmt,0.051299,0.018046999999999997,,0.001732,0.0023539999999999998
+join,python_direct,autocommit,same_1,0.830128,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER,0.5783299999999999,0.115713,0.181897,0.012034,0.049196000000000004
+join,python_direct,autocommit,same_2,0.875766,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER,0.618355,0.11236600000000001,0.239889,0.013454,0.04837
+join,python_direct,autocommit,changed_1,0.791544,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER,0.5583969999999999,0.113942,0.178161,0.011976,0.052066
+join,python_direct,autocommit,changed_2,0.792663,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER,0.544144,0.109448,0.174562,0.011810000000000001,0.051767
+projected_prefix,sql_prepared,autocommit,same_1,8.426111,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(90.0 AS DOUBLE))",7.703474,3.021199,2.626061,0.07595199999999999,0.35020799999999985
+projected_prefix,sql_prepared,autocommit,same_2,7.889487,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(90.0 AS DOUBLE))",7.220904,2.673322,2.549817,0.08287800000000001,0.32775699999999974
+projected_prefix,sql_prepared,autocommit,changed_1,7.874038,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(100.0 AS DOUBLE))",7.26728,2.660121,2.628804,0.07483300000000001,0.34295999999999977
+projected_prefix,sql_prepared,autocommit,changed_2,7.983467,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(100.0 AS DOUBLE))",7.324388,2.7316559999999996,2.590736,0.07515400000000001,0.3717379999999999
+range_sum,sql_prepared,single_tx,same_1,0.268618,EXECUTE b05_stmt,0.105848,0.023785999999999998,,0.0026460000000000003,0.0076770000000000015
+range_sum,sql_prepared,single_tx,same_2,0.301715,EXECUTE b05_stmt,0.150551,0.071681,,0.003687,0.0074789999999999995
+range_sum,sql_prepared,single_tx,changed_1,0.21083,EXECUTE b05_stmt,0.079541,0.021063000000000002,,0.002063,0.00611
+range_sum,sql_prepared,single_tx,changed_2,0.199904,EXECUTE b05_stmt,0.07523099999999999,0.018115,,0.00179,0.006148
+filter,python_direct,autocommit,same_1,0.56222,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < $1::INTEGER,0.318293,0.09066199999999999,0.10924299999999999,0.007384,0.01363
+filter,python_direct,autocommit,same_2,0.509617,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < $1::INTEGER,0.306093,0.086634,0.10566299999999999,0.007228,0.013389
+filter,python_direct,autocommit,changed_1,0.53497,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < $1::INTEGER,0.307183,0.08426,0.10078,0.00931,0.013037
+filter,python_direct,autocommit,changed_2,0.524629,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < $1::INTEGER,0.308846,0.086683,0.10908799999999999,0.0073549999999999996,0.013543999999999999
+bsp_prefix,python_direct,single_tx,same_1,6.630529,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",4.70897,1.7039279999999999,1.579557,0.053284,0.4006959999999998
+bsp_prefix,python_direct,single_tx,same_2,6.528348,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",4.747816,1.610698,1.7454020000000001,0.058625000000000003,0.360813
+bsp_prefix,python_direct,single_tx,changed_1,6.500749,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",4.663985,1.529707,1.686466,0.054676,0.3957409999999999
+bsp_prefix,python_direct,single_tx,changed_2,6.510252,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",4.665405,1.5382099999999999,1.684238,0.056922999999999994,0.320279
+table_scan,sql_prepared,single_tx,same_1,0.496396,EXECUTE b05_stmt,0.312602,0.09888200000000001,0.11770800000000001,0.008707,0.009569
+table_scan,sql_prepared,single_tx,same_2,0.46648,EXECUTE b05_stmt,0.295801,0.121832,0.083413,0.0075390000000000006,0.009056
+table_scan,sql_prepared,single_tx,changed_1,0.425775,EXECUTE b05_stmt,0.259123,0.090438,0.079872,0.0076170000000000005,0.008873
+table_scan,sql_prepared,single_tx,changed_2,0.416465,EXECUTE b05_stmt,0.243781,0.0857,0.073744,0.006937,0.008329000000000001
+ctes,python_direct,autocommit,same_1,1.352334,"WITH a AS (SELECT * FROM b05_a WHERE k < $1::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT v FROM j GROUP B",1.004583,0.16841299999999998,0.36540900000000004,0.019059000000000003,0.10579100000000001
+ctes,python_direct,autocommit,same_2,1.354173,"WITH a AS (SELECT * FROM b05_a WHERE k < $1::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT v FROM j GROUP B",1.014175,0.17138099999999998,0.305529,0.018882999999999997,0.08832700000000002
+ctes,python_direct,autocommit,changed_1,1.394498,"WITH a AS (SELECT * FROM b05_a WHERE k < $1::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT v FROM j GROUP B",0.9792780000000001,0.189505,0.37986600000000004,0.019155,0.08265199999999999
+ctes,python_direct,autocommit,changed_2,1.308701,"WITH a AS (SELECT * FROM b05_a WHERE k < $1::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT v FROM j GROUP B",0.930751,0.17254799999999998,0.306473,0.018494,0.084047
+table_scan,python_direct,autocommit,same_1,0.511154,SELECT SUM(v)::BIGINT FROM b05_a,0.303146,0.08257700000000001,0.115616,0.008415,0.008443999999999998
+table_scan,python_direct,autocommit,same_2,0.435562,SELECT SUM(v)::BIGINT FROM b05_a,0.248402,0.075806,0.080106,0.006956,0.008053
+table_scan,python_direct,autocommit,changed_1,0.513664,SELECT SUM(v)::BIGINT FROM b05_a,0.299925,0.07278000000000001,0.081672,0.006849,0.008221
+table_scan,python_direct,autocommit,changed_2,0.434696,SELECT SUM(v)::BIGINT FROM b05_a,0.248247,0.074502,0.079541,0.007189999999999999,0.008199999999999999
+ctes,sql_prepared,autocommit,same_1,1.739365,EXECUTE b05_stmt(CAST(16 AS INTEGER)),1.424195,0.48041799999999996,0.522545,0.02079,0.082538
+ctes,sql_prepared,autocommit,same_2,1.257071,EXECUTE b05_stmt(CAST(16 AS INTEGER)),1.002073,0.221677,0.304897,0.018844,0.09196899999999998
+ctes,sql_prepared,autocommit,changed_1,1.253326,EXECUTE b05_stmt(CAST(32 AS INTEGER)),0.997656,0.22375,0.365419,0.019301,0.085271
+ctes,sql_prepared,autocommit,changed_2,1.187589,EXECUTE b05_stmt(CAST(32 AS INTEGER)),0.931277,0.22008299999999997,0.30437200000000003,0.018912,0.08521300000000001
+filter,sql_prepared,single_tx,same_1,0.568485,EXECUTE b05_stmt(CAST(16 AS INTEGER)),0.352344,0.127971,0.109399,0.008123,0.014856
+filter,sql_prepared,single_tx,same_2,0.517177,EXECUTE b05_stmt(CAST(16 AS INTEGER)),0.324092,0.116063,0.101762,0.007627999999999999,0.013668
+filter,sql_prepared,single_tx,changed_1,0.566939,EXECUTE b05_stmt(CAST(32 AS INTEGER)),0.363162,0.11722,0.102705,0.007744999999999999,0.033291
+filter,sql_prepared,single_tx,changed_2,0.53929,EXECUTE b05_stmt(CAST(32 AS INTEGER)),0.354746,0.12992700000000001,0.116481,0.007822,0.013825
+filter,sql_prepared,autocommit,same_1,0.522761,EXECUTE b05_stmt(CAST(16 AS INTEGER)),0.33165100000000003,0.117095,0.10212199999999999,0.007723999999999999,0.014146999999999998
+filter,sql_prepared,autocommit,same_2,0.499558,EXECUTE b05_stmt(CAST(16 AS INTEGER)),0.317963,0.112016,0.097482,0.00752,0.013823999999999998
+filter,sql_prepared,autocommit,changed_1,0.563689,EXECUTE b05_stmt(CAST(32 AS INTEGER)),0.35535,0.131921,0.11185099999999999,0.007764000000000001,0.014319999999999998
+filter,sql_prepared,autocommit,changed_2,0.518471,EXECUTE b05_stmt(CAST(32 AS INTEGER)),0.33068699999999995,0.11941,0.10081799999999999,0.007645999999999999,0.014174
+wireframe,sql_prepared,single_tx,same_1,13.002994,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(90.0 AS DOUBLE))",11.873232,4.111153,4.537628,0.149714,0.5143239999999997
+wireframe,sql_prepared,single_tx,same_2,13.135869,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(90.0 AS DOUBLE))",11.846422,4.061635,4.595455,0.15217599999999998,0.5095679999999999
+wireframe,sql_prepared,single_tx,changed_1,13.063109,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(100.0 AS DOUBLE))",11.772416000000002,4.027194000000001,4.553156,0.176887,0.5059699999999998
+wireframe,sql_prepared,single_tx,changed_2,13.073235,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(100.0 AS DOUBLE))",11.802738999999999,4.1231089999999995,4.558477,0.15254600000000001,0.5310000000000001
+wireframe,sql_prepared,autocommit,same_1,12.432438,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(90.0 AS DOUBLE))",11.4126,3.9525949999999996,4.444914000000001,0.148858,0.5067849999999995
+wireframe,sql_prepared,autocommit,same_2,12.61596,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(90.0 AS DOUBLE))",11.519985,3.983571,4.5171589999999995,0.153207,0.508686
+wireframe,sql_prepared,autocommit,changed_1,12.548257,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(100.0 AS DOUBLE))",11.514721999999999,4.003846,4.467465000000001,0.18789999999999998,0.5032589999999998
+wireframe,sql_prepared,autocommit,changed_2,12.688807,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(100.0 AS DOUBLE))",11.627711000000001,4.052703,4.428192,0.15273,0.5241449999999997
+projected_prefix,python_direct,single_tx,same_1,9.279992,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",6.590349,2.128526,2.4894510000000003,0.074162,0.3772829999999999
+projected_prefix,python_direct,single_tx,same_2,8.862618,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",6.494347,2.17069,2.397291,0.07353900000000001,0.380002
+projected_prefix,python_direct,single_tx,changed_1,8.959564,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",6.555822,2.185128,2.4271190000000002,0.07318899999999999,0.33908599999999994
+projected_prefix,python_direct,single_tx,changed_2,9.212392,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",6.534526,2.140912,2.416164,0.073432,0.340422
+projected_prefix,python_direct,autocommit,same_1,9.046265,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",6.594834,2.165535,2.484236,0.073588,0.37851299999999993
+projected_prefix,python_direct,autocommit,same_2,8.866655,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",6.484297,2.107358,2.462892,0.073558,0.349767
+projected_prefix,python_direct,autocommit,changed_1,8.959349,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",6.533640999999999,2.166683,2.4942469999999997,0.077645,0.3557369999999999
+projected_prefix,python_direct,autocommit,changed_2,8.906844,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",6.542923,2.119343,2.513121,0.07471599999999999,0.33907400000000004
+select42,python_direct,autocommit,same_1,0.347197,SELECT 42::BIGINT,0.176216,0.056922999999999994,0.06668099999999999,0.002831,0.002169
+select42,python_direct,autocommit,same_2,0.339803,SELECT 42::BIGINT,0.16261499999999998,0.05199,0.061407,0.0026850000000000003,0.002014
+select42,python_direct,autocommit,changed_1,0.31375,SELECT 42::BIGINT,0.158918,0.050122,0.059938,0.0025399999999999997,0.002043
+select42,python_direct,autocommit,changed_2,0.287521,SELECT 42::BIGINT,0.14674800000000002,0.046153,0.05627,0.002394,0.0018670000000000002
+bsp_prefix,sql_prepared,single_tx,same_1,5.217361,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(90.0 AS DOUBLE))",4.754539,1.802859,1.6359739999999998,0.054092,0.3016150000000001
+bsp_prefix,sql_prepared,single_tx,same_2,5.313092,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(90.0 AS DOUBLE))",4.876907,1.816451,1.654644,0.053887000000000004,0.34624199999999977
+bsp_prefix,sql_prepared,single_tx,changed_1,5.237665,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(100.0 AS DOUBLE))",4.821696,1.8599370000000002,1.60206,0.054374,0.31128599999999984
+bsp_prefix,sql_prepared,single_tx,changed_2,5.189556,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(100.0 AS DOUBLE))",4.767079,1.811469,1.619873,0.054188,0.298049
+select42,sql_prepared,single_tx,same_1,0.222456,EXECUTE b05_stmt,0.075475,0.025109999999999997,,0.002705,0.0031999999999999997
+select42,sql_prepared,single_tx,same_2,0.750248,EXECUTE b05_stmt,0.129109,0.019545,,0.001956,0.003084
+select42,sql_prepared,single_tx,changed_1,0.344414,EXECUTE b05_stmt,0.136153,0.024983,,0.002773,0.0030650000000000004
+select42,sql_prepared,single_tx,changed_2,0.233381,EXECUTE b05_stmt,0.06846000000000001,0.022561,,0.002403,0.002968
+join,sql_prepared,autocommit,same_1,1.461612,EXECUTE b05_stmt(CAST(16 AS INTEGER)),1.155557,0.306939,0.5013930000000001,0.013202,0.054693
+join,sql_prepared,autocommit,same_2,0.812539,EXECUTE b05_stmt(CAST(16 AS INTEGER)),0.585268,0.148596,0.17677,0.012336,0.048729
+join,sql_prepared,autocommit,changed_1,0.796545,EXECUTE b05_stmt(CAST(32 AS INTEGER)),0.593118,0.146339,0.175281,0.012093,0.053244
+join,sql_prepared,autocommit,changed_2,0.79136,EXECUTE b05_stmt(CAST(32 AS INTEGER)),0.581541,0.145239,0.173647,0.012296999999999999,0.05158
+wireframe_constant,sql_prepared,single_tx,same_1,13.411531,EXECUTE b05_stmt,12.330894,4.271121999999999,4.655975,0.22659500000000002,0.6264130000000001
+wireframe_constant,sql_prepared,single_tx,same_2,13.90358,EXECUTE b05_stmt,12.459535,4.2789,4.6560239999999995,0.151247,0.583289
+wireframe_constant,sql_prepared,single_tx,changed_1,13.926713,EXECUTE b05_stmt,12.144554,4.163119,4.734588,0.154728,0.5649260000000003
+wireframe_constant,sql_prepared,single_tx,changed_2,13.227787,EXECUTE b05_stmt,11.80795,4.013623,4.69745,0.16209300000000001,0.5481889999999999
+wireframe_constant,sql_prepared,autocommit,same_1,13.330803,EXECUTE b05_stmt,12.338514,4.211555,4.723369,0.15170999999999998,0.6458400000000003
+wireframe_constant,sql_prepared,autocommit,same_2,13.398729,EXECUTE b05_stmt,12.290225999999999,4.186274999999999,4.742139,0.152397,0.5946059999999999
+wireframe_constant,sql_prepared,autocommit,changed_1,13.252605,EXECUTE b05_stmt,12.229125999999999,4.296825,4.691521,0.150263,0.529468
+wireframe_constant,sql_prepared,autocommit,changed_2,13.228141,EXECUTE b05_stmt,12.251298,4.198153,4.702081000000001,0.156223,0.6274580000000001
+table_scan,python_direct,single_tx,same_1,0.503691,SELECT SUM(v)::BIGINT FROM b05_a,0.267165,0.082024,0.08699000000000001,0.00765,0.008702000000000001
+table_scan,python_direct,single_tx,same_2,0.452433,SELECT SUM(v)::BIGINT FROM b05_a,0.254471,0.078298,0.082025,0.007364,0.008528
+table_scan,python_direct,single_tx,changed_1,0.65517,SELECT SUM(v)::BIGINT FROM b05_a,0.23751,0.071435,0.07813,0.006991,0.008022999999999999
+table_scan,python_direct,single_tx,changed_2,0.506936,SELECT SUM(v)::BIGINT FROM b05_a,0.307351,0.12404000000000001,0.086931,0.00764,0.008516
+range_sum,sql_prepared,autocommit,same_1,0.544551,EXECUTE b05_stmt,0.198139,0.047314999999999996,,0.0052109999999999995,0.014898000000000002
+range_sum,sql_prepared,autocommit,same_2,0.281885,EXECUTE b05_stmt,0.100392,0.024128999999999998,,0.002655,0.007730000000000001
+range_sum,sql_prepared,autocommit,changed_1,0.228896,EXECUTE b05_stmt,0.09200399999999999,0.021917,,0.0023209999999999997,0.007078
+range_sum,sql_prepared,autocommit,changed_2,0.205229,EXECUTE b05_stmt,0.077914,0.018889000000000003,,0.0018679999999999999,0.006314000000000001
+ctes,sql_prepared,single_tx,same_1,1.83718,EXECUTE b05_stmt(CAST(16 AS INTEGER)),1.482844,0.237313,0.50497,0.020757,0.106105
+ctes,sql_prepared,single_tx,same_2,1.355924,EXECUTE b05_stmt(CAST(16 AS INTEGER)),1.0894570000000001,0.224963,0.316456,0.031711,0.09591700000000002
+ctes,sql_prepared,single_tx,changed_1,1.499216,EXECUTE b05_stmt(CAST(32 AS INTEGER)),0.9891730000000001,0.26391099999999995,0.31154000000000004,0.019606000000000002,0.085584
+ctes,sql_prepared,single_tx,changed_2,1.289543,EXECUTE b05_stmt(CAST(32 AS INTEGER)),1.014295,0.254294,0.331835,0.020639,0.089241
+wireframe_constant,python_direct,autocommit,same_1,14.373065,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",11.112285,3.278174,4.6054260000000005,0.151955,0.5896869999999997
+wireframe_constant,python_direct,autocommit,same_2,14.201778,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",11.126552,3.287417,4.603085,0.152034,0.5385670000000001
+wireframe_constant,python_direct,autocommit,changed_1,14.434193,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",11.211604999999999,3.288084,4.62629,0.148366,0.6235659999999997
+wireframe_constant,python_direct,autocommit,changed_2,14.111779,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",11.140652,3.256847,4.593263,0.179526,0.6025850000000001
+ctes,python_direct,single_tx,same_1,1.509412,"WITH a AS (SELECT * FROM b05_a WHERE k < $1::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT v FROM j GROUP B",1.1214140000000001,0.18154099999999998,0.41392799999999996,0.020275,0.09965300000000002
+ctes,python_direct,single_tx,same_2,1.400358,"WITH a AS (SELECT * FROM b05_a WHERE k < $1::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT v FROM j GROUP B",1.0052100000000002,0.17809999999999998,0.317066,0.019684999999999998,0.082154
+ctes,python_direct,single_tx,changed_1,1.284341,"WITH a AS (SELECT * FROM b05_a WHERE k < $1::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT v FROM j GROUP B",0.904454,0.176242,0.316555,0.019233,0.084676
+ctes,python_direct,single_tx,changed_2,1.35204,"WITH a AS (SELECT * FROM b05_a WHERE k < $1::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT v FROM j GROUP B",1.003961,0.173784,0.36556099999999997,0.019783,0.09017800000000001
+range_sum,python_direct,single_tx,same_1,0.475334,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.268935,0.08537700000000001,0.091641,0.007286,0.006598000000000001
+range_sum,python_direct,single_tx,same_2,0.421038,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.226989,0.07903500000000001,0.069193,0.00588,0.006273
+range_sum,python_direct,single_tx,changed_1,0.403486,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.21749000000000002,0.07288,0.06769800000000001,0.006125,0.006028
+range_sum,python_direct,single_tx,changed_2,0.698552,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.247076,0.094679,0.0717,0.006303,0.006371999999999999
+wireframe,python_direct,autocommit,same_1,14.472663,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",11.216515999999999,3.404597,4.653596,0.155367,0.5779120000000001
+wireframe,python_direct,autocommit,same_2,14.081052,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",11.086356,3.266187,4.583587,0.151385,0.580102
+wireframe,python_direct,autocommit,changed_1,13.950826,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",10.894587000000001,3.316502,4.533557,0.14774600000000002,0.5054669999999999
+wireframe,python_direct,autocommit,changed_2,13.993314,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",10.912130000000001,3.2388030000000003,4.624215,0.14954599999999998,0.5305630000000001
+join,python_direct,single_tx,same_1,0.801712,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER,0.556346,0.11147299999999999,0.180323,0.012104,0.049361
+join,python_direct,single_tx,same_2,0.839352,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER,0.581399,0.109448,0.17633,0.011652,0.055259
+join,python_direct,single_tx,changed_1,0.862045,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER,0.625746,0.111935,0.238208,0.013422,0.051746999999999994
+join,python_direct,single_tx,changed_2,0.782184,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER,0.5496789999999999,0.111022,0.179035,0.011946,0.049577
+select42,python_direct,single_tx,same_1,0.35269,SELECT 42::BIGINT,0.174265,0.056007,0.067581,0.00294,0.0021550000000000002
+select42,python_direct,single_tx,same_2,0.385797,SELECT 42::BIGINT,0.17046,0.053254,0.0629,0.0028320000000000003,0.0025659999999999997
+select42,python_direct,single_tx,changed_1,0.324204,SELECT 42::BIGINT,0.16698000000000002,0.049547,0.068525,0.003658,0.002034
+select42,python_direct,single_tx,changed_2,0.354587,SELECT 42::BIGINT,0.16278,0.054473,0.062576,0.0025670000000000003,0.0019470000000000002
+wireframe_constant,python_direct,single_tx,same_1,14.272692,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",11.149579999999998,3.2854300000000003,4.670439,0.150775,0.5718780000000002
+wireframe_constant,python_direct,single_tx,same_2,14.430722,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",11.233,3.373109,4.5192890000000006,0.15053,0.6340159999999998
+wireframe_constant,python_direct,single_tx,changed_1,14.809529,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",11.542162,3.285312,4.612692,0.15534699999999999,0.9511809999999996
+wireframe_constant,python_direct,single_tx,changed_2,14.072969,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",11.00502,3.344033,4.597608,0.150834,0.542102
+range_sum,python_direct,autocommit,same_1,0.497851,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.24936799999999998,0.08697,0.074365,0.0065,0.00665
+range_sum,python_direct,autocommit,same_2,0.432502,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.23806,0.08439400000000001,0.069773,0.006264,0.0065190000000000005
+range_sum,python_direct,autocommit,changed_1,0.431244,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.219329,0.074699,0.06584000000000001,0.005723,0.006096
+range_sum,python_direct,autocommit,changed_2,0.521912,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.330547,0.078357,0.086568,0.006411,0.006529
+filter,python_direct,single_tx,same_1,0.510634,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < $1::INTEGER,0.300576,0.083451,0.105701,0.0071779999999999995,0.013304999999999999
+filter,python_direct,single_tx,same_2,0.539896,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < $1::INTEGER,0.28691900000000004,0.080392,0.10043200000000001,0.006745,0.012833
+filter,python_direct,single_tx,changed_1,0.494508,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < $1::INTEGER,0.2986,0.084256,0.10596699999999999,0.006952,0.013227000000000001
+filter,python_direct,single_tx,changed_2,0.536877,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < $1::INTEGER,0.324903,0.08400099999999999,0.121129,0.008357,0.013579
+wireframe,python_direct,single_tx,same_1,14.796245,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",11.438879,3.4753890000000003,4.678738,0.229742,0.5415279999999999
+wireframe,python_direct,single_tx,same_2,14.446869,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",11.41118,3.412371,4.687499000000001,0.149153,0.510704
+wireframe,python_direct,single_tx,changed_1,14.824695,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",11.400284000000001,3.418771,4.696093,0.151149,0.6161889999999999
+wireframe,python_direct,single_tx,changed_2,13.84076,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",10.817343,3.2796589999999997,4.524659000000001,0.15053899999999998,0.5009
+join,sql_prepared,single_tx,same_1,0.811505,EXECUTE b05_stmt(CAST(16 AS INTEGER)),0.5932379999999999,0.145485,0.178827,0.012675,0.053632
+join,sql_prepared,single_tx,same_2,0.798625,EXECUTE b05_stmt(CAST(16 AS INTEGER)),0.5705830000000001,0.14534699999999998,0.175288,0.012556,0.047897
+join,sql_prepared,single_tx,changed_1,1.284627,EXECUTE b05_stmt(CAST(32 AS INTEGER)),0.649776,0.144768,0.18271199999999999,0.012586,0.059116
+join,sql_prepared,single_tx,changed_2,0.870521,EXECUTE b05_stmt(CAST(32 AS INTEGER)),0.6535920000000001,0.157658,0.211482,0.013235,0.05836499999999999
+projected_prefix,sql_prepared,single_tx,same_1,7.957835,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(90.0 AS DOUBLE))",7.322208,2.797441,2.531397,0.081051,0.32824699999999996
+projected_prefix,sql_prepared,single_tx,same_2,7.808968,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(90.0 AS DOUBLE))",7.204462,2.6104320000000003,2.6760960000000003,0.078888,0.30885999999999997
+projected_prefix,sql_prepared,single_tx,changed_1,8.069173,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(100.0 AS DOUBLE))",7.393546,2.790795,2.530837,0.074316,0.3341339999999999
+projected_prefix,sql_prepared,single_tx,changed_2,8.013529,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(100.0 AS DOUBLE))",7.406082,2.74229,2.618063,0.07471900000000001,0.3596029999999998
+table_scan,sql_prepared,autocommit,same_1,0.457497,EXECUTE b05_stmt,0.275258,0.09876,0.08112,0.007837,0.009094
+table_scan,sql_prepared,autocommit,same_2,0.464174,EXECUTE b05_stmt,0.254678,0.090894,0.075171,0.0071779999999999995,0.008622
+table_scan,sql_prepared,autocommit,changed_1,0.430467,EXECUTE b05_stmt,0.264884,0.093391,0.07850499999999999,0.007866999999999999,0.008998
+table_scan,sql_prepared,autocommit,changed_2,0.460507,EXECUTE b05_stmt,0.289191,0.092349,0.0958,0.009154,0.008947
+bsp_prefix,python_direct,autocommit,same_1,6.72745,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",4.742014999999999,1.757231,1.623856,0.05881,0.3368509999999999
+bsp_prefix,python_direct,autocommit,same_2,6.646131,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",4.8700339999999995,1.642725,1.673718,0.054769,0.4251279999999999
+bsp_prefix,python_direct,autocommit,changed_1,6.348326,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",4.542063,1.562922,1.606393,0.062222,0.3321029999999999
+bsp_prefix,python_direct,autocommit,changed_2,6.434373,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",4.510619,1.5762260000000001,1.624387,0.054179,0.305062
+bsp_prefix,sql_prepared,autocommit,same_1,6.036248,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(90.0 AS DOUBLE))",5.571288,2.474459,1.6699810000000002,0.05524,0.324649
+bsp_prefix,sql_prepared,autocommit,same_2,5.447707,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(90.0 AS DOUBLE))",5.009481,1.9515120000000001,1.66829,0.05465,0.31330699999999995
+bsp_prefix,sql_prepared,autocommit,changed_1,5.37286,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(100.0 AS DOUBLE))",4.901686,1.895781,1.6538659999999998,0.055279999999999996,0.3045250000000001
+bsp_prefix,sql_prepared,autocommit,changed_2,5.337541,"EXECUTE b05_stmt(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1056.0 AS DOUBLE),CAST(-3616.0 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(100.0 AS DOUBLE))",4.902158,1.8512380000000002,1.6342489999999998,0.06986200000000001,0.32279699999999995
+select42,native_prepared,autocommit,same_1,0.20375,SELECT 42::BIGINT,0.074043,0.02541,,0.003083,0.003035
+select42,native_prepared,autocommit,same_2,0.15995,SELECT 42::BIGINT,0.052474,0.018515,,0.0020329999999999997,0.002441
+select42,native_prepared,autocommit,changed_1,0.146346,SELECT 42::BIGINT,0.048244,0.017641,,0.001857,0.00212
+select42,native_prepared,autocommit,changed_2,0.151762,SELECT 42::BIGINT,0.046026000000000004,0.017116,,0.001789,0.00214
+join,native_direct,autocommit,same_1,0.864702,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < CAST(16 AS INTEGER)::INTEGER,0.668897,0.12582700000000002,0.197575,0.012788,0.049168
+join,native_direct,autocommit,same_2,0.892728,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < CAST(16 AS INTEGER)::INTEGER,0.703565,0.12141199999999999,0.219727,0.015141,0.048382
+join,native_direct,autocommit,changed_1,0.834303,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < CAST(32 AS INTEGER)::INTEGER,0.64972,0.11978699999999999,0.190194,0.012564,0.053631000000000005
+join,native_direct,autocommit,changed_2,0.889879,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < CAST(32 AS INTEGER)::INTEGER,0.663879,0.116851,0.181977,0.013138,0.05183
+projected_prefix,native_prepared,autocommit,same_1,8.331805,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",7.235191,2.582135,2.548389,0.07461699999999999,0.453673
+projected_prefix,native_prepared,autocommit,same_2,8.101808,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",7.093591,2.6100540000000003,2.498006,0.07376100000000001,0.38080899999999995
+projected_prefix,native_prepared,autocommit,changed_1,8.04809,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",7.111211999999999,2.6132820000000003,2.5139060000000004,0.074082,0.38804099999999986
+projected_prefix,native_prepared,autocommit,changed_2,7.886661,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",6.959021,2.572644,2.477731,0.074977,0.3511889999999998
+range_sum,native_prepared,single_tx,same_1,0.264198,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.102303,0.026237,,0.0031599999999999996,0.0077610000000000005
+range_sum,native_prepared,single_tx,same_2,0.203303,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.078925,0.020597,,0.002188,0.006282
+range_sum,native_prepared,single_tx,changed_1,0.191147,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.07329400000000001,0.019497999999999998,,0.0020329999999999997,0.005932
+range_sum,native_prepared,single_tx,changed_2,0.663335,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.07167,0.019187000000000003,,0.001984,0.005678000000000001
+filter,native_direct,autocommit,same_1,0.585878,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < CAST(16 AS INTEGER)::INTEGER,0.40529299999999996,0.098763,0.114361,0.007527,0.014410000000000001
+filter,native_direct,autocommit,same_2,0.952185,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < CAST(16 AS INTEGER)::INTEGER,0.358711,0.088912,0.106231,0.007157,0.014032999999999999
+filter,native_direct,autocommit,changed_1,0.771861,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < CAST(32 AS INTEGER)::INTEGER,0.376566,0.09605899999999999,0.110258,0.007449,0.014733
+filter,native_direct,autocommit,changed_2,0.57524,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < CAST(32 AS INTEGER)::INTEGER,0.379979,0.094164,0.10878900000000001,0.007381,0.015082
+bsp_prefix,native_direct,single_tx,same_1,6.485706,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",5.933806,1.5641539999999998,1.654125,0.05438,0.3171159999999999
+bsp_prefix,native_direct,single_tx,same_2,6.401442,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",5.839272,1.4925419999999998,1.552435,0.060118000000000005,0.31973399999999996
+bsp_prefix,native_direct,single_tx,changed_1,6.29914,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",5.739576,1.549479,1.596798,0.053855,0.29266500000000006
+bsp_prefix,native_direct,single_tx,changed_2,6.916019,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",5.8632930000000005,1.46895,1.604957,0.054545,0.3019889999999999
+table_scan,native_prepared,single_tx,same_1,0.458738,SELECT SUM(v)::BIGINT FROM b05_a,0.281907,0.103625,0.086393,0.008450999999999998,0.009294
+table_scan,native_prepared,single_tx,same_2,0.701182,SELECT SUM(v)::BIGINT FROM b05_a,0.250253,0.089992,0.077622,0.00743,0.008675
+table_scan,native_prepared,single_tx,changed_1,0.645626,SELECT SUM(v)::BIGINT FROM b05_a,0.2705,0.098413,0.082133,0.00812,0.009367
+table_scan,native_prepared,single_tx,changed_2,0.709293,SELECT SUM(v)::BIGINT FROM b05_a,0.262059,0.09497,0.079615,0.007819,0.009113
+ctes,native_direct,autocommit,same_1,1.312841,"WITH a AS (SELECT * FROM b05_a WHERE k < CAST(16 AS INTEGER)::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT",1.064241,0.185633,0.324374,0.019663,0.081677
+ctes,native_direct,autocommit,same_2,1.293216,"WITH a AS (SELECT * FROM b05_a WHERE k < CAST(16 AS INTEGER)::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT",1.0577830000000001,0.216732,0.320766,0.019566,0.07933199999999999
+ctes,native_direct,autocommit,changed_1,1.342053,"WITH a AS (SELECT * FROM b05_a WHERE k < CAST(32 AS INTEGER)::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT",1.097431,0.18007,0.315505,0.019343000000000003,0.08488499999999999
+ctes,native_direct,autocommit,changed_2,1.340176,"WITH a AS (SELECT * FROM b05_a WHERE k < CAST(32 AS INTEGER)::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT",1.085042,0.177202,0.368154,0.019789,0.090127
+table_scan,native_direct,autocommit,same_1,0.494447,SELECT SUM(v)::BIGINT FROM b05_a,0.314426,0.08338799999999999,0.086977,0.007536,0.009423
+table_scan,native_direct,autocommit,same_2,0.466382,SELECT SUM(v)::BIGINT FROM b05_a,0.302533,0.077874,0.08685,0.007459,0.009042999999999999
+table_scan,native_direct,autocommit,changed_1,0.460294,SELECT SUM(v)::BIGINT FROM b05_a,0.288977,0.080919,0.078643,0.007021,0.008704
+table_scan,native_direct,autocommit,changed_2,0.446632,SELECT SUM(v)::BIGINT FROM b05_a,0.290639,0.076348,0.08111299999999999,0.007274,0.008908999999999999
+ctes,native_prepared,autocommit,same_1,1.372852,"WITH a AS (SELECT * FROM b05_a WHERE k < $1::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT v FROM j GROUP B",1.0790229999999998,0.233974,0.32622199999999996,0.020295,0.126408
+ctes,native_prepared,autocommit,same_2,1.233079,"WITH a AS (SELECT * FROM b05_a WHERE k < $1::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT v FROM j GROUP B",0.998396,0.27236699999999997,0.33335,0.019945,0.079713
+ctes,native_prepared,autocommit,changed_1,1.291135,"WITH a AS (SELECT * FROM b05_a WHERE k < $1::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT v FROM j GROUP B",1.0341230000000001,0.216994,0.314591,0.019459,0.10032000000000002
+ctes,native_prepared,autocommit,changed_2,1.190962,"WITH a AS (SELECT * FROM b05_a WHERE k < $1::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT v FROM j GROUP B",0.958408,0.217063,0.320795,0.0198,0.083293
+filter,native_prepared,single_tx,same_1,0.545939,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < $1::INTEGER,0.363077,0.138148,0.11910699999999999,0.007974,0.01376
+filter,native_prepared,single_tx,same_2,0.478752,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < $1::INTEGER,0.310409,0.103654,0.100922,0.007274,0.013236
+filter,native_prepared,single_tx,changed_1,0.484197,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < $1::INTEGER,0.299129,0.101175,0.09902499999999999,0.007313,0.013156000000000001
+filter,native_prepared,single_tx,changed_2,0.48303,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < $1::INTEGER,0.314572,0.10682499999999999,0.10477299999999999,0.007732,0.013975000000000001
+filter,native_prepared,autocommit,same_1,0.538092,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < $1::INTEGER,0.36334,0.120273,0.113651,0.008081,0.017292
+filter,native_prepared,autocommit,same_2,0.588815,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < $1::INTEGER,0.410417,0.167594,0.129609,0.007925,0.015237999999999998
+filter,native_prepared,autocommit,changed_1,0.52192,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < $1::INTEGER,0.35521,0.11138500000000001,0.106144,0.007876000000000001,0.016549
+filter,native_prepared,autocommit,changed_2,0.496324,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < $1::INTEGER,0.33751099999999995,0.109052,0.104588,0.008761,0.015406000000000001
+wireframe,native_prepared,single_tx,same_1,13.305715,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",11.525072000000002,3.972092,4.4218340000000005,0.148096,0.5437739999999998
+wireframe,native_prepared,single_tx,same_2,12.954073,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",11.363293,3.880719,4.453518,0.1504,0.503889
+wireframe,native_prepared,single_tx,changed_1,12.967337,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",11.26348,3.881662,4.432570999999999,0.14909799999999998,0.4898580000000001
+wireframe,native_prepared,single_tx,changed_2,13.083683,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",11.283203,3.889141,4.448148,0.149973,0.49798400000000004
+wireframe,native_prepared,autocommit,same_1,13.720926,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",11.596004,3.9265510000000003,4.4411570000000005,0.15132500000000002,0.5732309999999998
+wireframe,native_prepared,autocommit,same_2,13.619557,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",11.947899,3.9673750000000005,4.4398930000000005,0.164297,0.7880949999999995
+wireframe,native_prepared,autocommit,changed_1,13.236699,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",11.632733,3.97781,4.482574,0.15671200000000002,0.5995049999999996
+wireframe,native_prepared,autocommit,changed_2,13.33554,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",11.909437,3.948674,4.465041,0.157286,0.7528969999999998
+projected_prefix,native_direct,single_tx,same_1,9.62542,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",8.617533,2.2329630000000003,2.466382,0.073945,0.38400799999999985
+projected_prefix,native_direct,single_tx,same_2,9.282054,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",8.336453,2.123201,2.4442690000000002,0.07307000000000001,0.33733300000000005
+projected_prefix,native_direct,single_tx,changed_1,9.184652,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",8.316614,2.168391,2.478917,0.073489,0.3232650000000001
+projected_prefix,native_direct,single_tx,changed_2,9.304236,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",8.438173,2.167652,2.398495,0.08065599999999999,0.3434600000000001
+projected_prefix,native_direct,autocommit,same_1,9.408202,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",8.401103,2.075989,2.434272,0.073266,0.38818299999999983
+projected_prefix,native_direct,autocommit,same_2,9.29388,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",8.337028,2.105785,2.427105,0.072798,0.40339400000000014
+projected_prefix,native_direct,autocommit,changed_1,10.246233,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",8.360745,2.1175420000000003,2.4403509999999997,0.072516,0.39074500000000006
+projected_prefix,native_direct,autocommit,changed_2,10.047711,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",9.102684,2.563561,2.578672,0.07308100000000001,0.43958400000000003
+select42,native_direct,autocommit,same_1,0.337735,SELECT 42::BIGINT,0.19211999999999999,0.052824,0.06321,0.00282,0.0029170000000000003
+select42,native_direct,autocommit,same_2,0.299012,SELECT 42::BIGINT,0.166126,0.045055000000000005,0.056024,0.00249,0.002635
+select42,native_direct,autocommit,changed_1,0.350591,SELECT 42::BIGINT,0.205782,0.052318,0.056956999999999994,0.002392,0.0026060000000000002
+select42,native_direct,autocommit,changed_2,0.307317,SELECT 42::BIGINT,0.17655,0.048185,0.059058,0.002587,0.0027819999999999998
+bsp_prefix,native_prepared,single_tx,same_1,5.330346,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",4.740412,1.7390210000000002,1.654319,0.068656,0.30554900000000007
+bsp_prefix,native_prepared,single_tx,same_2,5.216908,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",4.652812999999999,1.710684,1.57979,0.053534,0.32715099999999997
+bsp_prefix,native_prepared,single_tx,changed_1,5.400129,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",4.870926,1.832435,1.647668,0.054545,0.31285300000000005
+bsp_prefix,native_prepared,single_tx,changed_2,5.22178,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",4.716159,1.758792,1.6533959999999999,0.054818000000000006,0.3021419999999999
+select42,native_prepared,single_tx,same_1,0.20729,SELECT 42::BIGINT,0.074996,0.026743000000000003,,0.003199,0.0030919999999999997
+select42,native_prepared,single_tx,same_2,0.154193,SELECT 42::BIGINT,0.051269,0.019196,,0.002003,0.0022570000000000003
+select42,native_prepared,single_tx,changed_1,0.144819,SELECT 42::BIGINT,0.047291,0.017748,,0.001877,0.0022379999999999995
+select42,native_prepared,single_tx,changed_2,0.13843,SELECT 42::BIGINT,0.045209,0.016581,,0.0019060000000000001,0.0020320000000000004
+join,native_prepared,autocommit,same_1,0.821038,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER,0.618747,0.146598,0.209594,0.01306,0.049790999999999995
+join,native_prepared,autocommit,same_2,0.875302,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER,0.643993,0.139567,0.17849500000000001,0.012515,0.05141300000000001
+join,native_prepared,autocommit,changed_1,0.763099,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER,0.5807720000000001,0.141046,0.1769,0.012331,0.057022
+join,native_prepared,autocommit,changed_2,0.744321,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER,0.560438,0.134881,0.17269900000000002,0.012108,0.050726
+wireframe_constant,native_prepared,single_tx,same_1,13.319134,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",11.631848,4.106378,4.417662,0.183513,0.5124899999999999
+wireframe_constant,native_prepared,single_tx,same_2,13.180919,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",11.58059,3.928292,4.394139,0.18155800000000002,0.540233
+wireframe_constant,native_prepared,single_tx,changed_1,13.409924,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",11.810324000000001,4.065036999999999,4.549589,0.150021,0.5670509999999995
+wireframe_constant,native_prepared,single_tx,changed_2,13.076914,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",11.542586,3.9963439999999997,4.483041999999999,0.149632,0.495156
+wireframe_constant,native_prepared,autocommit,same_1,13.440696,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",11.688854000000001,4.082443,4.616226,0.15265299999999998,0.49143400000000004
+wireframe_constant,native_prepared,autocommit,same_2,13.680003,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",11.965243000000001,4.0638380000000005,4.540762,0.15233,0.7281799999999998
+wireframe_constant,native_prepared,autocommit,changed_1,13.212873,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",11.558219999999999,3.9372720000000005,4.466615999999999,0.15180400000000002,0.6012679999999994
+wireframe_constant,native_prepared,autocommit,changed_2,13.826098,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",12.148695,3.948717,4.496021,0.149921,0.9472089999999995
+table_scan,native_direct,single_tx,same_1,0.522484,SELECT SUM(v)::BIGINT FROM b05_a,0.30863199999999996,0.081287,0.087034,0.007649,0.009375999999999999
+table_scan,native_direct,single_tx,same_2,0.461744,SELECT SUM(v)::BIGINT FROM b05_a,0.294184,0.076321,0.082955,0.007493,0.009677
+table_scan,native_direct,single_tx,changed_1,0.471538,SELECT SUM(v)::BIGINT FROM b05_a,0.26830099999999996,0.069687,0.07617499999999999,0.006985,0.008762
+table_scan,native_direct,single_tx,changed_2,0.463997,SELECT SUM(v)::BIGINT FROM b05_a,0.28195899999999996,0.072946,0.080371,0.00723,0.009238
+range_sum,native_prepared,autocommit,same_1,0.254252,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.101901,0.026039,,0.003151,0.007696999999999999
+range_sum,native_prepared,autocommit,same_2,0.208077,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.078205,0.019454,,0.002214,0.006352000000000001
+range_sum,native_prepared,autocommit,changed_1,0.244652,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.093307,0.023239,,0.0026639999999999997,0.007053
+range_sum,native_prepared,autocommit,changed_2,0.201911,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.075727,0.019004999999999998,,0.002107,0.006186
+ctes,native_prepared,single_tx,same_1,1.174344,"WITH a AS (SELECT * FROM b05_a WHERE k < $1::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT v FROM j GROUP B",0.929291,0.21520799999999998,0.30933499999999997,0.019258,0.089452
+ctes,native_prepared,single_tx,same_2,1.228724,"WITH a AS (SELECT * FROM b05_a WHERE k < $1::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT v FROM j GROUP B",0.988979,0.253501,0.351939,0.019414999999999998,0.07967400000000001
+ctes,native_prepared,single_tx,changed_1,1.221446,"WITH a AS (SELECT * FROM b05_a WHERE k < $1::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT v FROM j GROUP B",0.971955,0.210291,0.30723700000000004,0.019073,0.09443900000000001
+ctes,native_prepared,single_tx,changed_2,1.160871,"WITH a AS (SELECT * FROM b05_a WHERE k < $1::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT v FROM j GROUP B",0.9262870000000001,0.209208,0.309978,0.01961,0.08507400000000001
+wireframe_constant,native_direct,autocommit,same_1,16.204358,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",13.914157,3.529529,4.722976,0.15012599999999998,0.6597319999999994
+wireframe_constant,native_direct,autocommit,same_2,16.246787,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",14.602357999999999,3.530632,4.812965,0.151853,1.0494420000000013
+wireframe_constant,native_direct,autocommit,changed_1,16.224533,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",14.374369999999999,3.474524,4.798809,0.150448,0.8854899999999996
+wireframe_constant,native_direct,autocommit,changed_2,15.51084,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",13.889455,3.4985440000000003,4.779326,0.153307,0.6022289999999995
+ctes,native_direct,single_tx,same_1,1.368753,"WITH a AS (SELECT * FROM b05_a WHERE k < CAST(16 AS INTEGER)::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT",1.117271,0.17233099999999998,0.36812500000000004,0.019785,0.10235000000000001
+ctes,native_direct,single_tx,same_2,1.383698,"WITH a AS (SELECT * FROM b05_a WHERE k < CAST(16 AS INTEGER)::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT",1.102295,0.276389,0.314603,0.019541000000000003,0.07917800000000001
+ctes,native_direct,single_tx,changed_1,1.369738,"WITH a AS (SELECT * FROM b05_a WHERE k < CAST(32 AS INTEGER)::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT",1.125856,0.173726,0.311081,0.019151,0.08647300000000001
+ctes,native_direct,single_tx,changed_2,1.358206,"WITH a AS (SELECT * FROM b05_a WHERE k < CAST(32 AS INTEGER)::INTEGER),
+        j AS (SELECT a.k, a.v*b.w AS v FROM a JOIN b05_b b USING(k)),
+        g AS (SELECT k, SUM(v)::BIGINT",1.040326,0.196272,0.31233,0.018878000000000002,0.08463200000000001
+range_sum,native_direct,single_tx,same_1,0.500055,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.267482,0.075736,0.06927799999999999,0.006253,0.007327
+range_sum,native_direct,single_tx,same_2,0.680952,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.265842,0.075863,0.06872099999999999,0.0062829999999999995,0.007131
+range_sum,native_direct,single_tx,changed_1,0.480631,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.310671,0.081951,0.072829,0.006595,0.024995
+range_sum,native_direct,single_tx,changed_2,0.441655,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.273725,0.078028,0.070673,0.0063219999999999995,0.007150999999999999
+wireframe,native_direct,autocommit,same_1,15.623717,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",13.787173,3.432633,4.846877999999999,0.15033000000000002,0.5537759999999995
+wireframe,native_direct,autocommit,same_2,16.093373,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",14.396573,3.370164,4.850926,0.15234,1.0108130000000004
+wireframe,native_direct,autocommit,changed_1,15.764243,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",14.193492,3.385423,4.702165,0.15739399999999998,0.9478209999999996
+wireframe,native_direct,autocommit,changed_2,15.363425,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",13.905201,3.440808,4.779677,0.16214499999999998,0.8016889999999997
+join,native_direct,single_tx,same_1,0.935262,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < CAST(16 AS INTEGER)::INTEGER,0.7247370000000001,0.130214,0.222369,0.012809999999999998,0.051404
+join,native_direct,single_tx,same_2,0.934336,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < CAST(16 AS INTEGER)::INTEGER,0.740347,0.190029,0.207843,0.012721999999999999,0.055255
+join,native_direct,single_tx,changed_1,0.858697,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < CAST(32 AS INTEGER)::INTEGER,0.668883,0.14115,0.192018,0.012487999999999999,0.054907
+join,native_direct,single_tx,changed_2,0.936404,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < CAST(32 AS INTEGER)::INTEGER,0.750268,0.223013,0.188564,0.012332,0.052953
+select42,native_direct,single_tx,same_1,0.350934,SELECT 42::BIGINT,0.200077,0.054673000000000006,0.06816499999999999,0.002946,0.003005
+select42,native_direct,single_tx,same_2,0.306691,SELECT 42::BIGINT,0.17079,0.046936,0.058906999999999994,0.002614,0.002565
+select42,native_direct,single_tx,changed_1,0.369237,SELECT 42::BIGINT,0.222418,0.082507,0.067258,0.0028,0.0029259999999999998
+select42,native_direct,single_tx,changed_2,0.29791,SELECT 42::BIGINT,0.167911,0.045170999999999996,0.056437999999999995,0.002371,0.002595
+wireframe_constant,native_direct,single_tx,same_1,15.577825,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",13.929475,3.493305,4.747317,0.151004,0.5634739999999996
+wireframe_constant,native_direct,single_tx,same_2,16.355713,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",14.538993,3.410739,4.684488,0.15003799999999998,1.1894750000000005
+wireframe_constant,native_direct,single_tx,changed_1,15.020774,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",13.411907000000001,3.279413,4.489572,0.150887,0.6067160000000001
+wireframe_constant,native_direct,single_tx,changed_2,15.73037,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",13.739543,3.461588,4.770135,0.150506,0.6025619999999999
+range_sum,native_direct,autocommit,same_1,0.456339,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.290476,0.082526,0.082156,0.00638,0.007152
+range_sum,native_direct,autocommit,same_2,0.509187,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.34658300000000003,0.073599,0.065873,0.0059510000000000006,0.007531
+range_sum,native_direct,autocommit,changed_1,0.422222,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.26511,0.07631199999999999,0.067746,0.006341,0.006809
+range_sum,native_direct,autocommit,changed_2,0.43987,SELECT SUM(i)::BIGINT FROM range(1000) t(i),0.28473000000000004,0.093707,0.068731,0.006312,0.007003999999999999
+filter,native_direct,single_tx,same_1,0.623362,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < CAST(16 AS INTEGER)::INTEGER,0.44404600000000005,0.093365,0.110097,0.0073560000000000006,0.014613
+filter,native_direct,single_tx,same_2,0.621821,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < CAST(16 AS INTEGER)::INTEGER,0.452748,0.119726,0.17073,0.007834,0.014137
+filter,native_direct,single_tx,changed_1,0.569323,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < CAST(32 AS INTEGER)::INTEGER,0.34796900000000003,0.08757000000000001,0.104673,0.007073,0.013639
+filter,native_direct,single_tx,changed_2,0.520846,SELECT SUM(v)::BIGINT FROM b05_a WHERE k < CAST(32 AS INTEGER)::INTEGER,0.357529,0.086692,0.1052,0.007103,0.014117
+wireframe,native_direct,single_tx,same_1,15.490743,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",13.867124,3.4444369999999997,4.818848,0.153804,0.5771809999999996
+wireframe,native_direct,single_tx,same_2,15.321895,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",13.788499,3.477052,4.678527,0.25257399999999997,0.6385349999999996
+wireframe,native_direct,single_tx,changed_1,15.123242,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",13.737397,3.4970320000000004,4.769502,0.150955,0.5752039999999996
+wireframe,native_direct,single_tx,changed_2,15.150764,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",13.832616000000002,3.308194,4.909735,0.151414,0.5821249999999996
+join,native_prepared,single_tx,same_1,0.887604,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER,0.613713,0.140155,0.215794,0.01322,0.052802
+join,native_prepared,single_tx,same_2,0.782151,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER,0.5712160000000001,0.142263,0.17927700000000002,0.012614,0.048313
+join,native_prepared,single_tx,changed_1,0.875224,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER,0.580679,0.14038899999999999,0.184028,0.012585,0.053364999999999996
+join,native_prepared,single_tx,changed_2,0.758971,SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER,0.570124,0.138458,0.17793,0.012507,0.05169599999999999
+projected_prefix,native_prepared,single_tx,same_1,8.492991,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",7.400773999999999,2.6784909999999997,2.679681,0.078838,0.3409359999999999
+projected_prefix,native_prepared,single_tx,same_2,8.294904,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",7.283876,2.713476,2.601272,0.077571,0.3277539999999999
+projected_prefix,native_prepared,single_tx,changed_1,8.287002,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",7.445641999999999,2.7613,2.689681,0.08557,0.3265119999999999
+projected_prefix,native_prepared,single_tx,changed_2,8.256475,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",7.323124,2.732461,2.564803,0.076604,0.38062099999999993
+table_scan,native_prepared,autocommit,same_1,0.473539,SELECT SUM(v)::BIGINT FROM b05_a,0.289052,0.106195,0.086936,0.008312,0.009493000000000001
+table_scan,native_prepared,autocommit,same_2,0.425325,SELECT SUM(v)::BIGINT FROM b05_a,0.26020299999999996,0.094184,0.07918,0.007541,0.008693
+table_scan,native_prepared,autocommit,changed_1,0.415403,SELECT SUM(v)::BIGINT FROM b05_a,0.25443699999999997,0.092028,0.077044,0.007463,0.008733
+table_scan,native_prepared,autocommit,changed_2,0.521914,SELECT SUM(v)::BIGINT FROM b05_a,0.347457,0.16296,0.088516,0.00839,0.009549999999999998
+bsp_prefix,native_direct,autocommit,same_1,6.83596,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",6.270656000000001,1.532927,1.6840410000000001,0.054263,0.33401200000000003
+bsp_prefix,native_direct,autocommit,same_2,6.596737,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",6.071433,1.5417560000000001,1.631756,0.053942,0.295427
+bsp_prefix,native_direct,autocommit,changed_1,6.386135,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",5.866022,1.6080969999999999,1.5644490000000002,0.053198999999999996,0.31887599999999994
+bsp_prefix,native_direct,autocommit,changed_2,6.3388,"WITH RECURSIVE render_context AS (
+    SELECT CAST(1 AS INTEGER)::int AS map_id,
+           CAST(0 AS INTEGER)::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           C",5.844724,1.5576299999999998,1.617521,0.053112,0.291555
+bsp_prefix,native_prepared,autocommit,same_1,5.382094,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",4.7699609999999995,1.7652290000000002,1.625307,0.060244,0.31140999999999996
+bsp_prefix,native_prepared,autocommit,same_2,5.434951,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",4.843929999999999,1.738106,1.667658,0.053940999999999996,0.34437200000000007
+bsp_prefix,native_prepared,autocommit,changed_1,5.469654,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",4.919687,1.85273,1.6216970000000002,0.054644,0.36804500000000007
+bsp_prefix,native_prepared,autocommit,changed_2,5.311723,"WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE",4.803239,1.794019,1.625737,0.05549200000000001,0.3135830000000001

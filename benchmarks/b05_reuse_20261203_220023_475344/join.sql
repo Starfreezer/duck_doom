@@ -1,0 +1,1 @@
+SELECT SUM(a.v*b.w)::BIGINT FROM b05_a a JOIN b05_b b USING(k) WHERE a.k < $1::INTEGER
