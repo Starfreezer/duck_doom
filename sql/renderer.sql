@@ -579,6 +579,50 @@ WITH RECURSIVE render_context AS (
 )
 -- @test-cut: heights
 
+
+
+, seg_light_bias AS (
+    -- Orientation-dependent wall lighting.
+    SELECT
+        s.seg_id,
+        s.light_bias
+    FROM render_segs s
+    CROSS JOIN render_context rc
+    WHERE s.map_id = rc.map_id
+)
+-- @test-cut: seg_light_bias
+
+
+
+, seg_bsp AS (
+    -- Associate segments with their BSP traversal order.
+    SELECT
+        s.seg_id,
+        bo.bsp_seq
+    FROM render_segs s
+    JOIN bsp_order bo
+      ON bo.ssector_id = s.ssector_id
+    CROSS JOIN render_context rc
+    WHERE s.map_id = rc.map_id
+)
+-- @test-cut: seg_bsp
+
+
+, occluders AS (
+    -- Walls that fully block geometry behind them.
+    SELECT
+        h.seg_id,
+        h.screen_x1,
+        h.screen_x2,
+        sb.bsp_seq
+    FROM heights h
+    JOIN seg_bsp sb
+      ON sb.seg_id = h.seg_id
+    WHERE h.bsec IS NULL
+       OR h.b_ceil <= h.b_floor
+)
+-- @test-cut: occluders
+
 SELECT *
-FROM heights
+FROM occluders
 ORDER BY seg_id;

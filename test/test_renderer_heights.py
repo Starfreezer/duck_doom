@@ -308,3 +308,120 @@ def test_heights_updated_geometry(renderer_heights_con):
     assert con.execute(sql, params).fetchall() == [
         (48, 112)
     ]
+
+
+@pytest.mark.parametrize(
+    "map_id, expected",
+    [
+        (
+            1,
+            [
+                (100, 1),
+                (101, 1),
+                (200, 1),
+                (300, 1),
+                (400, -1),
+                (600, 0),
+            ],
+        ),
+        (
+            2,
+            [
+                (100, -1),
+                (500, 1),
+            ],
+        ),
+    ],
+)
+def test_seg_light_bias(
+    renderer_geometry_con, map_id, expected
+):
+    con = renderer_geometry_con
+
+    # Vertical segments.
+    con.execute("""
+        UPDATE render_segs
+        SET light_bias = 1
+        WHERE seg_id IN (100, 101, 200, 300, 500)
+    """)
+
+    # Horizontal segment.
+    con.execute("""
+        UPDATE render_segs
+        SET light_bias = -1
+        WHERE map_id = 1 AND seg_id = 400
+    """)
+
+    # Diagonal segment and a duplicate ID on another map.
+    con.executemany("""
+        INSERT INTO render_segs (
+            map_id, seg_id, ssector_id,
+            x1, y1, x2, y2, light_bias
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    """, [
+        (1, 600, 5, 5, -4, 10, -8, 0),
+        (2, 100, 5, 5, -4, 10, -4, -1),
+    ])
+
+    sql = load_renderer_stage(
+        "seg_light_bias",
+        """
+        SELECT seg_id, light_bias
+        FROM seg_light_bias
+        ORDER BY seg_id
+        """
+    )
+
+    params = (
+        map_id, 42, 2,
+        4.0, -4.0, 41.0, 0.0,
+    )
+
+    assert con.execute(sql, params).fetchall() == expected
+
+
+@pytest.mark.parametrize(
+    "angle, expected",
+    [
+        (
+            0.0,
+            [
+                (100, 1),
+                (101, 1),
+                (200, 2),
+                (400, 1),
+            ],
+        ),
+        (
+            180.0,
+            [
+                (100, 1),
+                (101, 1),
+                (200, 2),
+                (300, 3),
+                (400, 1),
+            ],
+        ),
+    ],
+)
+def test_seg_bsp(
+    renderer_geometry_con, angle, expected
+):
+    con = renderer_geometry_con
+
+    sql = load_renderer_stage(
+        "seg_bsp",
+        """
+        SELECT seg_id, bsp_seq
+        FROM seg_bsp
+        ORDER BY seg_id
+        """
+    )
+
+    params = (
+        1, 42, 2,
+        4.0, -4.0, 41.0, angle,
+    )
+
+    assert con.execute(sql, params).fetchall() == expected
