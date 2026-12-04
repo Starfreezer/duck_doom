@@ -623,6 +623,41 @@ WITH RECURSIVE render_context AS (
 )
 -- @test-cut: occluders
 
+, occlusion_cols AS (
+    -- Expand blocking segments into screen columns.
+    SELECT
+        gs.x AS col_x,
+        o.bsp_seq
+    FROM occluders o
+    CROSS JOIN render_settings rs
+
+    CROSS JOIN LATERAL generate_series(
+        GREATEST(
+            0,
+            FLOOR(LEAST(o.screen_x1, o.screen_x2))::int
+        ),
+        LEAST(
+            rs.screen_w - 1,
+            CEIL(GREATEST(o.screen_x1, o.screen_x2))::int
+        )
+    ) AS gs(x)
+
+    WHERE o.screen_x1 <> o.screen_x2
+)
+-- @test-cut: occlusion_cols
+
+
+
+, min_occlusion AS (
+    -- Earliest fully blocking segment per column.
+    SELECT
+        col_x,
+        MIN(bsp_seq) AS min_bsp_seq
+    FROM occlusion_cols
+    GROUP BY col_x
+)
+-- @test-cut: min_occlusion
+
 SELECT *
-FROM occluders
-ORDER BY seg_id;
+FROM min_occlusion
+ORDER BY col_x;
