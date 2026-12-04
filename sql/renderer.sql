@@ -658,6 +658,184 @@ WITH RECURSIVE render_context AS (
 )
 -- @test-cut: min_occlusion
 
+
+, wall_parts AS (
+    -- SOLID: one-sided wall.
+    SELECT
+        seg_id, 'solid' AS part, mid_tex AS tex,
+        x_offset, y_offset, flags,
+
+        f_floor AS z_bot,
+        f_ceil AS z_top,
+
+        CASE WHEN (flags & 16) <> 0
+             THEN f_floor ELSE f_ceil
+        END AS v_anchor_base,
+
+        (flags & 16) <> 0 AS v_anchor_add_tex_h,
+
+        f_light, fsec,
+        invx1, invx2,
+        screen_x1, screen_x2,
+        cx1, cx2, cy1, cy2,
+        seg_u1, seg_u2
+
+    FROM heights
+    WHERE bsec IS NULL
+      AND f_ceil > f_floor
+
+    UNION ALL
+
+    -- UPPER: back ceiling is lower.
+    SELECT
+        seg_id, 'upper', upper_tex,
+        x_offset, y_offset, flags,
+
+        b_ceil, f_ceil,
+
+        CASE WHEN (flags & 8) <> 0
+             THEN f_ceil ELSE b_ceil
+        END,
+
+        (flags & 8) = 0,
+
+        f_light, fsec,
+        invx1, invx2,
+        screen_x1, screen_x2,
+        cx1, cx2, cy1, cy2,
+        seg_u1, seg_u2
+
+    FROM heights
+    WHERE bsec IS NOT NULL
+      AND b_ceil < f_ceil
+      AND (
+          f_ceil_tex IS DISTINCT FROM 'F_SKY1'
+          OR b_ceil_tex IS DISTINCT FROM 'F_SKY1'
+      )
+
+    UNION ALL
+
+    -- UPPER OPEN: higher back ceiling, clip-only.
+    SELECT
+        seg_id, 'upper_open', NULL::VARCHAR,
+        x_offset, y_offset, flags,
+
+        f_ceil, b_ceil,
+        b_ceil, FALSE,
+
+        f_light, fsec,
+        invx1, invx2,
+        screen_x1, screen_x2,
+        cx1, cx2, cy1, cy2,
+        seg_u1, seg_u2
+
+    FROM heights
+    WHERE bsec IS NOT NULL
+      AND b_ceil > f_ceil
+      AND (
+          f_ceil_tex IS DISTINCT FROM 'F_SKY1'
+          OR b_ceil_tex IS DISTINCT FROM 'F_SKY1'
+      )
+
+    UNION ALL
+
+    -- UPPER FLUSH: equal ceiling heights, clip-only.
+    SELECT
+        seg_id, 'upper_flush', NULL::VARCHAR,
+        x_offset, y_offset, flags,
+
+        f_ceil, b_ceil,
+        b_ceil, FALSE,
+
+        f_light, fsec,
+        invx1, invx2,
+        screen_x1, screen_x2,
+        cx1, cx2, cy1, cy2,
+        seg_u1, seg_u2
+
+    FROM heights
+    WHERE bsec IS NOT NULL
+      AND b_ceil = f_ceil
+      AND (
+          f_ceil_tex IS DISTINCT FROM 'F_SKY1'
+          OR b_ceil_tex IS DISTINCT FROM 'F_SKY1'
+      )
+
+    UNION ALL
+
+    -- LOWER: back floor is higher.
+    SELECT
+        seg_id, 'lower', lower_tex,
+        x_offset, y_offset, flags,
+
+        f_floor, b_floor,
+
+        CASE WHEN (flags & 16) <> 0
+             THEN f_ceil ELSE b_floor
+        END,
+
+        FALSE,
+
+        f_light, fsec,
+        invx1, invx2,
+        screen_x1, screen_x2,
+        cx1, cx2, cy1, cy2,
+        seg_u1, seg_u2
+
+    FROM heights
+    WHERE bsec IS NOT NULL
+      AND b_floor > f_floor
+
+    UNION ALL
+
+    -- LOWER DOWN: lower or equal back floor, clip-only.
+    SELECT
+        seg_id, 'lower_down', NULL::VARCHAR,
+        x_offset, y_offset, flags,
+
+        b_floor, f_floor,
+        f_floor, FALSE,
+
+        f_light, fsec,
+        invx1, invx2,
+        screen_x1, screen_x2,
+        cx1, cx2, cy1, cy2,
+        seg_u1, seg_u2
+
+    FROM heights
+    WHERE bsec IS NOT NULL
+      AND b_floor <= f_floor
+
+    UNION ALL
+
+    -- MID MASKED: decorative two-sided middle texture.
+    SELECT
+        seg_id, 'midmask', mid_tex,
+        x_offset, y_offset, flags,
+
+        f_floor, f_ceil,
+
+        CASE WHEN (flags & 16) <> 0
+             THEN GREATEST(f_floor, b_floor)
+             ELSE LEAST(f_ceil, b_ceil)
+        END,
+
+        (flags & 16) <> 0,
+
+        f_light, fsec,
+        invx1, invx2,
+        screen_x1, screen_x2,
+        cx1, cx2, cy1, cy2,
+        seg_u1, seg_u2
+
+    FROM heights
+    WHERE bsec IS NOT NULL
+      AND mid_tex IS NOT NULL
+      AND mid_tex <> '-'
+      AND f_ceil > f_floor
+)
+-- @test-cut: wall_parts
+
 SELECT *
-FROM min_occlusion
-ORDER BY col_x;
+FROM wall_parts
+ORDER BY seg_id, part;
