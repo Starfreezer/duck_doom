@@ -455,14 +455,31 @@ WITH RECURSIVE render_context AS (
     WHERE x1 > 0 OR x2 > 0
 )
 -- @test-cut: visible
+-- Unlike the origial renderer, we also clip the texture coordinates.
+--
+-- Example: a segment spans U = 0 to 100. If clipping removes
+-- the first 40% of the segment, the new interval is U = 40 to 100,
+-- not 0 to 100.
+--
 , clipped AS (
     SELECT
         seg_id,
         direction,
         linedef_id,
         map_id,
-        seg_u1,
-        seg_u2,
+
+        -- Clip texture coordinates along with geometry.
+        CASE WHEN x1 < near
+             THEN seg_u1 + (near - x1)
+                  * (seg_u2 - seg_u1) / (x2 - x1)
+             ELSE seg_u1
+        END AS seg_u1,
+
+        CASE WHEN x2 < near
+             THEN seg_u2 + (near - x2)
+                  * (seg_u1 - seg_u2) / (x1 - x2)
+             ELSE seg_u2
+        END AS seg_u2,
 
         CASE WHEN x1 < near
              THEN near ELSE x1
@@ -488,8 +505,6 @@ WITH RECURSIVE render_context AS (
     CROSS JOIN render_settings
 
     -- Discard segments entirely before the near plane.
-    -- Slight adjustment to original render we use near instead of > 0 
-    -- Check out later if this causes problems
     WHERE x1 >= near OR x2 >= near
 )
 -- @test-cut: clipped
@@ -835,7 +850,342 @@ WITH RECURSIVE render_context AS (
       AND f_ceil > f_floor
 )
 -- @test-cut: wall_parts
+, wall_parts_tex AS (
+    -- Read texture dimensions from the first column.
+    SELECT
+        wp.*,
+        COALESCE(m.width, 64) AS tex_w,
+        COALESCE(m.height, 64) AS tex_h
+
+    FROM wall_parts wp
+    -- Not every wall part has a tetxture
+    LEFT JOIN wall_texture_columns m
+      ON m.name = wp.tex
+     AND m.col = 0
+)
+-- @test-cut: wall_parts_tex
+
+, columns AS (
+    SELECT
+        w.*,
+        sb.bsp_seq,
+
+        w.x_offset + w.seg_u1 AS u1,
+        w.x_offset + w.seg_u2 AS u2,
+
+        gs.x AS col_x,
+        gs.x AS screen_x_clamped,
+
+        -- Keep interpolation within the segment endpoints.
+        LEAST(
+            1.0,
+            GREATEST(
+                0.0,
+                (gs.x - w.screen_x1)
+                / NULLIF(w.screen_x2 - w.screen_x1, 0.0)
+            )
+        ) AS t
+
+    FROM wall_parts_tex w
+
+    CROSS JOIN render_settings rs
+
+    JOIN seg_bsp sb
+      ON sb.seg_id = w.seg_id
+
+    CROSS JOIN LATERAL (
+        SELECT
+            NOT (
+                GREATEST(w.screen_x1, w.screen_x2) < 0
+                OR LEAST(w.screen_x1, w.screen_x2) >= rs.screen_w
+            ) AS on_screen,
+
+            GREATEST(
+                0,
+                FLOOR(LEAST(w.screen_x1, w.screen_x2))::int
+            ) AS x_lo,
+
+            LEAST(
+                rs.screen_w - 1,
+                CEIL(GREATEST(w.screen_x1, w.screen_x2))::int
+            ) AS x_hi
+    ) b
+
+    CROSS JOIN LATERAL
+        generate_series(b.x_lo, b.x_hi) AS gs(x)
+
+    LEFT JOIN min_occlusion mo
+      ON mo.col_x = gs.x
+
+    WHERE b.on_screen
+      AND w.screen_x1 <> w.screen_x2
+      AND sb.bsp_seq <= COALESCE(
+          mo.min_bsp_seq,
+          sb.bsp_seq
+      )
+)
+-- @test-cut: columns
+
+, per_column AS (
+    SELECT
+        c.*,
+
+        iv.invx,
+        iv.u_over_x,
+
+        1.0 / NULLIF(iv.invx, 0.0) AS depth_x,
+
+        iv.u_over_x
+            / NULLIF(iv.invx, 0.0) AS u_col,
+
+        -- Vertical projection scale.
+        rs.focal * iv.invx AS scale
+
+    FROM columns c
+
+    CROSS JOIN render_settings rs
+
+    CROSS JOIN LATERAL (
+        SELECT
+            -- Interpolate reciprocal depth.
+            c.invx1
+                + c.t * (c.invx2 - c.invx1)
+                AS invx,
+
+            -- Interpolate U divided by depth.
+            c.u1 * c.invx1
+                + c.t * (
+                    c.u2 * c.invx2 - c.u1 * c.invx1
+                ) AS u_over_x
+    ) iv
+)
+-- @test-cut: per_column
+
+
+, vertical AS (
+    SELECT
+        p.*,
+
+        c.pz AS view_z,
+        rs.cy AS screen_cy,
+
+        -- Project the vertical wall endpoints.
+        rs.cy - p.scale * (p.z_top - c.pz)
+            AS y_top_f,
+
+        rs.cy - p.scale * (p.z_bot - c.pz)
+            AS y_bot_f,
+
+        -- Final texture anchor after pegging.
+        p.v_anchor_base
+            + CASE WHEN p.v_anchor_add_tex_h
+                   THEN p.tex_h
+                   ELSE 0
+              END AS v_anchor_z
+
+    FROM per_column p
+
+    CROSS JOIN render_settings rs
+    CROSS JOIN cam c
+)
+-- @test-cut: vertical
+
+
+
+-- Unlike the original, we only clamp the lower bound of y_start
+-- and the upper bound of y_end before rounding.
+-- Clamping both endpoints into the screen could possibly create a pixel
+-- where no discrete screen coordinate does actually exists.
+--
+-- Example: screen rows 0-167, projected span 167.2-167.8.
+-- Original: y_start = 167, y_end = 167 -> one pixel.
+-- We :  y_start = 168, y_end = 167 -> empty span.
+--
+-- The final y_end >= y_start check rejects such empty spans.
+, clamped_spans AS (
+    SELECT
+        t.*,
+
+        -- Texture V at the first visible pixel.
+        t.v_anchor_z
+            - (
+                t.view_z
+                + (t.screen_cy - t.y_start)
+                  / NULLIF(t.scale, 0.0)
+              )
+            + t.y_offset::DOUBLE AS v0,
+
+        -- World units per vertical screen pixel.
+        1.0 / NULLIF(t.scale, 0.0) AS v_step
+
+    FROM (
+        SELECT
+            v.*,
+
+            -- First integer row inside the wall span.
+            CEIL(
+                GREATEST(
+                    0.0,
+                    LEAST(v.y_top_f, v.y_bot_f)
+                )
+            )::int AS y_start,
+
+            -- Last integer row inside the wall span.
+            FLOOR(
+                LEAST(
+                    rs.screen_h - 1.0,
+                    GREATEST(v.y_top_f, v.y_bot_f)
+                )
+            )::int AS y_end
+
+        FROM vertical v
+
+        CROSS JOIN render_settings rs
+
+        -- Reject vertically off-screen spans.
+        WHERE LEAST(v.y_top_f, v.y_bot_f) < rs.screen_h
+          AND GREATEST(v.y_top_f, v.y_bot_f) >= 0
+    ) t
+
+    -- Reject spans without any integer pixel rows.
+    WHERE t.y_end >= t.y_start
+)
+-- @test-cut: clamped_spans
+
+, clamped_spans_lit AS (
+    SELECT
+        c.*,
+
+        -- Determine lighting once per wall-column span.
+        CASE WHEN wr.invuln
+             THEN rs.light_index_invuln
+             ELSE doom_light_index(
+                 c.f_light,
+                 b.light_bias + wr.extra_light,
+                 doom_light_scale(c.depth_x)
+             )
+        END AS light_index,
+
+        -- Reserve eight IDs per segment for depth tie-breaking.
+        (
+            c.seg_id::bigint * 8
+            + CASE c.part
+                WHEN 'solid'      THEN 0
+                WHEN 'upper'      THEN 1
+                WHEN 'lower'      THEN 2
+                WHEN 'lower_down' THEN 3
+                ELSE 7
+              END
+        )::bigint AS stable_id
+
+    FROM clamped_spans c
+
+    JOIN seg_light_bias b
+      ON b.seg_id = c.seg_id
+
+    CROSS JOIN weapon_runtime wr
+    CROSS JOIN render_settings rs
+)
+-- @test-cut: clamped_spans_lit
+
+
+, wall_columns_tex AS (
+    SELECT
+        c.*,
+        uv.u_i,
+        m.palette_indices AS tex_column
+
+    FROM clamped_spans_lit c
+
+    CROSS JOIN LATERAL (
+        SELECT
+            FLOOR(
+                c.u_col - c.tex_w
+                * FLOOR(c.u_col / c.tex_w)
+            )::int AS u_i
+    ) uv
+
+    -- Retrieve only the required texture column
+    -- before expanding the span into individual pixels.
+    LEFT JOIN wall_texture_columns m
+      ON m.name = c.tex
+     AND m.col = uv.u_i
+
+    WHERE c.tex IS NOT NULL
+      AND c.tex <> '-'
+)
+-- @test-cut: wall_columns_tex
+
+
+
+, fragments AS (
+    SELECT
+        c.seg_id,
+        c.part,
+        c.tex,
+        c.tex_column,
+
+        c.light_index,
+        c.stable_id,
+
+        c.screen_x_clamped AS x,
+        gs.y AS y,
+        c.depth_x AS depth,
+
+        c.u_i,
+
+        -- Advance v coord for each pixel and wrap into texture dimensions.
+        (
+            (
+                FLOOR(
+                    c.v0 + (gs.y - c.y_start) * c.v_step
+                )::int % c.tex_h
+                + c.tex_h
+            ) % c.tex_h
+        ) AS v_i,
+
+        c.f_light AS sector_light,
+        c.fsec AS sector_id
+
+    FROM wall_columns_tex c
+
+    CROSS JOIN LATERAL
+        generate_series(c.y_start, c.y_end) AS gs(y)
+)
+-- @test-cut: fragments
+
+, wall_tex AS (
+    SELECT
+        f.x,
+        f.y,
+        f.depth,
+        f.light_index,
+        f.stable_id,
+
+        -- WAD coordinates are zero-based, DuckDB lists are one-based.
+        -- Example: V = 2 in [10, 20, 30, 40] requires index 3.
+        COALESCE(
+            f.tex_column[f.v_i + 1],
+            0
+        )::UTINYINT AS palette_index
+
+    FROM fragments f
+)
+-- @test-cut: wall_tex
+
+, colored AS (
+    SELECT
+        w.x,
+        w.y,
+        w.depth,
+        w.light_index,
+        w.palette_index,
+        w.stable_id
+
+    FROM wall_tex w
+)
+-- @test-cut: colored
 
 SELECT *
-FROM wall_parts
-ORDER BY seg_id, part;
+FROM colored
+ORDER BY x, y, depth, stable_id;

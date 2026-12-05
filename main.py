@@ -18,6 +18,12 @@ if __name__ == "__main__":
     run_sql(con,"sql/schema.sql")
     run_sql(con,"sql/game_data.sql")
     
+    con.execute(
+        Path("sql/renderer_helpers.sql").read_text(
+            encoding="utf-8"
+        )
+    )
+        
     con.sql("SHOW TABLES").show()
     os.remove(DB_NAME)
 

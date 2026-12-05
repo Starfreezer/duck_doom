@@ -17,6 +17,13 @@ def renderer_state_con(renderer_con):
         schema_path.read_text(encoding="utf-8")
     )
 
+
+    renderer_con.execute(
+        Path("../sql/renderer_helpers.sql").read_text(
+            encoding="utf-8"
+        )
+    )
+
     return renderer_con 
 
 

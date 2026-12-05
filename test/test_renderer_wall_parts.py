@@ -273,3 +273,175 @@ def test_wall_parts_renderer_pipeline(
             96, 128, 96, True,
         ),
     ]
+
+
+@pytest.fixture
+def renderer_wall_textures_con(renderer_state_con):
+    con = renderer_state_con
+
+    con.executemany(
+        """
+        INSERT INTO wall_texture_columns (
+            name, width, height, col, palette_indices
+        )
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        [
+            ("TEX_A", 3, 2, 0, [10, 20]),
+            ("TEX_A", 3, 2, 1, [11, 21]),
+            ("TEX_A", 3, 2, 2, [12, 22]),
+
+            ("TEX_B", 2, 4, 0, [30, 40, 50, 60]),
+            ("TEX_B", 2, 4, 1, [31, 41, 51, 61]),
+        ],
+    )
+
+    return con 
+
+
+
+@pytest.mark.parametrize(
+    "tex, expected",
+    [
+        ("TEX_A", (3, 2)),
+        ("TEX_B", (2, 4)),
+
+        # Texture does not exist.
+        ("MISSING", (64, 64)),
+
+        # No texture assigned.
+        ("-", (64, 64)),
+
+        # Clip-only wall part.
+        (None, (64, 64)),
+    ],
+)
+def test_wall_parts_tex(
+    renderer_wall_textures_con,
+    tex,
+    expected,
+):
+    con = renderer_wall_textures_con
+
+    prefix = load_renderer_stage("wall_parts", "")
+    full = load_renderer_stage("wall_parts_tex", "")
+
+    assert full.startswith(prefix)
+
+    setup = """
+    WITH wall_parts AS (
+        SELECT
+            100 AS seg_id,
+            'upper' AS part,
+            ?::VARCHAR AS tex,
+            96 AS z_bot,
+            128 AS z_top,
+            96 AS v_anchor_base,
+            TRUE AS v_anchor_add_tex_h
+    )
+    """
+
+    sql = setup + full[len(prefix):] + """
+    SELECT
+        seg_id, part, tex,
+        z_bot, z_top,
+        v_anchor_base,
+        v_anchor_add_tex_h,
+        tex_w, tex_h
+    FROM wall_parts_tex
+    """
+
+    actual = con.execute(sql, (tex,)).fetchall()
+
+    assert actual == [
+        (
+            100, "upper", tex,
+            96, 128,
+            96, True,
+            *expected,
+        )
+    ]
+
+
+
+# Serveral wall parts can use the same texture , we need to check they all survive
+def test_wall_parts_tex_cardinality(
+    renderer_wall_textures_con,
+):
+    con = renderer_wall_textures_con
+
+    prefix = load_renderer_stage("wall_parts", "")
+    full = load_renderer_stage("wall_parts_tex", "")
+
+    assert full.startswith(prefix)
+
+    setup = """
+    WITH wall_parts (seg_id, part, tex) AS (
+        VALUES
+            (100, 'upper', 'TEX_A'),
+            (100, 'lower', 'TEX_A'),
+            (200, 'solid', 'TEX_B'),
+            (300, 'upper_flush', NULL)
+    )
+    """
+
+    sql = setup + full[len(prefix):] + """
+    SELECT seg_id, part, tex_w, tex_h
+    FROM wall_parts_tex
+    ORDER BY seg_id, part
+    """
+
+    assert con.execute(sql).fetchall() == [
+        (100, "lower", 3, 2),
+        (100, "upper", 3, 2),
+        (200, "solid", 2, 4),
+        (300, "upper_flush", 64, 64),
+    ]
+
+
+
+
+def test_wall_parts_tex_renderer_pipeline(
+    renderer_heights_con,
+):
+    con = renderer_heights_con
+
+    con.executemany(
+        """
+        INSERT INTO wall_texture_columns (
+            name, width, height, col, palette_indices
+        )
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        [
+            ("STARTAN3", 2, 4, 0, [10, 20, 30, 40]),
+            ("STARTAN3", 2, 4, 1, [11, 21, 31, 41]),
+
+            ("STEP1", 3, 2, 0, [50, 60]),
+            ("STEP1", 3, 2, 1, [51, 61]),
+            ("STEP1", 3, 2, 2, [52, 62]),
+        ],
+    )
+
+    sql = load_renderer_stage(
+        "wall_parts_tex",
+        """
+        SELECT
+            seg_id, part, tex,
+            z_bot, z_top,
+            tex_w, tex_h
+        FROM wall_parts_tex
+        WHERE seg_id = 100
+        ORDER BY part
+        """
+    )
+
+    params = (
+        1, 42, 2,
+        4.0, -4.0, 41.0, 0.0,
+    )
+
+    assert con.execute(sql, params).fetchall() == [
+        (100, "lower", "STEP1", 0, 32, 3, 2),
+        (100, "upper", "STARTAN3", 96, 128, 2, 4),
+    ]
