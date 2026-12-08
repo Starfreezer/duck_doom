@@ -1,6 +1,6 @@
 -- Renderer lighting helpers.
 
-CREATE OR REPLACE MACRO doom_light_index(
+CREATE OR REPLACE TEMP MACRO doom_light_index(
     p_sector_light,
     p_extra,
     p_attenuation
@@ -23,7 +23,7 @@ CREATE OR REPLACE MACRO doom_light_index(
     )
 );
 
-CREATE OR REPLACE MACRO doom_light_scale(
+CREATE OR REPLACE TEMP MACRO doom_light_scale(
     p_depth
 ) AS (
     FLOOR(

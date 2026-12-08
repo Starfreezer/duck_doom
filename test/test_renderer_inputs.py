@@ -49,6 +49,7 @@ def load_renderer_stage(stage, projection):
 def renderer_con():
     connection = duckdb.connect(":memory:")
 
+
     try:
         yield connection
     finally:

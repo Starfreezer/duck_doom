@@ -1,0 +1,263 @@
+[
+  {
+    "name": "combined_winner_threads_4",
+    "config": {
+      "pack": "hex_xy",
+      "grid": "table",
+      "resolution": "arg_min",
+      "scalar": [
+        "bsp",
+        "bounds",
+        "interp",
+        "u"
+      ],
+      "series": [
+        "occlusion",
+        "columns",
+        "fragments"
+      ],
+      "narrow": [
+        "columns",
+        "spans"
+      ],
+      "texture": "late",
+      "trim": true,
+      "early_filter": false,
+      "cuts": [
+        "bsp_order"
+      ],
+      "storage": "reuse",
+      "prepared": true,
+      "transaction": false,
+      "disabled": [
+        "join_order",
+        "build_side_probe_side"
+      ],
+      "hints": [],
+      "threads": 4
+    }
+  },
+  {
+    "name": "combined_winner_threads_8",
+    "config": {
+      "pack": "hex_xy",
+      "grid": "table",
+      "resolution": "arg_min",
+      "scalar": [
+        "bsp",
+        "bounds",
+        "interp",
+        "u"
+      ],
+      "series": [
+        "occlusion",
+        "columns",
+        "fragments"
+      ],
+      "narrow": [
+        "columns",
+        "spans"
+      ],
+      "texture": "late",
+      "trim": true,
+      "early_filter": false,
+      "cuts": [
+        "bsp_order"
+      ],
+      "storage": "reuse",
+      "prepared": true,
+      "transaction": false,
+      "disabled": [
+        "join_order",
+        "build_side_probe_side"
+      ],
+      "hints": [],
+      "threads": 8
+    }
+  },
+  {
+    "name": "combined_winner_threads_2",
+    "config": {
+      "pack": "hex_xy",
+      "grid": "table",
+      "resolution": "arg_min",
+      "scalar": [
+        "bsp",
+        "bounds",
+        "interp",
+        "u"
+      ],
+      "series": [
+        "occlusion",
+        "columns",
+        "fragments"
+      ],
+      "narrow": [
+        "columns",
+        "spans"
+      ],
+      "texture": "late",
+      "trim": true,
+      "early_filter": false,
+      "cuts": [
+        "bsp_order"
+      ],
+      "storage": "reuse",
+      "prepared": true,
+      "transaction": false,
+      "disabled": [
+        "join_order",
+        "build_side_probe_side"
+      ],
+      "hints": [],
+      "threads": 2
+    }
+  },
+  {
+    "name": "combined_alternate_B13",
+    "config": {
+      "pack": "hex_xy",
+      "grid": "table",
+      "resolution": "arg_min",
+      "scalar": [
+        "bsp",
+        "bounds",
+        "interp",
+        "u"
+      ],
+      "series": [
+        "occlusion",
+        "columns",
+        "fragments"
+      ],
+      "narrow": [
+        "columns",
+        "spans"
+      ],
+      "texture": "list_sample",
+      "trim": true,
+      "early_filter": false,
+      "cuts": [
+        "bsp_order"
+      ],
+      "storage": "reuse",
+      "prepared": true,
+      "transaction": false,
+      "disabled": [
+        "join_order",
+        "build_side_probe_side"
+      ],
+      "hints": [],
+      "threads": 1
+    }
+  },
+  {
+    "name": "combined_winner_threads_16",
+    "config": {
+      "pack": "hex_xy",
+      "grid": "table",
+      "resolution": "arg_min",
+      "scalar": [
+        "bsp",
+        "bounds",
+        "interp",
+        "u"
+      ],
+      "series": [
+        "occlusion",
+        "columns",
+        "fragments"
+      ],
+      "narrow": [
+        "columns",
+        "spans"
+      ],
+      "texture": "late",
+      "trim": true,
+      "early_filter": false,
+      "cuts": [
+        "bsp_order"
+      ],
+      "storage": "reuse",
+      "prepared": true,
+      "transaction": false,
+      "disabled": [
+        "join_order",
+        "build_side_probe_side"
+      ],
+      "hints": [],
+      "threads": 16
+    }
+  },
+  {
+    "name": "combined_cumulative_B12",
+    "config": {
+      "pack": "hex_xy",
+      "grid": "table",
+      "resolution": "arg_min",
+      "scalar": [
+        "bsp",
+        "bounds",
+        "interp",
+        "u"
+      ],
+      "series": [
+        "occlusion",
+        "columns",
+        "fragments"
+      ],
+      "narrow": [
+        "columns",
+        "spans"
+      ],
+      "texture": "early",
+      "trim": true,
+      "early_filter": false,
+      "cuts": [
+        "bsp_order"
+      ],
+      "storage": "reuse",
+      "prepared": true,
+      "transaction": false,
+      "disabled": [
+        "join_order",
+        "build_side_probe_side"
+      ],
+      "hints": [],
+      "threads": 1
+    }
+  },
+  {
+    "name": "best_packed_min",
+    "config": {
+      "pack": "hex_xy",
+      "grid": "table",
+      "resolution": "packed_min",
+      "scalar": [
+        "bsp",
+        "bounds",
+        "interp",
+        "u"
+      ],
+      "series": [
+        "occlusion",
+        "columns",
+        "fragments"
+      ],
+      "narrow": [
+        "columns",
+        "spans"
+      ],
+      "texture": "early",
+      "trim": true,
+      "early_filter": false,
+      "cuts": [],
+      "storage": "reuse",
+      "prepared": true,
+      "transaction": false,
+      "disabled": [],
+      "hints": [],
+      "threads": 1
+    }
+  }
+]

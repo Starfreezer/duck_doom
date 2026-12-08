@@ -1,0 +1,237 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0,
+        "total_read_operations": 0,
+        "total_read_time": 0.0,
+        "total_write_operations": 0,
+        "total_write_time": 0.0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "name": "RESULT_COLLECTOR",
+            "timing": 0.000001703,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {
+                        "Aggregates": [
+                            "count_star()",
+                            "bit_xor(#0)"
+                        ],
+                        "Estimated Cardinality": "1"
+                    },
+                    "intermediate_rows": 1,
+                    "intermediate_size_bytes": 16,
+                    "name": "UNGROUPED_AGGREGATE",
+                    "timing": 0.000003103,
+                    "type": "UNGROUPED_AGGREGATE",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Projections": "hash(x, y, CAST(light_index AS BIGINT), CAST(palette_index AS BIGINT))",
+                                "Estimated Cardinality": "16423"
+                            },
+                            "intermediate_rows": 20668,
+                            "intermediate_size_bytes": 165344,
+                            "name": "PROJECTION",
+                            "timing": 0.000037513,
+                            "type": "PROJECTION",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Projections": [
+                                            "x",
+                                            "y",
+                                            "struct_extract(winner, 'light_index')",
+                                            "struct_extract(winner, 'palette_index')"
+                                        ],
+                                        "Estimated Cardinality": "16423"
+                                    },
+                                    "intermediate_rows": 20668,
+                                    "intermediate_size_bytes": 434028,
+                                    "name": "PROJECTION",
+                                    "timing": 0.000007074,
+                                    "type": "PROJECTION",
+                                    "children": [
+                                        {
+                                            "extra_info": {
+                                                "Projections": [
+                                                    "CAST(#0 AS BIGINT)",
+                                                    "CAST(#1 AS BIGINT)",
+                                                    "#2"
+                                                ],
+                                                "Estimated Cardinality": "16423"
+                                            },
+                                            "intermediate_rows": 20668,
+                                            "intermediate_size_bytes": 434028,
+                                            "name": "PROJECTION",
+                                            "timing": 0.0000049100000000000004,
+                                            "type": "PROJECTION",
+                                            "children": [
+                                                {
+                                                    "extra_info": {
+                                                        "Groups": [
+                                                            "#0",
+                                                            "#1"
+                                                        ],
+                                                        "Aggregates": "arg_min(#2, #3)",
+                                                        "Estimated Cardinality": "16423"
+                                                    },
+                                                    "intermediate_rows": 20668,
+                                                    "intermediate_size_bytes": 165344,
+                                                    "name": "HASH_GROUP_BY",
+                                                    "timing": 0.0015781799999999998,
+                                                    "type": "HASH_GROUP_BY",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Projections": [
+                                                                    "x",
+                                                                    "y",
+                                                                    "struct_pack(light_index, palette_index)",
+                                                                    "struct_pack(depth, stable_id, light_index, palette_index)"
+                                                                ],
+                                                                "Estimated Cardinality": "21144"
+                                                            },
+                                                            "intermediate_rows": 21144,
+                                                            "intermediate_size_bytes": 613176,
+                                                            "name": "PROJECTION",
+                                                            "timing": 0.00000556,
+                                                            "type": "PROJECTION",
+                                                            "children": [
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Projections": [
+                                                                            "CAST(#0 AS SMALLINT)",
+                                                                            "CAST(#1 AS TINYINT)",
+                                                                            "#2",
+                                                                            "#3",
+                                                                            "#4",
+                                                                            "#5"
+                                                                        ],
+                                                                        "Estimated Cardinality": "21144"
+                                                                    },
+                                                                    "intermediate_rows": 21144,
+                                                                    "intermediate_size_bytes": 507456,
+                                                                    "name": "PROJECTION",
+                                                                    "timing": 0.000012281,
+                                                                    "type": "PROJECTION",
+                                                                    "children": [
+                                                                        {
+                                                                            "extra_info": {
+                                                                                "Table": "\"temp\".main.b08_fragments",
+                                                                                "Type": "Sequential Scan",
+                                                                                "Projections": [
+                                                                                    "x",
+                                                                                    "y",
+                                                                                    "depth",
+                                                                                    "light_index",
+                                                                                    "palette_index",
+                                                                                    "stable_id"
+                                                                                ],
+                                                                                "Estimated Cardinality": "21144"
+                                                                            },
+                                                                            "intermediate_rows": 21144,
+                                                                            "intermediate_size_bytes": 782328,
+                                                                            "name": "SEQ_SCAN",
+                                                                            "row_groups_scanned": 1,
+                                                                            "rows_scanned": 21144,
+                                                                            "timing": 0.00003717,
+                                                                            "total_row_groups_to_scan": 1,
+                                                                            "type": "TABLE_SCAN"
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000003176,
+        "aggregate_reuse": 0.000002274,
+        "build_side_probe_side": 0.000001132,
+        "column_lifetime": 0.000007244,
+        "common_aggregate": 0.000001683,
+        "common_subexpressions": 0.0000053,
+        "common_subplan": 0.000004859,
+        "cte_filter_pusher": 2.6e-7,
+        "cte_inlining": 0.000002745,
+        "deliminator": 4.3e-7,
+        "duplicate_groups": 0.000006582,
+        "empty_result_pullup": 2.51e-7,
+        "expression_rewriter": 0.000020239,
+        "filter_pullup": 4.71e-7,
+        "filter_pushdown": 0.00000508,
+        "grouping_sets": 0.000001022,
+        "in_clause": 7.41e-7,
+        "join_elimination": 0.000004248,
+        "join_filter_pushdown": 0.000001032,
+        "join_order": 0.000029535,
+        "late_materialization": 4.61e-7,
+        "limit_pushdown": 2.41e-7,
+        "outer_join_simplification": 0.000002595,
+        "partial_aggregate_pushdown": 0.000001503,
+        "partitioned_execution": 3.41e-7,
+        "projection_placement": 0.000011071,
+        "projection_pullup": 0.000006453,
+        "redundant_order_keys": 0.000002294,
+        "regex_range": 2.1e-7,
+        "reorder_filter": 0.000001022,
+        "row_group_pruner": 2.11e-7,
+        "row_number_rewriter": 3.11e-7,
+        "sampling_pushdown": 2.21e-7,
+        "scalar_fn_pushdown": 2.91e-7,
+        "self_join_aggregate": 8.01e-7,
+        "statistics_propagation": 0.00005839,
+        "top_n": 2.51e-7,
+        "top_n_window_elimination": 0.000012433,
+        "total_time": 0.00025973,
+        "type_pushdown": 3.11e-7,
+        "unnest_rewriter": 4e-7,
+        "unused_columns": 0.000029235,
+        "window_self_join": 3.31e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000006101,
+        "create_plan": 0.000012664,
+        "resolve_types": 3.2e-7,
+        "total_time": 0.000021871
+    },
+    "planner": {
+        "binding_time": 0.000205638,
+        "total_time": 0.000249271
+    },
+    "query": {
+        "cpu_time": 0.0016874939999999997,
+        "sql": "\nWITH colored AS (SELECT * FROM b08_fragments),\nrender_settings AS (SELECT 320 AS screen_w, 168 AS screen_h)\n\n, preview_resolved AS (\n    SELECT x, y, winner.light_index AS light_index,\n           winner.palette_index AS palette_index\n    FROM (\n        SELECT x, y, ARG_MIN(\n            struct_pack(light_index := light_index,\n                        palette_index := palette_index),\n            struct_pack(depth := depth, stable_id := stable_id,\n                        light_index := light_index,\n                        palette_index := palette_index)\n        ) AS winner\n        FROM colored GROUP BY x, y\n    ) w\n)\n\nSELECT COUNT(*), BIT_XOR(HASH(x::BIGINT, y::BIGINT,\n                            light_index::BIGINT, palette_index::BIGINT))\nFROM preview_resolved\n",
+        "total_intermediate_rows": 146105,
+        "total_intermediate_size_bytes": 3101720,
+        "total_row_groups_scanned": 1,
+        "total_row_groups_to_scan": 1,
+        "total_rows_scanned": 21144,
+        "total_time": 0.002466229
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 12228512,
+        "peak_streaming_buffer_size": 16,
+        "peak_temp_dir_size": 0,
+        "total_bytes_spilled": 0,
+        "total_memory_allocated": 1835008
+    }
+}

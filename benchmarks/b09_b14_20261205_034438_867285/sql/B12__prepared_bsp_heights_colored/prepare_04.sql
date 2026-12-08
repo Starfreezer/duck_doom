@@ -1,0 +1,1 @@
+PREPARE bopt_stmt_4 AS DELETE FROM bopt_cut_colored

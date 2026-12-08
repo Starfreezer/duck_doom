@@ -1,0 +1,1 @@
+PREPARE bopt_stmt_0 AS DELETE FROM bopt_cut_bsp_order

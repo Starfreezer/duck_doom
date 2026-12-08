@@ -1,0 +1,212 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0,
+        "total_read_operations": 0,
+        "total_read_time": 0.0,
+        "total_write_operations": 0,
+        "total_write_time": 0.0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "name": "RESULT_COLLECTOR",
+            "timing": 0.0000017939999999999999,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {
+                        "Aggregates": [
+                            "count_star()",
+                            "bit_xor(#0)"
+                        ],
+                        "Estimated Cardinality": "1"
+                    },
+                    "intermediate_rows": 1,
+                    "intermediate_size_bytes": 16,
+                    "name": "UNGROUPED_AGGREGATE",
+                    "timing": 0.000007053,
+                    "type": "UNGROUPED_AGGREGATE",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Projections": "hash(x, y, CAST(light_index AS BIGINT), CAST(palette_index AS BIGINT))",
+                                "Estimated Cardinality": "4228"
+                            },
+                            "intermediate_rows": 20668,
+                            "intermediate_size_bytes": 165344,
+                            "name": "PROJECTION",
+                            "timing": 0.000069781,
+                            "type": "PROJECTION",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Projections": [
+                                            "#0",
+                                            "#1",
+                                            "#3",
+                                            "#4"
+                                        ],
+                                        "Estimated Cardinality": "4228"
+                                    },
+                                    "intermediate_rows": 20668,
+                                    "intermediate_size_bytes": 434028,
+                                    "name": "PROJECTION",
+                                    "timing": 0.000002864,
+                                    "type": "PROJECTION",
+                                    "children": [
+                                        {
+                                            "extra_info": {
+                                                "Expression": "(#6 = 1)",
+                                                "Estimated Cardinality": "4228"
+                                            },
+                                            "intermediate_rows": 20668,
+                                            "intermediate_size_bytes": 930060,
+                                            "name": "FILTER",
+                                            "timing": 0.000028182000000000002,
+                                            "type": "FILTER",
+                                            "children": [
+                                                {
+                                                    "extra_info": {
+                                                        "Projections": [
+                                                            "#0",
+                                                            "#1",
+                                                            "#2",
+                                                            "#3",
+                                                            "#4",
+                                                            "#5",
+                                                            "#6"
+                                                        ],
+                                                        "Estimated Cardinality": "21144"
+                                                    },
+                                                    "intermediate_rows": 21144,
+                                                    "intermediate_size_bytes": 951480,
+                                                    "name": "PROJECTION",
+                                                    "timing": 0.000005148999999999999,
+                                                    "type": "PROJECTION",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Projections": "row_number() OVER (PARTITION BY x, y ORDER BY depth ASC NULLS LAST, stable_id ASC NULLS LAST, light_index ASC NULLS LAST, palette_index ASC NULLS LAST)",
+                                                                "Estimated Cardinality": "21144"
+                                                            },
+                                                            "intermediate_rows": 21144,
+                                                            "intermediate_size_bytes": 951480,
+                                                            "name": "WINDOW",
+                                                            "timing": 0.0038133430000000003,
+                                                            "type": "WINDOW",
+                                                            "children": [
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Table": "\"temp\".main.b08_fragments",
+                                                                        "Type": "Sequential Scan",
+                                                                        "Projections": [
+                                                                            "x",
+                                                                            "y",
+                                                                            "depth",
+                                                                            "light_index",
+                                                                            "palette_index",
+                                                                            "stable_id"
+                                                                        ],
+                                                                        "Estimated Cardinality": "21144"
+                                                                    },
+                                                                    "intermediate_rows": 21144,
+                                                                    "intermediate_size_bytes": 782328,
+                                                                    "name": "SEQ_SCAN",
+                                                                    "row_groups_scanned": 1,
+                                                                    "rows_scanned": 21144,
+                                                                    "timing": 0.000034083999999999994,
+                                                                    "total_row_groups_to_scan": 1,
+                                                                    "type": "TABLE_SCAN"
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000003547,
+        "aggregate_reuse": 0.000001994,
+        "build_side_probe_side": 0.000001573,
+        "column_lifetime": 0.000006441,
+        "common_aggregate": 0.000001172,
+        "common_subexpressions": 0.000002545,
+        "common_subplan": 0.000006563,
+        "cte_filter_pusher": 2.91e-7,
+        "cte_inlining": 0.000002986,
+        "deliminator": 4.91e-7,
+        "duplicate_groups": 0.000004519,
+        "empty_result_pullup": 2.31e-7,
+        "expression_rewriter": 0.000025819,
+        "filter_pullup": 7.22e-7,
+        "filter_pushdown": 0.000010741,
+        "grouping_sets": 9.11e-7,
+        "in_clause": 6.81e-7,
+        "join_elimination": 0.000002034,
+        "join_filter_pushdown": 0.000001002,
+        "join_order": 0.000030528,
+        "late_materialization": 4.91e-7,
+        "limit_pushdown": 2.4e-7,
+        "outer_join_simplification": 0.000002895,
+        "partial_aggregate_pushdown": 0.000001443,
+        "partitioned_execution": 4.31e-7,
+        "projection_placement": 0.000004358,
+        "projection_pullup": 0.000003837,
+        "redundant_order_keys": 0.000001362,
+        "regex_range": 4.41e-7,
+        "reorder_filter": 9.41e-7,
+        "row_group_pruner": 2.8e-7,
+        "row_number_rewriter": 4.7e-7,
+        "sampling_pushdown": 3.41e-7,
+        "scalar_fn_pushdown": 2.71e-7,
+        "self_join_aggregate": 8.82e-7,
+        "statistics_propagation": 0.000016802,
+        "top_n": 4e-7,
+        "top_n_window_elimination": 0.000002865,
+        "total_time": 0.000186833,
+        "type_pushdown": 3.6e-7,
+        "unnest_rewriter": 6.91e-7,
+        "unused_columns": 0.00001014,
+        "window_self_join": 0.000001342
+    },
+    "physical_planner": {
+        "column_binding": 0.000004809,
+        "create_plan": 0.000011893,
+        "resolve_types": 2.91e-7,
+        "total_time": 0.000019517
+    },
+    "planner": {
+        "binding_time": 0.000162687,
+        "total_time": 0.000210878
+    },
+    "query": {
+        "cpu_time": 0.0039622500000000005,
+        "sql": "\nWITH colored AS (SELECT * FROM b08_fragments),\nrender_settings AS (SELECT 320 AS screen_w, 168 AS screen_h)\n, preview_resolved AS (\n    SELECT\n        x,\n        y,\n        light_index,\n        palette_index\n\n    FROM colored\n\n    -- Keep the nearest fragment for each screen pixel.\n    QUALIFY ROW_NUMBER() OVER (\n        PARTITION BY x, y\n        ORDER BY depth, stable_id,\n                 light_index, palette_index\n    ) = 1\n)\n\nSELECT COUNT(*), BIT_XOR(HASH(x::BIGINT, y::BIGINT,\n                            light_index::BIGINT, palette_index::BIGINT))\nFROM preview_resolved\n",
+        "total_intermediate_rows": 125437,
+        "total_intermediate_size_bytes": 4214736,
+        "total_row_groups_scanned": 1,
+        "total_row_groups_to_scan": 1,
+        "total_rows_scanned": 21144,
+        "total_time": 0.004703906
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 11522304,
+        "peak_streaming_buffer_size": 16,
+        "peak_temp_dir_size": 0,
+        "total_bytes_spilled": 0,
+        "total_memory_allocated": 20971520
+    }
+}

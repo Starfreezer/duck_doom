@@ -1,0 +1,62 @@
+{
+  "name": "combined_winner_threads_4",
+  "configuration": {
+    "pack": "hex_xy",
+    "grid": "table",
+    "resolution": "arg_min",
+    "scalar": [
+      "bsp",
+      "bounds",
+      "interp",
+      "u"
+    ],
+    "series": [
+      "occlusion",
+      "columns",
+      "fragments"
+    ],
+    "narrow": [
+      "columns",
+      "spans"
+    ],
+    "texture": "late",
+    "trim": true,
+    "early_filter": false,
+    "cuts": [
+      "bsp_order"
+    ],
+    "storage": "reuse",
+    "prepared": true,
+    "transaction": false,
+    "disabled": [
+      "join_order",
+      "build_side_probe_side"
+    ],
+    "hints": [],
+    "threads": 4
+  },
+  "summary": {
+    "samples": 216,
+    "median_ms": 38.8825645,
+    "mean_ms": 39.51290921759259,
+    "min_ms": 36.004243,
+    "p95_ms": 42.927404499999994,
+    "p99_ms": 44.2622236,
+    "max_ms": 45.093843,
+    "over_50ms_pct": 0.0,
+    "over_28_57ms_pct": 100.0
+  },
+  "phase": "final",
+  "baseline_summary": {
+    "samples": 432,
+    "median_ms": 53.682839,
+    "mean_ms": 53.810675215277776,
+    "min_ms": 49.302706,
+    "p95_ms": 56.9840565,
+    "p99_ms": 57.9917374,
+    "max_ms": 61.343449,
+    "over_50ms_pct": 98.61111111111111,
+    "over_28_57ms_pct": 100.0
+  },
+  "note": "Wall-only measurements, not full-game FPS; baseline pools start/end blocks"
+}

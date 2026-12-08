@@ -1,0 +1,1 @@
+DELETE FROM bopt_cut_clamped_spans_lit

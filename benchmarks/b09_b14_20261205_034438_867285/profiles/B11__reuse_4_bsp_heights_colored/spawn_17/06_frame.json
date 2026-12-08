@@ -1,0 +1,578 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0,
+        "total_read_operations": 0,
+        "total_read_time": 0.0,
+        "total_write_operations": 0,
+        "total_write_time": 0.0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "name": "RESULT_COLLECTOR",
+            "timing": 0.000006672,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {
+                        "Projections": "frame_rgb",
+                        "Estimated Cardinality": "1"
+                    },
+                    "intermediate_rows": 1,
+                    "intermediate_size_bytes": 262160,
+                    "name": "PROJECTION",
+                    "timing": 0.000354151,
+                    "type": "PROJECTION",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Aggregates": "string_agg(#0, #1, #2, #3)",
+                                "Estimated Cardinality": "1"
+                            },
+                            "intermediate_rows": 1,
+                            "intermediate_size_bytes": 16,
+                            "name": "UNGROUPED_AGGREGATE",
+                            "timing": 0.004892113,
+                            "type": "UNGROUPED_AGGREGATE",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Projections": [
+                                            "hex(COALESCE(rgb, '\\x00\\x00\\x00'::BLOB))",
+                                            "''",
+                                            "y",
+                                            "x"
+                                        ],
+                                        "Estimated Cardinality": "55071"
+                                    },
+                                    "intermediate_rows": 53760,
+                                    "intermediate_size_bytes": 2580480,
+                                    "name": "PROJECTION",
+                                    "timing": 0.00033190600000000003,
+                                    "type": "PROJECTION",
+                                    "children": [
+                                        {
+                                            "extra_info": {
+                                                "Join Type": "RIGHT",
+                                                "Conditions": [
+                                                    "x = x",
+                                                    "y = y"
+                                                ],
+                                                "Estimated Cardinality": "55071"
+                                            },
+                                            "intermediate_rows": 53760,
+                                            "intermediate_size_bytes": 1720576,
+                                            "name": "HASH_JOIN",
+                                            "timing": 0.0009628249999999998,
+                                            "type": "HASH_JOIN",
+                                            "children": [
+                                                {
+                                                    "extra_info": {
+                                                        "Join Type": "LEFT",
+                                                        "Conditions": [
+                                                            "light_index = CAST(level AS INTEGER)",
+                                                            "CAST(palette_index AS SMALLINT) = palette_index"
+                                                        ],
+                                                        "Estimated Cardinality": "55071"
+                                                    },
+                                                    "intermediate_rows": 52801,
+                                                    "intermediate_size_bytes": 1689632,
+                                                    "name": "HASH_JOIN",
+                                                    "timing": 0.00045590599999999985,
+                                                    "type": "HASH_JOIN",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Projections": [
+                                                                    "x",
+                                                                    "y",
+                                                                    "struct_extract(winner, 'light_index')",
+                                                                    "struct_extract(winner, 'palette_index')"
+                                                                ],
+                                                                "Estimated Cardinality": "55071"
+                                                            },
+                                                            "intermediate_rows": 52801,
+                                                            "intermediate_size_bytes": 1108821,
+                                                            "name": "PROJECTION",
+                                                            "timing": 0.000027694000000000003,
+                                                            "type": "PROJECTION",
+                                                            "children": [
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Projections": [
+                                                                            "CAST(#0 AS BIGINT)",
+                                                                            "CAST(#1 AS BIGINT)",
+                                                                            "#2"
+                                                                        ],
+                                                                        "Estimated Cardinality": "55071"
+                                                                    },
+                                                                    "intermediate_rows": 52801,
+                                                                    "intermediate_size_bytes": 1108821,
+                                                                    "name": "PROJECTION",
+                                                                    "timing": 0.000020979,
+                                                                    "type": "PROJECTION",
+                                                                    "children": [
+                                                                        {
+                                                                            "extra_info": {
+                                                                                "Groups": [
+                                                                                    "#0",
+                                                                                    "#1"
+                                                                                ],
+                                                                                "Aggregates": "arg_min(#2, #3)",
+                                                                                "Estimated Cardinality": "55071"
+                                                                            },
+                                                                            "intermediate_rows": 52801,
+                                                                            "intermediate_size_bytes": 422408,
+                                                                            "name": "HASH_GROUP_BY",
+                                                                            "timing": 0.004007583,
+                                                                            "type": "HASH_GROUP_BY",
+                                                                            "children": [
+                                                                                {
+                                                                                    "extra_info": {
+                                                                                        "Projections": [
+                                                                                            "x",
+                                                                                            "y",
+                                                                                            "struct_pack(light_index, palette_index)",
+                                                                                            "struct_pack(depth, stable_id, light_index, palette_index)"
+                                                                                        ],
+                                                                                        "Estimated Cardinality": "184800"
+                                                                                    },
+                                                                                    "intermediate_rows": 53449,
+                                                                                    "intermediate_size_bytes": 1550021,
+                                                                                    "name": "PROJECTION",
+                                                                                    "timing": 0.000011063000000000002,
+                                                                                    "type": "PROJECTION",
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "extra_info": {
+                                                                                                "Projections": [
+                                                                                                    "CAST(#0 AS SMALLINT)",
+                                                                                                    "CAST(#1 AS UTINYINT)",
+                                                                                                    "#2",
+                                                                                                    "#3",
+                                                                                                    "#4",
+                                                                                                    "#5"
+                                                                                                ],
+                                                                                                "Estimated Cardinality": "184800"
+                                                                                            },
+                                                                                            "intermediate_rows": 53449,
+                                                                                            "intermediate_size_bytes": 1282776,
+                                                                                            "name": "PROJECTION",
+                                                                                            "timing": 0.00003087700000000001,
+                                                                                            "type": "PROJECTION",
+                                                                                            "children": [
+                                                                                                {
+                                                                                                    "extra_info": {
+                                                                                                        "Table": "\"temp\".main.bopt_cut_colored",
+                                                                                                        "Type": "Sequential Scan",
+                                                                                                        "Projections": [
+                                                                                                            "x",
+                                                                                                            "y",
+                                                                                                            "depth",
+                                                                                                            "light_index",
+                                                                                                            "palette_index",
+                                                                                                            "stable_id"
+                                                                                                        ],
+                                                                                                        "Dynamic Filters": [
+                                                                                                            "(optional: (x >= 0) AND optional: (x <= 319))",
+                                                                                                            "(optional: (y >= 0) AND optional: (y <= 167))"
+                                                                                                        ],
+                                                                                                        "Estimated Cardinality": "184800"
+                                                                                                    },
+                                                                                                    "intermediate_rows": 53449,
+                                                                                                    "intermediate_size_bytes": 1977613,
+                                                                                                    "name": "SEQ_SCAN",
+                                                                                                    "row_groups_scanned": 3,
+                                                                                                    "rows_scanned": 53449,
+                                                                                                    "timing": 0.000080141,
+                                                                                                    "total_row_groups_to_scan": 3,
+                                                                                                    "type": "TABLE_SCAN"
+                                                                                                }
+                                                                                            ]
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "extra_info": {
+                                                                "Table": "duck_doom_test.main.colormap_rgb",
+                                                                "Type": "Sequential Scan",
+                                                                "Projections": [
+                                                                    "level",
+                                                                    "palette_index",
+                                                                    "rgb"
+                                                                ],
+                                                                "Filters": "(pal = 0)",
+                                                                "Estimated Cardinality": "7616"
+                                                            },
+                                                            "intermediate_rows": 8704,
+                                                            "intermediate_size_bytes": 176200,
+                                                            "name": "SEQ_SCAN",
+                                                            "row_groups_scanned": 1,
+                                                            "rows_scanned": 121856,
+                                                            "timing": 0.000076345,
+                                                            "total_row_groups_to_scan": 1,
+                                                            "type": "TABLE_SCAN"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "extra_info": {
+                                                        "CTE Name": "__duckdb_delim_84",
+                                                        "Table Index": "84",
+                                                        "Execution Mode": "HYBRID_FANOUT",
+                                                        "Fanout Mode": "DIRECT",
+                                                        "Consumers": "1",
+                                                        "Direct Consumers": "1",
+                                                        "Buffered Consumers": "0",
+                                                        "Chunk Storage": "NONE",
+                                                        "Order Mode": "UNORDERED",
+                                                        "Materialized Consumers": "1",
+                                                        "Estimated Cardinality": "1"
+                                                    },
+                                                    "intermediate_rows": 0,
+                                                    "intermediate_size_bytes": 0,
+                                                    "name": "CTE",
+                                                    "timing": 0.000041178,
+                                                    "type": "CTE",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Join Type": "INNER",
+                                                                "Conditions": "screen_w IS NOT DISTINCT FROM screen_w",
+                                                                "Estimated Cardinality": "1"
+                                                            },
+                                                            "intermediate_rows": 320,
+                                                            "intermediate_size_bytes": 3840,
+                                                            "name": "HASH_JOIN",
+                                                            "timing": 0.000021049,
+                                                            "type": "HASH_JOIN",
+                                                            "children": [
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Projections": [
+                                                                            "screen_w",
+                                                                            "screen_h"
+                                                                        ],
+                                                                        "Estimated Cardinality": "1"
+                                                                    },
+                                                                    "intermediate_rows": 1,
+                                                                    "intermediate_size_bytes": 8,
+                                                                    "name": "PROJECTION",
+                                                                    "timing": 2.31e-7,
+                                                                    "type": "PROJECTION",
+                                                                    "children": [
+                                                                        {
+                                                                            "extra_info": {},
+                                                                            "intermediate_rows": 1,
+                                                                            "intermediate_size_bytes": 4,
+                                                                            "name": "DUMMY_SCAN",
+                                                                            "timing": 1e-7,
+                                                                            "type": "DUMMY_SCAN"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Name": "generate_series",
+                                                                        "Estimated Cardinality": "0"
+                                                                    },
+                                                                    "intermediate_rows": 320,
+                                                                    "intermediate_size_bytes": 3840,
+                                                                    "name": "INOUT_FUNCTION",
+                                                                    "timing": 0.000002916,
+                                                                    "type": "INOUT_FUNCTION",
+                                                                    "children": [
+                                                                        {
+                                                                            "extra_info": {
+                                                                                "Projections": [
+                                                                                    "CAST(#0 AS BIGINT)",
+                                                                                    "CAST(#1 AS BIGINT)",
+                                                                                    "#2"
+                                                                                ],
+                                                                                "Estimated Cardinality": "0"
+                                                                            },
+                                                                            "intermediate_rows": 1,
+                                                                            "intermediate_size_bytes": 20,
+                                                                            "name": "PROJECTION",
+                                                                            "timing": 0.000001113,
+                                                                            "type": "PROJECTION",
+                                                                            "children": [
+                                                                                {
+                                                                                    "extra_info": {
+                                                                                        "Projections": [
+                                                                                            "0",
+                                                                                            "(screen_w - 1)",
+                                                                                            "screen_w"
+                                                                                        ],
+                                                                                        "Estimated Cardinality": "0"
+                                                                                    },
+                                                                                    "intermediate_rows": 1,
+                                                                                    "intermediate_size_bytes": 12,
+                                                                                    "name": "PROJECTION",
+                                                                                    "timing": 0.000001102,
+                                                                                    "type": "PROJECTION",
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "extra_info": {
+                                                                                                "Groups": "#0",
+                                                                                                "Aggregates": "",
+                                                                                                "Estimated Cardinality": "0"
+                                                                                            },
+                                                                                            "intermediate_rows": 1,
+                                                                                            "intermediate_size_bytes": 4,
+                                                                                            "name": "HASH_GROUP_BY",
+                                                                                            "timing": 0.000045105,
+                                                                                            "type": "HASH_GROUP_BY",
+                                                                                            "children": [
+                                                                                                {
+                                                                                                    "extra_info": {
+                                                                                                        "Projections": "#[12.0]",
+                                                                                                        "Estimated Cardinality": "1"
+                                                                                                    },
+                                                                                                    "intermediate_rows": 1,
+                                                                                                    "intermediate_size_bytes": 4,
+                                                                                                    "name": "PROJECTION",
+                                                                                                    "timing": 1.81e-7,
+                                                                                                    "type": "PROJECTION",
+                                                                                                    "children": [
+                                                                                                        {
+                                                                                                            "extra_info": {
+                                                                                                                "Projections": "screen_w",
+                                                                                                                "Estimated Cardinality": "1"
+                                                                                                            },
+                                                                                                            "intermediate_rows": 1,
+                                                                                                            "intermediate_size_bytes": 4,
+                                                                                                            "name": "PROJECTION",
+                                                                                                            "timing": 4.4e-7,
+                                                                                                            "type": "PROJECTION",
+                                                                                                            "children": [
+                                                                                                                {
+                                                                                                                    "extra_info": {},
+                                                                                                                    "intermediate_rows": 1,
+                                                                                                                    "intermediate_size_bytes": 4,
+                                                                                                                    "name": "DUMMY_SCAN",
+                                                                                                                    "timing": 2.01e-7,
+                                                                                                                    "type": "DUMMY_SCAN"
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        }
+                                                                                                    ]
+                                                                                                }
+                                                                                            ]
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "extra_info": {
+                                                                "Join Type": "INNER",
+                                                                "Conditions": "screen_h IS NOT DISTINCT FROM screen_h",
+                                                                "Estimated Cardinality": "1"
+                                                            },
+                                                            "intermediate_rows": 53760,
+                                                            "intermediate_size_bytes": 860160,
+                                                            "name": "HASH_JOIN",
+                                                            "timing": 0.00007550300000000001,
+                                                            "type": "HASH_JOIN",
+                                                            "children": [
+                                                                {
+                                                                    "extra_info": {
+                                                                        "CTE Index": "84",
+                                                                        "Estimated Cardinality": "1"
+                                                                    },
+                                                                    "intermediate_rows": 320,
+                                                                    "intermediate_size_bytes": 3840,
+                                                                    "name": "CTE_SCAN",
+                                                                    "timing": 9.91e-7,
+                                                                    "type": "CTE_SCAN"
+                                                                },
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Name": "generate_series",
+                                                                        "Estimated Cardinality": "0"
+                                                                    },
+                                                                    "intermediate_rows": 168,
+                                                                    "intermediate_size_bytes": 2016,
+                                                                    "name": "INOUT_FUNCTION",
+                                                                    "timing": 0.000001202,
+                                                                    "type": "INOUT_FUNCTION",
+                                                                    "children": [
+                                                                        {
+                                                                            "extra_info": {
+                                                                                "Projections": [
+                                                                                    "CAST(#0 AS BIGINT)",
+                                                                                    "CAST(#1 AS BIGINT)",
+                                                                                    "#2"
+                                                                                ],
+                                                                                "Estimated Cardinality": "0"
+                                                                            },
+                                                                            "intermediate_rows": 1,
+                                                                            "intermediate_size_bytes": 20,
+                                                                            "name": "PROJECTION",
+                                                                            "timing": 5.11e-7,
+                                                                            "type": "PROJECTION",
+                                                                            "children": [
+                                                                                {
+                                                                                    "extra_info": {
+                                                                                        "Projections": [
+                                                                                            "0",
+                                                                                            "(screen_h - 1)",
+                                                                                            "screen_h"
+                                                                                        ],
+                                                                                        "Estimated Cardinality": "0"
+                                                                                    },
+                                                                                    "intermediate_rows": 1,
+                                                                                    "intermediate_size_bytes": 12,
+                                                                                    "name": "PROJECTION",
+                                                                                    "timing": 6.01e-7,
+                                                                                    "type": "PROJECTION",
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "extra_info": {
+                                                                                                "Groups": "#0",
+                                                                                                "Aggregates": "",
+                                                                                                "Estimated Cardinality": "0"
+                                                                                            },
+                                                                                            "intermediate_rows": 1,
+                                                                                            "intermediate_size_bytes": 4,
+                                                                                            "name": "HASH_GROUP_BY",
+                                                                                            "timing": 0.00003749,
+                                                                                            "type": "HASH_GROUP_BY",
+                                                                                            "children": [
+                                                                                                {
+                                                                                                    "extra_info": {
+                                                                                                        "Projections": "#[81.1]",
+                                                                                                        "Estimated Cardinality": "1"
+                                                                                                    },
+                                                                                                    "intermediate_rows": 320,
+                                                                                                    "intermediate_size_bytes": 1280,
+                                                                                                    "name": "PROJECTION",
+                                                                                                    "timing": 8e-8,
+                                                                                                    "type": "PROJECTION",
+                                                                                                    "children": [
+                                                                                                        {
+                                                                                                            "extra_info": {
+                                                                                                                "CTE Index": "84",
+                                                                                                                "CTE Mode": "DIRECT",
+                                                                                                                "Consumer": "1",
+                                                                                                                "Estimated Cardinality": "1"
+                                                                                                            },
+                                                                                                            "intermediate_rows": 320,
+                                                                                                            "intermediate_size_bytes": 3840,
+                                                                                                            "name": "CTE_SCAN",
+                                                                                                            "timing": 4.1e-8,
+                                                                                                            "type": "CTE_SCAN"
+                                                                                                        }
+                                                                                                    ]
+                                                                                                }
+                                                                                            ]
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000004719,
+        "aggregate_reuse": 0.000009027,
+        "build_side_probe_side": 0.000008557,
+        "column_lifetime": 0.000016792,
+        "common_aggregate": 0.000003717,
+        "common_subexpressions": 0.000008135,
+        "common_subplan": 0.000069071,
+        "cte_filter_pusher": 0.000014117,
+        "cte_inlining": 0.000065954,
+        "deliminator": 0.000007185,
+        "duplicate_groups": 0.000010149,
+        "empty_result_pullup": 8.71e-7,
+        "expression_rewriter": 0.000093186,
+        "filter_pullup": 0.000001603,
+        "filter_pushdown": 0.000044955,
+        "grouping_sets": 0.000004638,
+        "in_clause": 0.000003477,
+        "join_elimination": 0.00001067,
+        "join_filter_pushdown": 0.000026601,
+        "join_order": 0.000180923,
+        "late_materialization": 7.42e-7,
+        "limit_pushdown": 6.11e-7,
+        "outer_join_simplification": 0.000009438,
+        "partial_aggregate_pushdown": 0.000005991,
+        "partitioned_execution": 7.82e-7,
+        "projection_placement": 0.000014327,
+        "projection_pullup": 0.000055335,
+        "redundant_order_keys": 0.00000522,
+        "regex_range": 5.31e-7,
+        "reorder_filter": 0.000002866,
+        "row_group_pruner": 4.41e-7,
+        "row_number_rewriter": 5.81e-7,
+        "sampling_pushdown": 4.51e-7,
+        "scalar_fn_pushdown": 4.41e-7,
+        "self_join_aggregate": 0.000027913,
+        "statistics_propagation": 0.000081013,
+        "top_n": 4.91e-7,
+        "top_n_window_elimination": 0.000001733,
+        "total_time": 0.0009193,
+        "type_pushdown": 7.01e-7,
+        "unnest_rewriter": 0.000001462,
+        "unused_columns": 0.000077787,
+        "window_self_join": 6.21e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000011632,
+        "create_plan": 0.000095902,
+        "resolve_types": 0.000001293,
+        "total_time": 0.00010537
+    },
+    "planner": {
+        "binding_time": 0.000633469,
+        "total_time": 0.000961459
+    },
+    "query": {
+        "cpu_time": 0.01148829,
+        "sql": "WITH RECURSIVE render_settings AS  (\nSELECT\n      320::int  AS screen_w,\n      168::int  AS screen_h,   \n      radians(90.0)::float8 AS fov_rad,\n      (screen_w/2.0) AS cx,\n      (screen_h/2.0) AS cy,\n      (screen_w/2.0)/tan(fov_rad/2.0) AS focal,\n      tan(fov_rad/2.0)::float8 AS tan_half_fov,\n      1e-3 AS near,\n       \n       \n       \n       \n      16.0 * ((screen_w/2.0)/tan(fov_rad/2.0)) AS max_plane_depth,\n      202.5::float8 AS rotation_offset,\n      45.0::float8  AS rotation_span,\n      32::int AS light_index_invuln,\n      23::int AS light_psprite_bias,\n      256.0 AS sky_columns,\n      90.0  AS sky_degrees,\n      128::int AS sky_rows,\n      100::int AS sky_horizon_y,\n      64::int AS flat_size\n),\ncolored AS  (\nSELECT * FROM bopt_cut_colored\n),\npreview_resolved AS  (\nSELECT x,y,winner.light_index AS light_index,winner.palette_index AS palette_index\n        FROM (SELECT x,y,ARG_MIN(struct_pack(light_index := light_index,palette_index := palette_index),\n        struct_pack(depth := depth,stable_id := stable_id,light_index := light_index,palette_index := palette_index)) AS winner\n        FROM colored GROUP BY x,y) w\n),\npreview_colored AS  (\nSELECT\n        r.x,\n        r.y,\n        cm.rgb\n\n    FROM preview_resolved r\n\n    LEFT JOIN colormap_rgb cm\n      ON cm.pal = 0\n     AND cm.level = r.light_index\n     AND cm.palette_index = r.palette_index\n),\npreview_framebuffer AS  (\nSELECT\n        sx.x,\n        sy.y,\n\n         \n        COALESCE(c.rgb, unhex('000000')) AS rgb\n\n    FROM render_settings rs\n\n    CROSS JOIN LATERAL\n        generate_series(0, rs.screen_w - 1) AS sx(x)\n\n    CROSS JOIN LATERAL\n        generate_series(0, rs.screen_h - 1) AS sy(y)\n\n    LEFT JOIN preview_colored c\n      ON c.x = sx.x\n     AND c.y = sy.y\n)\nSELECT unhex(string_agg(hex(rgb), '' ORDER BY y,x)) AS frame_rgb FROM preview_framebuffer\n",
+        "total_intermediate_rows": 543316,
+        "total_intermediate_size_bytes": 14758436,
+        "total_row_groups_scanned": 4,
+        "total_row_groups_to_scan": 4,
+        "total_rows_scanned": 175305,
+        "total_time": 0.014774593
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 36240208,
+        "peak_streaming_buffer_size": 262160,
+        "peak_temp_dir_size": 0,
+        "total_bytes_spilled": 0,
+        "total_memory_allocated": 18612224
+    }
+}
