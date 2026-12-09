@@ -1,0 +1,49 @@
+{
+  "benchmark": "F-B01",
+  "status": "failed",
+  "started_utc": "2026-12-08T23:40:33.006436+00:00",
+  "args": {
+    "db": "/home/lukas_eisenstecken/duckdoom/duck_doom_test.db",
+    "sql_dir": "/home/lukas_eisenstecken/duckdoom/sql",
+    "out_dir": "benchmarks",
+    "map": "E1M1",
+    "skill": 2,
+    "busy": [
+      1104.4,
+      -3323.2,
+      41.0,
+      84.0
+    ],
+    "threads": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "optimizers": [
+      "default",
+      "join_pair_off"
+    ],
+    "angles": 36,
+    "rounds": 5,
+    "warmup": 8,
+    "seed": 20261208,
+    "memory_limit": null,
+    "no_profiles": false
+  },
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "duckdb": "2.0.1",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "logical_cpus": 16,
+  "scope": "Geometry prefix only; repeat on complete renderer",
+  "planned_samples": 23040,
+  "db_bytes": 58208256,
+  "db_mtime_ns": 1796263990204090237,
+  "cpu_model": "AMD Ryzen 7 9800X3D 8-Core Processor",
+  "finished_utc": "2026-12-08T23:40:33.012138+00:00",
+  "actual_samples": 0,
+  "validation_comparisons": 0,
+  "profile_count": 0,
+  "diagnostic_errors": 1
+}

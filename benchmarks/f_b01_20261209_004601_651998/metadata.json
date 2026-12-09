@@ -1,0 +1,670 @@
+{
+  "benchmark": "F-B01",
+  "status": "complete",
+  "started_utc": "2026-12-08T23:46:01.652594+00:00",
+  "args": {
+    "db": "/home/lukas_eisenstecken/duckdoom/duck_doom_test.db",
+    "sql_dir": "/home/lukas_eisenstecken/duckdoom/sql",
+    "out_dir": "benchmarks",
+    "map": "E1M1",
+    "skill": 2,
+    "busy": [
+      1104.4,
+      -3323.2,
+      41.0,
+      84.0
+    ],
+    "threads": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "optimizers": [
+      "default",
+      "join_pair_off"
+    ],
+    "angles": 36,
+    "rounds": 5,
+    "warmup": 8,
+    "seed": 20261208,
+    "memory_limit": null,
+    "no_profiles": false
+  },
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "duckdb": "2.0.1",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "logical_cpus": 16,
+  "scope": "Geometry prefix only; repeat on complete renderer",
+  "planned_samples": 23040,
+  "db_bytes": 58208256,
+  "db_mtime_ns": 1796263990204090237,
+  "cpu_model": "AMD Ryzen 7 9800X3D 8-Core Processor",
+  "sql_sha256": {
+    "query_stable_raw.sql": "b0ed4f3935de2b4dad7e97b7b8d590211a235d6e9b4b5c749dd8458bb9706d01",
+    "renderer_flat_stable.sql": "14fc9d3f0ab6ade4cc0ea7bb482a064cde28b9dde871ca7fedd5d2cfa54fa260",
+    "renderer_flat_early.sql": "c340079348537c1f8923a500487c9e49a651b464bf41ddad1ac9b11531885512",
+    "query_early.sql": "0ef073d44f0cd421df1ce69423be3b3bd78cf1828271bb9192d171abf0286a50",
+    "query_late.sql": "dadebeb08d90eda3c6ccb5ba326dce9bfc8f108dcaeb196b4945950d099d2750",
+    "query_stable_normalized.sql": "dbf0b6bbdc894f7b613e073a3665cd0238e120c58ff714b2510ec97c36abccd9",
+    "renderer_flat_late.sql": "ff54d4e2d0ad7a63c1c40a00f0f317f6030a39a2fdf6e612bbd9b866bedc185c"
+  },
+  "database_version": "v2.0.1",
+  "settings": [
+    [
+      "default_null_order",
+      "NULLS_LAST"
+    ],
+    [
+      "disabled_optimizers",
+      ""
+    ],
+    [
+      "memory_limit",
+      "12.1 GiB"
+    ],
+    [
+      "preserve_insertion_order",
+      "true"
+    ],
+    [
+      "threads",
+      "1"
+    ]
+  ],
+  "world": [
+    1,
+    0,
+    2
+  ],
+  "poses": [
+    {
+      "pose_id": "spawn_00",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 90.0
+    },
+    {
+      "pose_id": "spawn_01",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 100.0
+    },
+    {
+      "pose_id": "spawn_02",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 110.0
+    },
+    {
+      "pose_id": "spawn_03",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 120.0
+    },
+    {
+      "pose_id": "spawn_04",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 130.0
+    },
+    {
+      "pose_id": "spawn_05",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 140.0
+    },
+    {
+      "pose_id": "spawn_06",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 150.0
+    },
+    {
+      "pose_id": "spawn_07",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 160.0
+    },
+    {
+      "pose_id": "spawn_08",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 170.0
+    },
+    {
+      "pose_id": "spawn_09",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 180.0
+    },
+    {
+      "pose_id": "spawn_10",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 190.0
+    },
+    {
+      "pose_id": "spawn_11",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 200.0
+    },
+    {
+      "pose_id": "spawn_12",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 210.0
+    },
+    {
+      "pose_id": "spawn_13",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 220.0
+    },
+    {
+      "pose_id": "spawn_14",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 230.0
+    },
+    {
+      "pose_id": "spawn_15",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 240.0
+    },
+    {
+      "pose_id": "spawn_16",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 250.0
+    },
+    {
+      "pose_id": "spawn_17",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 260.0
+    },
+    {
+      "pose_id": "spawn_18",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 270.0
+    },
+    {
+      "pose_id": "spawn_19",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 280.0
+    },
+    {
+      "pose_id": "spawn_20",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 290.0
+    },
+    {
+      "pose_id": "spawn_21",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 300.0
+    },
+    {
+      "pose_id": "spawn_22",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 310.0
+    },
+    {
+      "pose_id": "spawn_23",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 320.0
+    },
+    {
+      "pose_id": "spawn_24",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 330.0
+    },
+    {
+      "pose_id": "spawn_25",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 340.0
+    },
+    {
+      "pose_id": "spawn_26",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 350.0
+    },
+    {
+      "pose_id": "spawn_27",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 0.0
+    },
+    {
+      "pose_id": "spawn_28",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 10.0
+    },
+    {
+      "pose_id": "spawn_29",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 20.0
+    },
+    {
+      "pose_id": "spawn_30",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 30.0
+    },
+    {
+      "pose_id": "spawn_31",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 40.0
+    },
+    {
+      "pose_id": "spawn_32",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 50.0
+    },
+    {
+      "pose_id": "spawn_33",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 60.0
+    },
+    {
+      "pose_id": "spawn_34",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 70.0
+    },
+    {
+      "pose_id": "spawn_35",
+      "position": "spawn",
+      "x": 1056.0,
+      "y": -3616.0,
+      "z": 41.0,
+      "angle": 80.0
+    },
+    {
+      "pose_id": "busy_00",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 84.0
+    },
+    {
+      "pose_id": "busy_01",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 94.0
+    },
+    {
+      "pose_id": "busy_02",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 104.0
+    },
+    {
+      "pose_id": "busy_03",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 114.0
+    },
+    {
+      "pose_id": "busy_04",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 124.0
+    },
+    {
+      "pose_id": "busy_05",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 134.0
+    },
+    {
+      "pose_id": "busy_06",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 144.0
+    },
+    {
+      "pose_id": "busy_07",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 154.0
+    },
+    {
+      "pose_id": "busy_08",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 164.0
+    },
+    {
+      "pose_id": "busy_09",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 174.0
+    },
+    {
+      "pose_id": "busy_10",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 184.0
+    },
+    {
+      "pose_id": "busy_11",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 194.0
+    },
+    {
+      "pose_id": "busy_12",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 204.0
+    },
+    {
+      "pose_id": "busy_13",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 214.0
+    },
+    {
+      "pose_id": "busy_14",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 224.0
+    },
+    {
+      "pose_id": "busy_15",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 234.0
+    },
+    {
+      "pose_id": "busy_16",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 244.0
+    },
+    {
+      "pose_id": "busy_17",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 254.0
+    },
+    {
+      "pose_id": "busy_18",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 264.0
+    },
+    {
+      "pose_id": "busy_19",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 274.0
+    },
+    {
+      "pose_id": "busy_20",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 284.0
+    },
+    {
+      "pose_id": "busy_21",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 294.0
+    },
+    {
+      "pose_id": "busy_22",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 304.0
+    },
+    {
+      "pose_id": "busy_23",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 314.0
+    },
+    {
+      "pose_id": "busy_24",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 324.0
+    },
+    {
+      "pose_id": "busy_25",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 334.0
+    },
+    {
+      "pose_id": "busy_26",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 344.0
+    },
+    {
+      "pose_id": "busy_27",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 354.0
+    },
+    {
+      "pose_id": "busy_28",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 4.0
+    },
+    {
+      "pose_id": "busy_29",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 14.0
+    },
+    {
+      "pose_id": "busy_30",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 24.0
+    },
+    {
+      "pose_id": "busy_31",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 34.0
+    },
+    {
+      "pose_id": "busy_32",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 44.0
+    },
+    {
+      "pose_id": "busy_33",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 54.0
+    },
+    {
+      "pose_id": "busy_34",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 64.0
+    },
+    {
+      "pose_id": "busy_35",
+      "position": "busy",
+      "x": 1104.4,
+      "y": -3323.2,
+      "z": 41.0,
+      "angle": 74.0
+    }
+  ],
+  "profile_poses": [
+    "spawn_00",
+    "busy_00",
+    "spawn_16",
+    "busy_28"
+  ],
+  "finished_utc": "2026-12-08T23:51:06.391791+00:00",
+  "actual_samples": 23040,
+  "validation_comparisons": 4608,
+  "profile_count": 256,
+  "diagnostic_errors": 0
+}

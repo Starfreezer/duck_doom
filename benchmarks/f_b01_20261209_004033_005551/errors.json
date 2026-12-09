@@ -1,0 +1,7 @@
+[
+  {
+    "phase": "fatal",
+    "error": "ValueError('Shared prefix through player_sector differs; inspect source snapshots')",
+    "traceback": "Traceback (most recent call last):\n  File \"/home/lukas_eisenstecken/duckdoom/benchmark_flat_retrieval.py\", line 378, in main\n    sources, queries = load_sql(args.sql_dir,out)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lukas_eisenstecken/duckdoom/benchmark_flat_retrieval.py\", line 83, in load_sql\n    raise ValueError('Shared prefix through player_sector differs; inspect source snapshots')\nValueError: Shared prefix through player_sector differs; inspect source snapshots\n"
+  }
+]
