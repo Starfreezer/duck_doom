@@ -572,6 +572,37 @@ WITH RECURSIVE render_context AS (
 )
 -- @test-cut: clamped_spans
 
+, wall_fragments AS (
+    SELECT
+        s.col_x::USMALLINT AS x,
+        ys.y::UTINYINT AS y,
+        s.depth_x AS depth,
+        s.stable_id,
+        s.color
+
+    FROM (
+        SELECT
+            col_x,
+            y_start,
+            y_end,
+            depth_x,
+
+            -- Deterministic ordering for equal depths.
+            seg_id::BIGINT * 4 + part AS stable_id,
+
+            -- Simple sector-light grayscale.
+            LEAST(255, GREATEST(0, f_light))::UTINYINT
+                AS color
+
+        FROM clamped_spans
+    ) s
+
+    -- Expand each span into individual pixels.
+    JOIN range(0, 168) AS ys(y)
+        ON ys.y BETWEEN s.y_start AND s.y_end
+)
+-- @test-cut: wall_fragments
+
 SELECT *
-FROM clamped_spans;
+FROM wall_fragments;
 
