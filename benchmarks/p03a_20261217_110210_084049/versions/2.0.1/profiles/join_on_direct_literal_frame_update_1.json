@@ -1,0 +1,157 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0,
+        "total_read_operations": 0,
+        "total_read_time": 0.0,
+        "total_write_operations": 0,
+        "total_write_time": 0.0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "name": "RESULT_COLLECTOR",
+            "timing": 0.00000129,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {
+                        "Aggregates": "count_star()",
+                        "Estimated Cardinality": "1"
+                    },
+                    "intermediate_rows": 1,
+                    "intermediate_size_bytes": 8,
+                    "name": "UNGROUPED_AGGREGATE",
+                    "timing": 5.57e-7,
+                    "type": "UNGROUPED_AGGREGATE",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Join Type": "INNER",
+                                "Conditions": "i = i",
+                                "Estimated Cardinality": "202"
+                            },
+                            "intermediate_rows": 1,
+                            "intermediate_size_bytes": 24,
+                            "name": "HASH_JOIN",
+                            "timing": 0.000021048,
+                            "type": "HASH_JOIN",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Table": "memory.main.a",
+                                        "Type": "Sequential Scan",
+                                        "Projections": "i",
+                                        "Filters": "(i < 1)",
+                                        "Dynamic Filters": "(i = 0)",
+                                        "Estimated Cardinality": "2000"
+                                    },
+                                    "intermediate_rows": 1,
+                                    "intermediate_size_bytes": 8,
+                                    "name": "SEQ_SCAN",
+                                    "row_groups_scanned": 1,
+                                    "rows_scanned": 7952,
+                                    "timing": 0.000012733,
+                                    "total_row_groups_to_scan": 1,
+                                    "type": "TABLE_SCAN"
+                                },
+                                {
+                                    "extra_info": {
+                                        "Table": "memory.main.b",
+                                        "Type": "Sequential Scan",
+                                        "Projections": "i",
+                                        "Filters": "(i < 1)",
+                                        "Estimated Cardinality": "1000"
+                                    },
+                                    "intermediate_rows": 1,
+                                    "intermediate_size_bytes": 8,
+                                    "name": "SEQ_SCAN",
+                                    "row_groups_scanned": 1,
+                                    "rows_scanned": 5000,
+                                    "timing": 0.000009911,
+                                    "total_row_groups_to_scan": 1,
+                                    "type": "TABLE_SCAN"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000002691,
+        "aggregate_reuse": 0.000001132,
+        "build_side_probe_side": 0.000003564,
+        "column_lifetime": 0.000001995,
+        "common_aggregate": 5.2e-7,
+        "common_subexpressions": 5.84e-7,
+        "common_subplan": 0.000014894,
+        "cte_filter_pusher": 2.41e-7,
+        "cte_inlining": 2.7e-7,
+        "deliminator": 4.09e-7,
+        "duplicate_groups": 7.88e-7,
+        "empty_result_pullup": 2.69e-7,
+        "expression_rewriter": 0.000014848,
+        "filter_pullup": 6.31e-7,
+        "filter_pushdown": 0.000016769,
+        "grouping_sets": 3.52e-7,
+        "in_clause": 2.41e-7,
+        "join_elimination": 0.000001411,
+        "join_filter_pushdown": 0.000012268,
+        "join_order": 0.000033835,
+        "late_materialization": 3.99e-7,
+        "limit_pushdown": 1.95e-7,
+        "outer_join_simplification": 0.000001244,
+        "partial_aggregate_pushdown": 5.85e-7,
+        "partitioned_execution": 2.32e-7,
+        "projection_placement": 0.00000103,
+        "projection_pullup": 8.54e-7,
+        "redundant_order_keys": 8.07e-7,
+        "regex_range": 1.95e-7,
+        "reorder_filter": 3.34e-7,
+        "row_group_pruner": 1.86e-7,
+        "row_number_rewriter": 2.69e-7,
+        "sampling_pushdown": 1.77e-7,
+        "scalar_fn_pushdown": 1.49e-7,
+        "self_join_aggregate": 5.19e-7,
+        "statistics_propagation": 0.000009846,
+        "top_n": 2.32e-7,
+        "top_n_window_elimination": 0.000001132,
+        "total_time": 0.000157742,
+        "type_pushdown": 1.95e-7,
+        "unnest_rewriter": 3.8e-7,
+        "unused_columns": 0.000006403,
+        "window_self_join": 2.79e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000001959,
+        "create_plan": 0.00000657,
+        "resolve_types": 1.67e-7,
+        "total_time": 0.000010829
+    },
+    "planner": {
+        "binding_time": 0.000064496,
+        "total_time": 0.000106683
+    },
+    "query": {
+        "cpu_time": 0.000045539,
+        "sql": "SELECT count(*) FROM a JOIN b USING (i) WHERE a.i < (1)::BIGINT",
+        "total_intermediate_rows": 4,
+        "total_intermediate_size_bytes": 48,
+        "total_row_groups_scanned": 2,
+        "total_row_groups_to_scan": 2,
+        "total_rows_scanned": 12952,
+        "total_time": 0.000479534
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 880560,
+        "peak_streaming_buffer_size": 8,
+        "peak_temp_dir_size": 0,
+        "total_bytes_spilled": 0,
+        "total_memory_allocated": 262144
+    }
+}

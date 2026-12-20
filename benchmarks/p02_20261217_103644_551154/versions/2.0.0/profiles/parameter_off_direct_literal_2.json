@@ -1,0 +1,66 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000001359,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {
+                        "Projections": "(100 + CAST(1 AS BIGINT))",
+                        "Estimated Cardinality": "1"
+                    },
+                    "intermediate_rows": 1,
+                    "intermediate_size_bytes": 8,
+                    "timing": 0.000001047,
+                    "type": "PROJECTION",
+                    "children": [
+                        {
+                            "extra_info": {},
+                            "intermediate_rows": 1,
+                            "intermediate_size_bytes": 4,
+                            "timing": 1.93e-7,
+                            "type": "DUMMY_SCAN"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "total_time": 0.000007476
+    },
+    "physical_planner": {
+        "column_binding": 5.42e-7,
+        "create_plan": 0.000001433,
+        "resolve_types": 2.57e-7,
+        "total_time": 0.000003297
+    },
+    "planner": {
+        "binding_time": 0.000047785,
+        "total_time": 0.000070378
+    },
+    "query": {
+        "cpu_time": 0.0000025990000000000004,
+        "sql": "SELECT (100)::BIGINT + 1",
+        "total_intermediate_rows": 2,
+        "total_intermediate_size_bytes": 12,
+        "total_row_groups_scanned": 0,
+        "total_row_groups_to_scan": 0,
+        "total_rows_scanned": 0,
+        "total_time": 0.000133362
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 552928,
+        "peak_streaming_buffer_size": 8,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 0
+    }
+}

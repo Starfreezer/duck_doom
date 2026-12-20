@@ -1,0 +1,1082 @@
+[
+  {
+    "file": "constant_on_direct_literal_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "constant",
+    "optimizer": true,
+    "mode": "direct_literal",
+    "value": 0,
+    "ordinal": 0,
+    "sql": "SELECT 42::BIGINT",
+    "result": [
+      [
+        42
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "constant_on_sql_prepared_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "constant",
+    "optimizer": true,
+    "mode": "sql_prepared",
+    "value": 0,
+    "ordinal": 0,
+    "sql": "EXECUTE p",
+    "result": [
+      [
+        42
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "constant_on_direct_literal_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "constant",
+    "optimizer": true,
+    "mode": "direct_literal",
+    "value": 0,
+    "ordinal": 1,
+    "sql": "SELECT 42::BIGINT",
+    "result": [
+      [
+        42
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "constant_on_sql_prepared_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "constant",
+    "optimizer": true,
+    "mode": "sql_prepared",
+    "value": 0,
+    "ordinal": 1,
+    "sql": "EXECUTE p",
+    "result": [
+      [
+        42
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "constant_on_direct_literal_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "constant",
+    "optimizer": true,
+    "mode": "direct_literal",
+    "value": 0,
+    "ordinal": 2,
+    "sql": "SELECT 42::BIGINT",
+    "result": [
+      [
+        42
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "constant_on_sql_prepared_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "constant",
+    "optimizer": true,
+    "mode": "sql_prepared",
+    "value": 0,
+    "ordinal": 2,
+    "sql": "EXECUTE p",
+    "result": [
+      [
+        42
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "parameter_on_direct_literal_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "parameter",
+    "optimizer": true,
+    "mode": "direct_literal",
+    "value": 1,
+    "ordinal": 0,
+    "sql": "SELECT (1)::BIGINT + 1",
+    "result": [
+      [
+        2
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "parameter_on_sql_prepared_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "parameter",
+    "optimizer": true,
+    "mode": "sql_prepared",
+    "value": 1,
+    "ordinal": 0,
+    "sql": "EXECUTE p(1::BIGINT)",
+    "result": [
+      [
+        2
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "parameter_on_direct_literal_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "parameter",
+    "optimizer": true,
+    "mode": "direct_literal",
+    "value": 100,
+    "ordinal": 1,
+    "sql": "SELECT (100)::BIGINT + 1",
+    "result": [
+      [
+        101
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "parameter_on_sql_prepared_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "parameter",
+    "optimizer": true,
+    "mode": "sql_prepared",
+    "value": 100,
+    "ordinal": 1,
+    "sql": "EXECUTE p(100::BIGINT)",
+    "result": [
+      [
+        101
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "parameter_on_direct_literal_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "parameter",
+    "optimizer": true,
+    "mode": "direct_literal",
+    "value": 9999,
+    "ordinal": 2,
+    "sql": "SELECT (9999)::BIGINT + 1",
+    "result": [
+      [
+        10000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "parameter_on_sql_prepared_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "parameter",
+    "optimizer": true,
+    "mode": "sql_prepared",
+    "value": 9999,
+    "ordinal": 2,
+    "sql": "EXECUTE p(9999::BIGINT)",
+    "result": [
+      [
+        10000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_aggregate_on_direct_literal_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_aggregate",
+    "optimizer": true,
+    "mode": "direct_literal",
+    "value": 0,
+    "ordinal": 0,
+    "sql": "SELECT sum(i) FROM a",
+    "result": [
+      [
+        49995000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_aggregate_on_sql_prepared_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_aggregate",
+    "optimizer": true,
+    "mode": "sql_prepared",
+    "value": 0,
+    "ordinal": 0,
+    "sql": "EXECUTE p",
+    "result": [
+      [
+        49995000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_aggregate_on_direct_literal_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_aggregate",
+    "optimizer": true,
+    "mode": "direct_literal",
+    "value": 0,
+    "ordinal": 1,
+    "sql": "SELECT sum(i) FROM a",
+    "result": [
+      [
+        49995000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_aggregate_on_sql_prepared_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_aggregate",
+    "optimizer": true,
+    "mode": "sql_prepared",
+    "value": 0,
+    "ordinal": 1,
+    "sql": "EXECUTE p",
+    "result": [
+      [
+        49995000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_aggregate_on_direct_literal_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_aggregate",
+    "optimizer": true,
+    "mode": "direct_literal",
+    "value": 0,
+    "ordinal": 2,
+    "sql": "SELECT sum(i) FROM a",
+    "result": [
+      [
+        49995000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_aggregate_on_sql_prepared_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_aggregate",
+    "optimizer": true,
+    "mode": "sql_prepared",
+    "value": 0,
+    "ordinal": 2,
+    "sql": "EXECUTE p",
+    "result": [
+      [
+        49995000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_filter_on_direct_literal_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_filter",
+    "optimizer": true,
+    "mode": "direct_literal",
+    "value": 1,
+    "ordinal": 0,
+    "sql": "SELECT count(*) FROM a WHERE i < (1)::BIGINT",
+    "result": [
+      [
+        1
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_filter_on_sql_prepared_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_filter",
+    "optimizer": true,
+    "mode": "sql_prepared",
+    "value": 1,
+    "ordinal": 0,
+    "sql": "EXECUTE p(1::BIGINT)",
+    "result": [
+      [
+        1
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_filter_on_direct_literal_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_filter",
+    "optimizer": true,
+    "mode": "direct_literal",
+    "value": 100,
+    "ordinal": 1,
+    "sql": "SELECT count(*) FROM a WHERE i < (100)::BIGINT",
+    "result": [
+      [
+        100
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_filter_on_sql_prepared_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_filter",
+    "optimizer": true,
+    "mode": "sql_prepared",
+    "value": 100,
+    "ordinal": 1,
+    "sql": "EXECUTE p(100::BIGINT)",
+    "result": [
+      [
+        100
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_filter_on_direct_literal_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_filter",
+    "optimizer": true,
+    "mode": "direct_literal",
+    "value": 9999,
+    "ordinal": 2,
+    "sql": "SELECT count(*) FROM a WHERE i < (9999)::BIGINT",
+    "result": [
+      [
+        9999
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_filter_on_sql_prepared_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_filter",
+    "optimizer": true,
+    "mode": "sql_prepared",
+    "value": 9999,
+    "ordinal": 2,
+    "sql": "EXECUTE p(9999::BIGINT)",
+    "result": [
+      [
+        9999
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_join_on_direct_literal_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_join",
+    "optimizer": true,
+    "mode": "direct_literal",
+    "value": 1,
+    "ordinal": 0,
+    "sql": "SELECT count(*) FROM a JOIN b USING (i) WHERE a.i < (1)::BIGINT",
+    "result": [
+      [
+        1
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_join_on_sql_prepared_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_join",
+    "optimizer": true,
+    "mode": "sql_prepared",
+    "value": 1,
+    "ordinal": 0,
+    "sql": "EXECUTE p(1::BIGINT)",
+    "result": [
+      [
+        1
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_join_on_direct_literal_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_join",
+    "optimizer": true,
+    "mode": "direct_literal",
+    "value": 100,
+    "ordinal": 1,
+    "sql": "SELECT count(*) FROM a JOIN b USING (i) WHERE a.i < (100)::BIGINT",
+    "result": [
+      [
+        50
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_join_on_sql_prepared_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_join",
+    "optimizer": true,
+    "mode": "sql_prepared",
+    "value": 100,
+    "ordinal": 1,
+    "sql": "EXECUTE p(100::BIGINT)",
+    "result": [
+      [
+        50
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_join_on_direct_literal_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_join",
+    "optimizer": true,
+    "mode": "direct_literal",
+    "value": 9999,
+    "ordinal": 2,
+    "sql": "SELECT count(*) FROM a JOIN b USING (i) WHERE a.i < (9999)::BIGINT",
+    "result": [
+      [
+        5000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_join_on_sql_prepared_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_join",
+    "optimizer": true,
+    "mode": "sql_prepared",
+    "value": 9999,
+    "ordinal": 2,
+    "sql": "EXECUTE p(9999::BIGINT)",
+    "result": [
+      [
+        5000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "constant_off_direct_literal_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "constant",
+    "optimizer": false,
+    "mode": "direct_literal",
+    "value": 0,
+    "ordinal": 0,
+    "sql": "SELECT 42::BIGINT",
+    "result": [
+      [
+        42
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "constant_off_sql_prepared_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "constant",
+    "optimizer": false,
+    "mode": "sql_prepared",
+    "value": 0,
+    "ordinal": 0,
+    "sql": "EXECUTE p",
+    "result": [
+      [
+        42
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "constant_off_direct_literal_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "constant",
+    "optimizer": false,
+    "mode": "direct_literal",
+    "value": 0,
+    "ordinal": 1,
+    "sql": "SELECT 42::BIGINT",
+    "result": [
+      [
+        42
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "constant_off_sql_prepared_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "constant",
+    "optimizer": false,
+    "mode": "sql_prepared",
+    "value": 0,
+    "ordinal": 1,
+    "sql": "EXECUTE p",
+    "result": [
+      [
+        42
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "constant_off_direct_literal_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "constant",
+    "optimizer": false,
+    "mode": "direct_literal",
+    "value": 0,
+    "ordinal": 2,
+    "sql": "SELECT 42::BIGINT",
+    "result": [
+      [
+        42
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "constant_off_sql_prepared_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "constant",
+    "optimizer": false,
+    "mode": "sql_prepared",
+    "value": 0,
+    "ordinal": 2,
+    "sql": "EXECUTE p",
+    "result": [
+      [
+        42
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "parameter_off_direct_literal_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "parameter",
+    "optimizer": false,
+    "mode": "direct_literal",
+    "value": 1,
+    "ordinal": 0,
+    "sql": "SELECT (1)::BIGINT + 1",
+    "result": [
+      [
+        2
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "parameter_off_sql_prepared_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "parameter",
+    "optimizer": false,
+    "mode": "sql_prepared",
+    "value": 1,
+    "ordinal": 0,
+    "sql": "EXECUTE p(1::BIGINT)",
+    "result": [
+      [
+        2
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "parameter_off_direct_literal_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "parameter",
+    "optimizer": false,
+    "mode": "direct_literal",
+    "value": 100,
+    "ordinal": 1,
+    "sql": "SELECT (100)::BIGINT + 1",
+    "result": [
+      [
+        101
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "parameter_off_sql_prepared_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "parameter",
+    "optimizer": false,
+    "mode": "sql_prepared",
+    "value": 100,
+    "ordinal": 1,
+    "sql": "EXECUTE p(100::BIGINT)",
+    "result": [
+      [
+        101
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "parameter_off_direct_literal_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "parameter",
+    "optimizer": false,
+    "mode": "direct_literal",
+    "value": 9999,
+    "ordinal": 2,
+    "sql": "SELECT (9999)::BIGINT + 1",
+    "result": [
+      [
+        10000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "parameter_off_sql_prepared_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "parameter",
+    "optimizer": false,
+    "mode": "sql_prepared",
+    "value": 9999,
+    "ordinal": 2,
+    "sql": "EXECUTE p(9999::BIGINT)",
+    "result": [
+      [
+        10000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_aggregate_off_direct_literal_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_aggregate",
+    "optimizer": false,
+    "mode": "direct_literal",
+    "value": 0,
+    "ordinal": 0,
+    "sql": "SELECT sum(i) FROM a",
+    "result": [
+      [
+        49995000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_aggregate_off_sql_prepared_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_aggregate",
+    "optimizer": false,
+    "mode": "sql_prepared",
+    "value": 0,
+    "ordinal": 0,
+    "sql": "EXECUTE p",
+    "result": [
+      [
+        49995000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_aggregate_off_direct_literal_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_aggregate",
+    "optimizer": false,
+    "mode": "direct_literal",
+    "value": 0,
+    "ordinal": 1,
+    "sql": "SELECT sum(i) FROM a",
+    "result": [
+      [
+        49995000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_aggregate_off_sql_prepared_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_aggregate",
+    "optimizer": false,
+    "mode": "sql_prepared",
+    "value": 0,
+    "ordinal": 1,
+    "sql": "EXECUTE p",
+    "result": [
+      [
+        49995000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_aggregate_off_direct_literal_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_aggregate",
+    "optimizer": false,
+    "mode": "direct_literal",
+    "value": 0,
+    "ordinal": 2,
+    "sql": "SELECT sum(i) FROM a",
+    "result": [
+      [
+        49995000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_aggregate_off_sql_prepared_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_aggregate",
+    "optimizer": false,
+    "mode": "sql_prepared",
+    "value": 0,
+    "ordinal": 2,
+    "sql": "EXECUTE p",
+    "result": [
+      [
+        49995000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_filter_off_direct_literal_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_filter",
+    "optimizer": false,
+    "mode": "direct_literal",
+    "value": 1,
+    "ordinal": 0,
+    "sql": "SELECT count(*) FROM a WHERE i < (1)::BIGINT",
+    "result": [
+      [
+        1
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_filter_off_sql_prepared_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_filter",
+    "optimizer": false,
+    "mode": "sql_prepared",
+    "value": 1,
+    "ordinal": 0,
+    "sql": "EXECUTE p(1::BIGINT)",
+    "result": [
+      [
+        1
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_filter_off_direct_literal_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_filter",
+    "optimizer": false,
+    "mode": "direct_literal",
+    "value": 100,
+    "ordinal": 1,
+    "sql": "SELECT count(*) FROM a WHERE i < (100)::BIGINT",
+    "result": [
+      [
+        100
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_filter_off_sql_prepared_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_filter",
+    "optimizer": false,
+    "mode": "sql_prepared",
+    "value": 100,
+    "ordinal": 1,
+    "sql": "EXECUTE p(100::BIGINT)",
+    "result": [
+      [
+        100
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_filter_off_direct_literal_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_filter",
+    "optimizer": false,
+    "mode": "direct_literal",
+    "value": 9999,
+    "ordinal": 2,
+    "sql": "SELECT count(*) FROM a WHERE i < (9999)::BIGINT",
+    "result": [
+      [
+        9999
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_filter_off_sql_prepared_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_filter",
+    "optimizer": false,
+    "mode": "sql_prepared",
+    "value": 9999,
+    "ordinal": 2,
+    "sql": "EXECUTE p(9999::BIGINT)",
+    "result": [
+      [
+        9999
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_join_off_direct_literal_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_join",
+    "optimizer": false,
+    "mode": "direct_literal",
+    "value": 1,
+    "ordinal": 0,
+    "sql": "SELECT count(*) FROM a JOIN b USING (i) WHERE a.i < (1)::BIGINT",
+    "result": [
+      [
+        1
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_join_off_sql_prepared_0.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_join",
+    "optimizer": false,
+    "mode": "sql_prepared",
+    "value": 1,
+    "ordinal": 0,
+    "sql": "EXECUTE p(1::BIGINT)",
+    "result": [
+      [
+        1
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_join_off_direct_literal_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_join",
+    "optimizer": false,
+    "mode": "direct_literal",
+    "value": 100,
+    "ordinal": 1,
+    "sql": "SELECT count(*) FROM a JOIN b USING (i) WHERE a.i < (100)::BIGINT",
+    "result": [
+      [
+        50
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_join_off_sql_prepared_1.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_join",
+    "optimizer": false,
+    "mode": "sql_prepared",
+    "value": 100,
+    "ordinal": 1,
+    "sql": "EXECUTE p(100::BIGINT)",
+    "result": [
+      [
+        50
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_join_off_direct_literal_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_join",
+    "optimizer": false,
+    "mode": "direct_literal",
+    "value": 9999,
+    "ordinal": 2,
+    "sql": "SELECT count(*) FROM a JOIN b USING (i) WHERE a.i < (9999)::BIGINT",
+    "result": [
+      [
+        5000
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "file": "table_join_off_sql_prepared_2.json",
+    "error": null,
+    "reported_query": null,
+    "top_level_scalars": {},
+    "case": "table_join",
+    "optimizer": false,
+    "mode": "sql_prepared",
+    "value": 9999,
+    "ordinal": 2,
+    "sql": "EXECUTE p(9999::BIGINT)",
+    "result": [
+      [
+        5000
+      ]
+    ],
+    "correct": true
+  }
+]

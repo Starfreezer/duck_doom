@@ -1,0 +1,1631 @@
+{
+  "constraints": [],
+  "indexes": [],
+  "tables": [
+    {
+      "schema_name": "main",
+      "table_name": "colormap_rgb"
+    },
+    {
+      "schema_name": "main",
+      "table_name": "linedefs"
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_children"
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_path_steps"
+    },
+    {
+      "schema_name": "main",
+      "table_name": "nodes"
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state"
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_weapons"
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs"
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sector_light_fx"
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sectors"
+    },
+    {
+      "schema_name": "main",
+      "table_name": "wall_texture_columns"
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_defs"
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_frames"
+    }
+  ],
+  "views": [],
+  "columns": [
+    {
+      "schema_name": "main",
+      "table_name": "colormap_rgb",
+      "column_name": "pal",
+      "column_index": 1,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "colormap_rgb",
+      "column_name": "level",
+      "column_index": 2,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "colormap_rgb",
+      "column_name": "palette_index",
+      "column_index": 3,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "colormap_rgb",
+      "column_name": "mapped_index",
+      "column_index": 4,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "colormap_rgb",
+      "column_name": "r",
+      "column_index": 5,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "colormap_rgb",
+      "column_name": "g",
+      "column_index": 6,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "colormap_rgb",
+      "column_name": "b",
+      "column_index": 7,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "colormap_rgb",
+      "column_name": "rgb",
+      "column_index": 8,
+      "data_type": "BLOB",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "linedefs",
+      "column_name": "id",
+      "column_index": 1,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "linedefs",
+      "column_name": "map_id",
+      "column_index": 2,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "linedefs",
+      "column_name": "v1_id",
+      "column_index": 3,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "linedefs",
+      "column_name": "v2_id",
+      "column_index": 4,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "linedefs",
+      "column_name": "flags",
+      "column_index": 5,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "linedefs",
+      "column_name": "special",
+      "column_index": 6,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "linedefs",
+      "column_name": "tag",
+      "column_index": 7,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "linedefs",
+      "column_name": "right_sd_id",
+      "column_index": 8,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "linedefs",
+      "column_name": "left_sd_id",
+      "column_index": 9,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "linedefs",
+      "column_name": "cross_activated",
+      "column_index": 10,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "linedefs",
+      "column_name": "cross_once",
+      "column_index": 11,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "linedefs",
+      "column_name": "monster_crossable",
+      "column_index": 12,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "linedefs",
+      "column_name": "scrolls",
+      "column_index": 13,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_children",
+      "column_name": "map_id",
+      "column_index": 1,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_children",
+      "column_name": "node_id",
+      "column_index": 2,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_children",
+      "column_name": "side",
+      "column_index": 3,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_children",
+      "column_name": "child_kind",
+      "column_index": 4,
+      "data_type": "ENUM('NODE', 'SSECTOR')",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_children",
+      "column_name": "child_node_id",
+      "column_index": 5,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_children",
+      "column_name": "child_ssector_id",
+      "column_index": 6,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_children",
+      "column_name": "bbox_top",
+      "column_index": 7,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_children",
+      "column_name": "bbox_bottom",
+      "column_index": 8,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_children",
+      "column_name": "bbox_left",
+      "column_index": 9,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_children",
+      "column_name": "bbox_right",
+      "column_index": 10,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_path_steps",
+      "column_name": "map_id",
+      "column_index": 1,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_path_steps",
+      "column_name": "ssector_id",
+      "column_index": 2,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_path_steps",
+      "column_name": "depth",
+      "column_index": 3,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_path_steps",
+      "column_name": "node_id",
+      "column_index": 4,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "node_path_steps",
+      "column_name": "side",
+      "column_index": 5,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "nodes",
+      "column_name": "id",
+      "column_index": 1,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "nodes",
+      "column_name": "map_id",
+      "column_index": 2,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "nodes",
+      "column_name": "x",
+      "column_index": 3,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "nodes",
+      "column_name": "y",
+      "column_index": 4,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "nodes",
+      "column_name": "dx",
+      "column_index": 5,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "nodes",
+      "column_name": "dy",
+      "column_index": 6,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "map_id",
+      "column_index": 1,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "player_thing_id",
+      "column_index": 2,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "health",
+      "column_index": 3,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "alive",
+      "column_index": 4,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "level_tics",
+      "column_index": 5,
+      "data_type": "BIGINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "previous_x",
+      "column_index": 6,
+      "data_type": "FLOAT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "previous_y",
+      "column_index": 7,
+      "data_type": "FLOAT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "position_x",
+      "column_index": 8,
+      "data_type": "FLOAT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "position_y",
+      "column_index": 9,
+      "data_type": "FLOAT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "base_z",
+      "column_index": 10,
+      "data_type": "FLOAT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "view_z",
+      "column_index": 11,
+      "data_type": "FLOAT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "view_angle",
+      "column_index": 12,
+      "data_type": "FLOAT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "momentum_x",
+      "column_index": 13,
+      "data_type": "FLOAT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "momentum_y",
+      "column_index": 14,
+      "data_type": "FLOAT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "bob_strength",
+      "column_index": 15,
+      "data_type": "FLOAT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "previous_view_z",
+      "column_index": 16,
+      "data_type": "FLOAT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "previous_view_angle",
+      "column_index": 17,
+      "data_type": "FLOAT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "sector_id",
+      "column_index": 18,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "pain_face_tics",
+      "column_index": 19,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "armor",
+      "column_index": 20,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "armor_class",
+      "column_index": 21,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "backpack",
+      "column_index": 22,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "ammo_bullets",
+      "column_index": 23,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "ammo_shells",
+      "column_index": 24,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "ammo_rockets",
+      "column_index": 25,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "ammo_cells",
+      "column_index": 26,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "key_blue",
+      "column_index": 27,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "key_yellow",
+      "column_index": 28,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "key_red",
+      "column_index": 29,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "radsuit_tics",
+      "column_index": 30,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "invis_tics",
+      "column_index": 31,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "momentum_z",
+      "column_index": 32,
+      "data_type": "FLOAT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "damage_count",
+      "column_index": 33,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "bonus_count",
+      "column_index": 34,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "light_amp_tics",
+      "column_index": 35,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "power_map",
+      "column_index": 36,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "god_mode",
+      "column_index": 37,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "noclip",
+      "column_index": 38,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "invuln_tics",
+      "column_index": 39,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "berserk",
+      "column_index": 40,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "message",
+      "column_index": 41,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "message_tics",
+      "column_index": 42,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "frags",
+      "column_index": 43,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "death_tics",
+      "column_index": 44,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "killer_id",
+      "column_index": 45,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_state",
+      "column_name": "sprite_frame",
+      "column_index": 46,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_weapons",
+      "column_name": "map_id",
+      "column_index": 1,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_weapons",
+      "column_name": "player_thing_id",
+      "column_index": 2,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_weapons",
+      "column_name": "current_weapon",
+      "column_index": 3,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_weapons",
+      "column_name": "pending_weapon",
+      "column_index": 4,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_weapons",
+      "column_name": "state",
+      "column_index": 5,
+      "data_type": "ENUM('up', 'down', 'ready', 'fire', 'flash')",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_weapons",
+      "column_name": "seq_index",
+      "column_index": 6,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_weapons",
+      "column_name": "tics",
+      "column_index": 7,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_weapons",
+      "column_name": "flash_seq_index",
+      "column_index": 8,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_weapons",
+      "column_name": "flash_tics",
+      "column_index": 9,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_weapons",
+      "column_name": "sx",
+      "column_index": 10,
+      "data_type": "FLOAT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_weapons",
+      "column_name": "sy",
+      "column_index": 11,
+      "data_type": "FLOAT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_weapons",
+      "column_name": "shot_serial",
+      "column_index": 12,
+      "data_type": "BIGINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "player_weapons",
+      "column_name": "fired_this_tick",
+      "column_index": 13,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "map_id",
+      "column_index": 1,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "seg_id",
+      "column_index": 2,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "ssector_id",
+      "column_index": 3,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "direction",
+      "column_index": 4,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "linedef_id",
+      "column_index": 5,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "x1",
+      "column_index": 6,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "y1",
+      "column_index": 7,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "x2",
+      "column_index": 8,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "y2",
+      "column_index": 9,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "seg_u1",
+      "column_index": 10,
+      "data_type": "DOUBLE",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "seg_u2",
+      "column_index": 11,
+      "data_type": "DOUBLE",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "fsec",
+      "column_index": 12,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "bsec",
+      "column_index": 13,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "x_offset",
+      "column_index": 14,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "y_offset",
+      "column_index": 15,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "upper_tex",
+      "column_index": 16,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "mid_tex",
+      "column_index": 17,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "lower_tex",
+      "column_index": 18,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "flags",
+      "column_index": 19,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "f_floor",
+      "column_index": 20,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "f_ceil",
+      "column_index": 21,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "f_ceil_tex",
+      "column_index": 22,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "f_light",
+      "column_index": 23,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "b_floor",
+      "column_index": 24,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "b_ceil",
+      "column_index": 25,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "b_ceil_tex",
+      "column_index": 26,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "b_light",
+      "column_index": 27,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "render_segs",
+      "column_name": "light_bias",
+      "column_index": 28,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sector_light_fx",
+      "column_name": "map_id",
+      "column_index": 1,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sector_light_fx",
+      "column_name": "sector_id",
+      "column_index": 2,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sector_light_fx",
+      "column_name": "special",
+      "column_index": 3,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sector_light_fx",
+      "column_name": "base_light",
+      "column_index": 4,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sector_light_fx",
+      "column_name": "dark_light",
+      "column_index": 5,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sectors",
+      "column_name": "id",
+      "column_index": 1,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sectors",
+      "column_name": "map_id",
+      "column_index": 2,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sectors",
+      "column_name": "floor_height",
+      "column_index": 3,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sectors",
+      "column_name": "ceil_height",
+      "column_index": 4,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sectors",
+      "column_name": "spawn_floor_height",
+      "column_index": 5,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sectors",
+      "column_name": "spawn_ceil_height",
+      "column_index": 6,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sectors",
+      "column_name": "spawn_floor_tex",
+      "column_index": 7,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sectors",
+      "column_name": "spawn_light_level",
+      "column_index": 8,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sectors",
+      "column_name": "floor_tex",
+      "column_index": 9,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sectors",
+      "column_name": "ceil_tex",
+      "column_index": 10,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sectors",
+      "column_name": "light_level",
+      "column_index": 11,
+      "data_type": "SMALLINT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sectors",
+      "column_name": "special",
+      "column_index": 12,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "sectors",
+      "column_name": "tag",
+      "column_index": 13,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "wall_texture_columns",
+      "column_name": "name",
+      "column_index": 1,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "wall_texture_columns",
+      "column_name": "width",
+      "column_index": 2,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "wall_texture_columns",
+      "column_name": "height",
+      "column_index": 3,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "wall_texture_columns",
+      "column_name": "col",
+      "column_index": 4,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "wall_texture_columns",
+      "column_name": "palette_indices",
+      "column_index": 5,
+      "data_type": "UTINYINT[]",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_defs",
+      "column_name": "weapon_id",
+      "column_index": 1,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_defs",
+      "column_name": "name",
+      "column_index": 2,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_defs",
+      "column_name": "slot",
+      "column_index": 3,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_defs",
+      "column_name": "ammo_type",
+      "column_index": 4,
+      "data_type": "ENUM('bullets', 'shells', 'cells', 'rockets')",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_defs",
+      "column_name": "ammo_per_shot",
+      "column_index": 5,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_defs",
+      "column_name": "sprite",
+      "column_index": 6,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_defs",
+      "column_name": "flash_sprite",
+      "column_index": 7,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_defs",
+      "column_name": "pellet_count",
+      "column_index": 8,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_defs",
+      "column_name": "max_range",
+      "column_index": 9,
+      "data_type": "FLOAT",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_defs",
+      "column_name": "dmg_dice_count",
+      "column_index": 10,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_defs",
+      "column_name": "dmg_dice_mult",
+      "column_index": 11,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_defs",
+      "column_name": "projectile_type",
+      "column_index": 12,
+      "data_type": "ENUM('rocket', 'plasma', 'bfg', 'imp_fireball', 'caco_fireball', 'baron_fireball')",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_defs",
+      "column_name": "idle_loop_sound",
+      "column_index": 13,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_frames",
+      "column_name": "weapon_id",
+      "column_index": 1,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_frames",
+      "column_name": "state",
+      "column_index": 2,
+      "data_type": "ENUM('up', 'down', 'ready', 'fire', 'flash')",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_frames",
+      "column_name": "seq_index",
+      "column_index": 3,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_frames",
+      "column_name": "frame",
+      "column_index": 4,
+      "data_type": "VARCHAR",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_frames",
+      "column_name": "tics",
+      "column_index": 5,
+      "data_type": "INTEGER",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_frames",
+      "column_name": "fullbright",
+      "column_index": 6,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_frames",
+      "column_name": "is_attack_frame",
+      "column_index": 7,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    },
+    {
+      "schema_name": "main",
+      "table_name": "weapon_frames",
+      "column_name": "refire_check",
+      "column_index": 8,
+      "data_type": "BOOLEAN",
+      "is_nullable": true,
+      "column_default": null
+    }
+  ],
+  "database_size": [
+    {
+      "database_name": "memory",
+      "database_size": "0 bytes",
+      "block_size": 0,
+      "total_blocks": 0,
+      "used_blocks": 0,
+      "free_blocks": 0,
+      "wal_size": "0 bytes",
+      "memory_usage": "10.5 MiB",
+      "memory_limit": "12.1 GiB"
+    }
+  ]
+}

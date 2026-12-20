@@ -43,6 +43,93 @@ WITH RECURSIVE render_context AS (
 -- @test-cut: cam
 
 
+, sprite_entities AS (
+    SELECT
+        rt.thing_id,
+        t.x,
+        t.y,
+        t.angle,
+
+        rt.sprite,
+        rt.frame,
+        rt.fullbright,
+
+        CASE
+            WHEN rt.spawn_ceiling
+                THEN s.ceil_height::INTEGER - rt.thing_height
+            WHEN d.floats AND COALESCE(h.alive, TRUE)
+                THEN t.z
+            ELSE s.floor_height
+        END AS base_z,
+
+        s.light_level AS sector_light
+
+    FROM render_things rt
+
+    CROSS JOIN render_context rc
+
+    JOIN things t
+      ON t.map_id = rt.map_id
+     AND t.id = rt.thing_id
+
+    LEFT JOIN monster_ai ai
+      ON ai.map_id = rt.map_id
+     AND ai.thing_id = rt.thing_id
+
+    LEFT JOIN thing_combat_defs d
+      ON d.thing_type = t.type
+
+    LEFT JOIN thing_health h
+      ON h.map_id = rt.map_id
+     AND h.thing_id = rt.thing_id
+
+    JOIN sectors s
+      ON s.map_id = rt.map_id
+     AND s.id = COALESCE(ai.sector_id, rt.sector_id)
+
+    WHERE rt.map_id = rc.map_id
+      AND rt.thing_id <> rc.player_thing_id
+      -- Difficulty flags: 1 = easy, 2 = medium, 4 = hard.
+      AND (t.flags & rc.skill_bit) <> 0
+      -- Bit 4 (value 16) marks multiplayer-only Things.
+      AND (t.flags & 16) = 0
+
+      AND NOT EXISTS (
+          SELECT 1
+          FROM picked_up_items pu
+          WHERE pu.map_id = rt.map_id
+            AND pu.thing_id = rt.thing_id
+      )
+)
+-- @test-cut: sprite_entities
+
+
+, sprite_viewspace AS (
+    SELECT
+        s.thing_id,
+        s.x,
+        s.y,
+        s.angle,
+        s.sprite,
+        s.frame,
+        s.fullbright,
+        s.base_z,
+        s.sector_light,
+
+        (s.x - c.px) * COS(c.view_rad)
+          + (s.y - c.py) * SIN(c.view_rad)
+            AS depth,
+
+        (s.x - c.px) * SIN(c.view_rad)
+          - (s.y - c.py) * COS(c.view_rad)
+            AS side
+
+    FROM sprite_entities s
+    CROSS JOIN cam c
+)
+-- @test-cut: sprite_viewspace
+
+
 , visible_children AS (
     SELECT
         nc.map_id, nc.node_id, nc.side,
@@ -405,7 +492,14 @@ WITH RECURSIVE render_context AS (
         c.b_light,
         c.b_is_sky,
 
-        c.has_midmask
+        c.has_midmask,
+
+        -- Wall rasterization covers rounded endpoint columns too.
+        -- A sector crossing requires the actual projected ray to hit.
+        (
+            c.col_x >= LEAST(c.screen_x1, c.screen_x2)
+            AND c.col_x <= GREATEST(c.screen_x1, c.screen_x2)
+        ) AS is_crossing
 
     FROM (
         SELECT
@@ -461,9 +555,140 @@ WITH RECURSIVE render_context AS (
 -- @test-cut: segment_columns
 
 
+, column_crossings AS (
+    SELECT
+        col_x,
+        depth_x,
+        seg_id,
+        fsec,
+        bsec
+
+    FROM segment_columns
+    WHERE is_crossing
+)
+-- @test-cut: column_crossings
+
+, sector_intervals AS (
+    SELECT col_x,
+           GREATEST(rs.near, COALESCE(previous_depth, rs.near)) AS depth_near,
+           depth_x AS depth_far,
+           fsec AS sector_id
+    FROM (
+        SELECT col_x, depth_x, fsec, bsec,
+               LAG(depth_x) OVER (PARTITION BY col_x ORDER BY depth_x, (bsec IS NOT NULL), seg_id, fsec, bsec) AS previous_depth,
+               MIN(depth_x) FILTER (WHERE bsec IS NULL) OVER (PARTITION BY col_x) AS first_solid
+        FROM column_crossings
+        WHERE fsec IS DISTINCT FROM bsec
+    ) c
+    CROSS JOIN render_settings rs
+    WHERE depth_x <= COALESCE(first_solid, 'Infinity'::DOUBLE)
+      AND depth_near < depth_far
+      AND fsec IS NOT NULL
+)
+-- @test-cut: sector_intervals
+
+
+, plane_spans AS (
+    SELECT
+        col_x::USMALLINT AS col_x,
+        y_start::UTINYINT AS y_start,
+        y_end::UTINYINT AS y_end,
+        depth_numerator,
+        stable_id,
+        color
+
+    FROM (
+        SELECT
+            p.col_x,
+            p.depth_numerator,
+            p.stable_id,
+            p.color,
+
+            -- Inclusive integer coverage, clipped to the viewport.
+            -- Explicit horizon exclusion protects later depth division.
+            GREATEST(
+                0,
+                CEIL(LEAST(p.y_near, p.y_far)),
+                CASE WHEN p.depth_numerator > 0
+                     THEN FLOOR(p.cy) + 1 ELSE 0 END
+            ) AS y_start,
+            LEAST(
+                p.screen_h - 1,
+                FLOOR(GREATEST(p.y_near, p.y_far)),
+                CASE WHEN p.depth_numerator < 0
+                     THEN CEIL(p.cy) - 1 ELSE p.screen_h - 1 END
+            ) AS y_end
+
+        FROM (
+            SELECT
+                s.*,
+                s.cy + s.depth_numerator / s.depth_near AS y_near,
+                s.cy + s.depth_numerator / s.depth_far AS y_far
+
+            FROM (
+                SELECT
+                    i.col_x,
+                    i.depth_near,
+                    i.depth_far,
+                    rs.cy,
+                    rs.screen_h,
+                    rs.focal * (c.pz - (CASE WHEN p.plane_kind=0 THEN sec.floor_height ELSE sec.ceil_height END)) AS depth_numerator,
+
+                    -- Disjoint from the wall IDs (seg_id * 4 + part).
+                    -- Walls win exact depth ties.
+                    (1::BIGINT << 40)
+                        + i.sector_id::BIGINT * 2 + p.plane_kind
+                        AS stable_id,
+
+                    -- Floor = 60%, ceiling = 80% of clamped sector light.
+                    (
+                        LEAST(255, GREATEST(0, sec.light_level::INTEGER))
+                        * (3 + p.plane_kind) // 5
+                    )::UTINYINT AS color
+
+                FROM sector_intervals i
+                CROSS JOIN render_context rc
+                JOIN sectors sec
+                  ON sec.map_id = rc.map_id
+                 AND sec.id = i.sector_id
+                CROSS JOIN render_settings rs
+                CROSS JOIN cam c
+                CROSS JOIN (VALUES (0), (1)) AS p(plane_kind)
+
+                -- Only the interior-facing surface is considered.
+                -- Sky is an ordinary flat ceiling in this baseline.
+                WHERE (p.plane_kind = 0 AND (CASE WHEN p.plane_kind=0 THEN sec.floor_height ELSE sec.ceil_height END) < c.pz)
+                   OR (p.plane_kind = 1 AND (CASE WHEN p.plane_kind=0 THEN sec.floor_height ELSE sec.ceil_height END) > c.pz)
+            ) s
+        ) p
+    ) bounds
+
+    -- Discard empty/off-screen spans before narrowing the row indices.
+    WHERE y_start <= y_end
+)
+-- @test-cut: plane_spans
+
+, plane_fragments AS (
+    SELECT
+        (ys.y::INTEGER * 320 + s.col_x::INTEGER)::USMALLINT AS pixel_id,
+        s.depth_numerator / (ys.y - rs.cy) AS depth,
+        s.stable_id,
+        s.color
+
+    FROM plane_spans s
+
+    -- Expand inclusive row bounds. plane_spans excludes the horizon.
+    JOIN range(0, 168) AS ys(y)
+        ON ys.y BETWEEN s.y_start AND s.y_end
+
+    CROSS JOIN render_settings rs
+)
+-- @test-cut: plane_fragments
+
+
 , column_boundaries AS (
     SELECT
-        c.* EXCLUDE (scale),
+        c.* EXCLUDE (scale, is_crossing),
 
         -- Project front sector boundaries.
         rs.cy - c.scale * (c.f_ceil - cam.pz)
@@ -574,8 +799,7 @@ WITH RECURSIVE render_context AS (
 
 , wall_fragments AS (
     SELECT
-        s.col_x::USMALLINT AS x,
-        ys.y::UTINYINT AS y,
+        (ys.y::INTEGER * 320 + s.col_x::INTEGER)::USMALLINT AS pixel_id,
         s.depth_x AS depth,
         s.stable_id,
         s.color
@@ -603,6 +827,49 @@ WITH RECURSIVE render_context AS (
 )
 -- @test-cut: wall_fragments
 
-SELECT *
-FROM wall_fragments;
+, combined_fragments AS (
+    SELECT pixel_id, depth, stable_id, color
+    FROM wall_fragments
 
+    UNION ALL
+
+    SELECT pixel_id, depth, stable_id, color
+    FROM plane_fragments
+)
+-- @test-cut: combined_fragments
+
+, resolved_pixels AS (
+    SELECT
+        pixel_id,
+        ARG_MIN(
+            color,
+            STRUCT_PACK(
+                depth := depth,
+                stable_id := stable_id,
+                color := color
+            )
+        ) AS color
+    FROM combined_fragments
+    GROUP BY pixel_id
+)
+-- @test-cut: resolved_pixels
+
+, framebuffer AS (
+    SELECT
+        g.pixel_id,
+        COALESCE(p.color, 0::UTINYINT) AS color
+    FROM flat_pixel_grid g
+    LEFT JOIN resolved_pixels p
+      ON p.pixel_id = g.pixel_id
+)
+-- @test-cut: framebuffer
+
+SELECT
+    UNHEX(
+        STRING_AGG(
+            LIST_EXTRACT(l.hex_colors, f.color::INTEGER + 1),
+            '' ORDER BY f.pixel_id
+        )
+    ) AS frame_gray
+FROM framebuffer f
+CROSS JOIN flat_color_lut l;

@@ -1,0 +1,173 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0,
+        "total_read_operations": 0,
+        "total_read_time": 0.0,
+        "total_write_operations": 0,
+        "total_write_time": 0.0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "name": "RESULT_COLLECTOR",
+            "timing": 0.00000103,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 0,
+                    "intermediate_size_bytes": 0,
+                    "name": "EXECUTE",
+                    "timing": 0.0,
+                    "type": "EXECUTE",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Aggregates": "count_star()",
+                                "Estimated Cardinality": "1"
+                            },
+                            "intermediate_rows": 1,
+                            "intermediate_size_bytes": 8,
+                            "name": "UNGROUPED_AGGREGATE",
+                            "timing": 3.15e-7,
+                            "type": "UNGROUPED_AGGREGATE",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Expression": "(i < SUBQUERY)",
+                                        "Estimated Cardinality": "0"
+                                    },
+                                    "intermediate_rows": 1,
+                                    "intermediate_size_bytes": 16,
+                                    "name": "FILTER",
+                                    "timing": 0.0000069039999999999995,
+                                    "type": "FILTER",
+                                    "children": [
+                                        {
+                                            "extra_info": {},
+                                            "intermediate_rows": 10000,
+                                            "intermediate_size_bytes": 160000,
+                                            "name": "CROSS_PRODUCT",
+                                            "timing": 0.000004055000000000001,
+                                            "type": "CROSS_PRODUCT",
+                                            "children": [
+                                                {
+                                                    "extra_info": {
+                                                        "Table": "memory.main.a",
+                                                        "Type": "Sequential Scan",
+                                                        "Projections": "",
+                                                        "Estimated Cardinality": "0"
+                                                    },
+                                                    "intermediate_rows": 10000,
+                                                    "intermediate_size_bytes": 80000,
+                                                    "name": "SEQ_SCAN",
+                                                    "row_groups_scanned": 1,
+                                                    "rows_scanned": 10000,
+                                                    "timing": 0.000008286,
+                                                    "total_row_groups_to_scan": 1,
+                                                    "type": "TABLE_SCAN"
+                                                },
+                                                {
+                                                    "extra_info": {
+                                                        "Projections": [
+                                                            "CASE  WHEN ((#1 > 1)) THEN (\"error\"('More than one row returned by a subquery used as an expression - scalar subqueries can only return a single row.",
+                                                            "Use \"SET scalar_subquery_error_on_multiple_rows=false\" to revert to previous behavior of returning a random row.')) ELSE #0 END"
+                                                        ],
+                                                        "Estimated Cardinality": "0"
+                                                    },
+                                                    "intermediate_rows": 1,
+                                                    "intermediate_size_bytes": 8,
+                                                    "name": "PROJECTION",
+                                                    "timing": 0.000001596,
+                                                    "type": "PROJECTION",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Aggregates": [
+                                                                    "\"first\"(#0)",
+                                                                    "count_star()"
+                                                                ],
+                                                                "Estimated Cardinality": "0"
+                                                            },
+                                                            "intermediate_rows": 1,
+                                                            "intermediate_size_bytes": 16,
+                                                            "name": "UNGROUPED_AGGREGATE",
+                                                            "timing": 0.0000011139999999999998,
+                                                            "type": "UNGROUPED_AGGREGATE",
+                                                            "children": [
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Projections": "#0",
+                                                                        "Estimated Cardinality": "0"
+                                                                    },
+                                                                    "intermediate_rows": 1,
+                                                                    "intermediate_size_bytes": 8,
+                                                                    "name": "PROJECTION",
+                                                                    "timing": 2.23e-7,
+                                                                    "type": "PROJECTION",
+                                                                    "children": [
+                                                                        {
+                                                                            "extra_info": {
+                                                                                "Table": "memory.main.camera_state",
+                                                                                "Type": "Sequential Scan",
+                                                                                "Projections": "",
+                                                                                "Estimated Cardinality": "0"
+                                                                            },
+                                                                            "intermediate_rows": 1,
+                                                                            "intermediate_size_bytes": 8,
+                                                                            "name": "SEQ_SCAN",
+                                                                            "row_groups_scanned": 1,
+                                                                            "rows_scanned": 1,
+                                                                            "timing": 0.000002422,
+                                                                            "total_row_groups_to_scan": 1,
+                                                                            "type": "TABLE_SCAN"
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "physical_planner": {
+        "column_binding": 4.7e-8,
+        "create_plan": 3.16e-7,
+        "resolve_types": 9.2e-8,
+        "total_time": 8.44e-7
+    },
+    "planner": {
+        "binding_time": 0.000002236,
+        "total_time": 0.000009726
+    },
+    "query": {
+        "cpu_time": 0.000025945000000000003,
+        "sql": "EXECUTE p",
+        "total_intermediate_rows": 20006,
+        "total_intermediate_size_bytes": 240064,
+        "total_row_groups_scanned": 2,
+        "total_row_groups_to_scan": 2,
+        "total_rows_scanned": 10001,
+        "total_time": 0.000121346
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 872368,
+        "peak_streaming_buffer_size": 0,
+        "peak_temp_dir_size": 0,
+        "total_bytes_spilled": 0,
+        "total_memory_allocated": 262144
+    }
+}

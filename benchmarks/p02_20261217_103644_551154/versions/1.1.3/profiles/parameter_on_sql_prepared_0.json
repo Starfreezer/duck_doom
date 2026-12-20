@@ -1,0 +1,85 @@
+{
+    "all_optimizers": 0.00000605,
+    "cumulative_optimizer_timing": 0.000005986000000000001,
+    "planner": 0.000007311,
+    "planner_binding": 0.000006934,
+    "physical_planner": 5.049999999999999e-7,
+    "physical_planner_column_binding": 4.6e-8,
+    "physical_planner_resolve_types": 4.6e-8,
+    "physical_planner_create_plan": 3.12e-7,
+    "optimizer_expression_rewriter": 4.13e-7,
+    "optimizer_filter_pullup": 1.47e-7,
+    "optimizer_filter_pushdown": 4.96e-7,
+    "optimizer_cte_filter_pusher": 2.2e-7,
+    "optimizer_regex_range": 1.01e-7,
+    "optimizer_in_clause": 9.2e-8,
+    "optimizer_join_order": 7.71e-7,
+    "rows_returned": 0,
+    "optimizer_reorder_filter": 0.000001818,
+    "latency": 0.00007429,
+    "optimizer_duplicate_groups": 1.01e-7,
+    "result_set_size": 0,
+    "optimizer_join_filter_pushdown": 1.01e-7,
+    "optimizer_compressed_materialization": 0.0,
+    "optimizer_top_n": 1.2e-7,
+    "cumulative_rows_scanned": 0,
+    "optimizer_limit_pushdown": 1.1e-7,
+    "optimizer_build_side_probe_side": 3.86e-7,
+    "optimizer_column_lifetime": 1.92e-7,
+    "cumulative_cardinality": 2,
+    "optimizer_common_aggregate": 6.4e-8,
+    "extra_info": {},
+    "optimizer_common_subexpressions": 9.2e-8,
+    "cpu_time": 0.000001073,
+    "optimizer_statistics_propagation": 3.31e-7,
+    "blocked_thread_time": 0.0,
+    "optimizer_unused_columns": 1.56e-7,
+    "query_name": "EXECUTE p(1::BIGINT)",
+    "optimizer_unnest_rewriter": 1.1e-7,
+    "optimizer_materialized_cte": 0.0,
+    "optimizer_extension": 0.0,
+    "optimizer_deliminator": 1.65e-7,
+    "children": [
+        {
+            "result_set_size": 0,
+            "operator_timing": 0.0,
+            "operator_rows_scanned": 0,
+            "cumulative_rows_scanned": 0,
+            "operator_cardinality": 0,
+            "operator_type": "EXECUTE",
+            "cumulative_cardinality": 2,
+            "extra_info": {},
+            "cpu_time": 0.000001073,
+            "children": [
+                {
+                    "result_set_size": 8,
+                    "operator_timing": 9.36e-7,
+                    "operator_rows_scanned": 0,
+                    "cumulative_rows_scanned": 0,
+                    "operator_cardinality": 1,
+                    "operator_type": "PROJECTION",
+                    "cumulative_cardinality": 2,
+                    "extra_info": {
+                        "Projections": "($1 + 1)",
+                        "Estimated Cardinality": "1"
+                    },
+                    "cpu_time": 0.000001073,
+                    "children": [
+                        {
+                            "result_set_size": 4,
+                            "operator_timing": 1.37e-7,
+                            "operator_rows_scanned": 0,
+                            "cumulative_rows_scanned": 0,
+                            "operator_cardinality": 1,
+                            "operator_type": "DUMMY_SCAN",
+                            "cumulative_cardinality": 1,
+                            "extra_info": {},
+                            "cpu_time": 1.37e-7,
+                            "children": []
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

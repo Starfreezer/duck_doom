@@ -1,0 +1,661 @@
+{
+    "all_optimizers": 0.000656373,
+    "cumulative_optimizer_timing": 0.0006554260000000003,
+    "planner": 0.001031486,
+    "planner_binding": 0.0020291759999999997,
+    "physical_planner": 0.000050129999999999996,
+    "physical_planner_column_binding": 0.000016369,
+    "physical_planner_resolve_types": 0.000001227,
+    "physical_planner_create_plan": 0.000028344,
+    "optimizer_common_subexpressions": 0.000095157,
+    "optimizer_statistics_propagation": 0.000123678,
+    "optimizer_unused_columns": 0.000020159,
+    "optimizer_unnest_rewriter": 7.25e-7,
+    "optimizer_deliminator": 5.67e-7,
+    "optimizer_join_order": 0.0,
+    "optimizer_in_clause": 0.000004264,
+    "optimizer_regex_range": 8.45e-7,
+    "optimizer_cte_filter_pusher": 8.18e-7,
+    "optimizer_empty_result_pullup": 8.64e-7,
+    "optimizer_filter_pushdown": 0.000048363,
+    "optimizer_filter_pullup": 0.000050017,
+    "optimizer_expression_rewriter": 0.00022989,
+    "optimizer_common_aggregate": 0.000004691,
+    "optimizer_column_lifetime": 0.000026745999999999998,
+    "cumulative_rows_scanned": 2936,
+    "cumulative_cardinality": 19463,
+    "extra_info": {},
+    "cpu_time": 0.0009379470000000002,
+    "system_peak_temp_dir_size": 0,
+    "optimizer_reorder_filter": 0.000008528,
+    "system_peak_buffer_memory": 125347840,
+    "optimizer_duplicate_groups": 0.000009847,
+    "blocked_thread_time": 0.0,
+    "optimizer_compressed_materialization": 0.0,
+    "query_name": "EXECUTE p03b_stmt_1(CAST(1 AS INTEGER),CAST(0 AS INTEGER),CAST(2 AS INTEGER),CAST(1104.4 AS DOUBLE),CAST(-3323.2 AS DOUBLE),CAST(41.0 AS DOUBLE),CAST(4.0 AS DOUBLE))",
+    "result_set_size": 0,
+    "optimizer_build_side_probe_side": 0.0,
+    "latency": 0.005335622,
+    "optimizer_limit_pushdown": 4.92e-7,
+    "rows_returned": 0,
+    "optimizer_top_n": 4.93e-7,
+    "optimizer_late_materialization": 6.13e-7,
+    "optimizer_sum_rewriter": 0.000006234,
+    "optimizer_materialized_cte": 0.0,
+    "optimizer_extension": 0.0,
+    "optimizer_join_filter_pushdown": 0.00002211,
+    "optimizer_sampling_pushdown": 3.25e-7,
+    "children": [
+        {
+            "operator_timing": 0.0,
+            "operator_rows_scanned": 0,
+            "cumulative_rows_scanned": 2936,
+            "operator_cardinality": 0,
+            "operator_type": "EXECUTE",
+            "cumulative_cardinality": 19463,
+            "extra_info": {},
+            "cpu_time": 0.0009379470000000002,
+            "operator_name": "EXECUTE",
+            "result_set_size": 0,
+            "children": [
+                {
+                    "operator_timing": 0.000037187,
+                    "operator_rows_scanned": 0,
+                    "cumulative_rows_scanned": 2936,
+                    "operator_cardinality": 1,
+                    "operator_type": "BATCH_INSERT",
+                    "cumulative_cardinality": 19463,
+                    "extra_info": {},
+                    "cpu_time": 0.0009379470000000002,
+                    "operator_name": "BATCH_INSERT",
+                    "result_set_size": 8,
+                    "children": [
+                        {
+                            "operator_timing": 6.5e-8,
+                            "operator_rows_scanned": 0,
+                            "cumulative_rows_scanned": 2936,
+                            "operator_cardinality": 157,
+                            "operator_type": "PROJECTION",
+                            "cumulative_cardinality": 19462,
+                            "extra_info": {
+                                "Projections": [
+                                    "ssector_id",
+                                    "bsp_seq"
+                                ],
+                                "Estimated Cardinality": "0"
+                            },
+                            "cpu_time": 0.0009007600000000001,
+                            "operator_name": "PROJECTION",
+                            "result_set_size": 1884,
+                            "children": [
+                                {
+                                    "operator_timing": 4.74e-7,
+                                    "operator_rows_scanned": 0,
+                                    "cumulative_rows_scanned": 2936,
+                                    "operator_cardinality": 157,
+                                    "operator_type": "PROJECTION",
+                                    "cumulative_cardinality": 19305,
+                                    "extra_info": {
+                                        "Projections": [
+                                            "#0",
+                                            "#1",
+                                            "#2"
+                                        ],
+                                        "Estimated Cardinality": "2228"
+                                    },
+                                    "cpu_time": 0.0009006950000000001,
+                                    "operator_name": "PROJECTION",
+                                    "result_set_size": 4396,
+                                    "children": [
+                                        {
+                                            "operator_timing": 0.00005832500000000001,
+                                            "operator_rows_scanned": 0,
+                                            "cumulative_rows_scanned": 2936,
+                                            "operator_cardinality": 157,
+                                            "operator_type": "WINDOW",
+                                            "cumulative_cardinality": 19148,
+                                            "extra_info": {
+                                                "Projections": "ROW_NUMBER() OVER (ORDER BY sort_key ASC NULLS LAST)"
+                                            },
+                                            "cpu_time": 0.0009002210000000001,
+                                            "operator_name": "WINDOW",
+                                            "result_set_size": 4396,
+                                            "children": [
+                                                {
+                                                    "operator_timing": 4.46e-7,
+                                                    "operator_rows_scanned": 0,
+                                                    "cumulative_rows_scanned": 2936,
+                                                    "operator_cardinality": 157,
+                                                    "operator_type": "PROJECTION",
+                                                    "cumulative_cardinality": 18991,
+                                                    "extra_info": {
+                                                        "Projections": [
+                                                            "#0",
+                                                            "#1"
+                                                        ],
+                                                        "Estimated Cardinality": "2228"
+                                                    },
+                                                    "cpu_time": 0.0008418960000000001,
+                                                    "operator_name": "PROJECTION",
+                                                    "result_set_size": 3140,
+                                                    "children": [
+                                                        {
+                                                            "operator_timing": 0.00000236,
+                                                            "operator_rows_scanned": 0,
+                                                            "cumulative_rows_scanned": 2936,
+                                                            "operator_cardinality": 157,
+                                                            "operator_type": "FILTER",
+                                                            "cumulative_cardinality": 18834,
+                                                            "extra_info": {
+                                                                "Expression": "visible",
+                                                                "Estimated Cardinality": "2228"
+                                                            },
+                                                            "cpu_time": 0.0008414500000000001,
+                                                            "operator_name": "FILTER",
+                                                            "result_set_size": 3297,
+                                                            "children": [
+                                                                {
+                                                                    "operator_timing": 0.00000169,
+                                                                    "operator_rows_scanned": 0,
+                                                                    "cumulative_rows_scanned": 2936,
+                                                                    "operator_cardinality": 237,
+                                                                    "operator_type": "PROJECTION",
+                                                                    "cumulative_cardinality": 18677,
+                                                                    "extra_info": {
+                                                                        "Projections": [
+                                                                            "__internal_decompress_integral_integer(#0, 0)",
+                                                                            "#1",
+                                                                            "#2"
+                                                                        ],
+                                                                        "Estimated Cardinality": "2228"
+                                                                    },
+                                                                    "cpu_time": 0.0008390900000000001,
+                                                                    "operator_name": "PROJECTION",
+                                                                    "result_set_size": 4977,
+                                                                    "children": [
+                                                                        {
+                                                                            "operator_timing": 0.000019433000000000002,
+                                                                            "operator_rows_scanned": 0,
+                                                                            "cumulative_rows_scanned": 2936,
+                                                                            "operator_cardinality": 237,
+                                                                            "operator_type": "PERFECT_HASH_GROUP_BY",
+                                                                            "cumulative_cardinality": 18440,
+                                                                            "extra_info": {
+                                                                                "Groups": "#0",
+                                                                                "Aggregates": [
+                                                                                    "sum(#1)",
+                                                                                    "bool_and(#2)"
+                                                                                ]
+                                                                            },
+                                                                            "cpu_time": 0.0008374000000000001,
+                                                                            "operator_name": "PERFECT_HASH_GROUP_BY",
+                                                                            "result_set_size": 4266,
+                                                                            "children": [
+                                                                                {
+                                                                                    "operator_timing": 0.000093038,
+                                                                                    "operator_rows_scanned": 0,
+                                                                                    "cumulative_rows_scanned": 2936,
+                                                                                    "operator_cardinality": 2228,
+                                                                                    "operator_type": "PROJECTION",
+                                                                                    "cumulative_cardinality": 18203,
+                                                                                    "extra_info": {
+                                                                                        "Projections": [
+                                                                                            "ssector_id",
+                                                                                            "CASE  WHEN ((side = CASE  WHEN ((((CAST((x - CAST(x AS DOUBLE)) AS BIGINT) * CAST(dy AS BIGINT)) - (CAST((y - CAST(y AS DOUBLE)) AS BIGINT) * CAST(dx AS BIGINT))) > 0)) THEN ('R') ELSE 'L' END)) THEN (0) ELSE (1 << CAST((40 - depth) AS BIGINT)) END",
+                                                                                            "keep"
+                                                                                        ],
+                                                                                        "Estimated Cardinality": "2228"
+                                                                                    },
+                                                                                    "cpu_time": 0.0008179670000000001,
+                                                                                    "operator_name": "PROJECTION",
+                                                                                    "result_set_size": 22280,
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "operator_timing": 0.0000040880000000000005,
+                                                                                            "operator_rows_scanned": 0,
+                                                                                            "cumulative_rows_scanned": 2936,
+                                                                                            "operator_cardinality": 2228,
+                                                                                            "operator_type": "PROJECTION",
+                                                                                            "cumulative_cardinality": 15975,
+                                                                                            "extra_info": {
+                                                                                                "Projections": [
+                                                                                                    "#0",
+                                                                                                    "__internal_compress_integral_utinyint(#1, 0)",
+                                                                                                    "#2",
+                                                                                                    "#3",
+                                                                                                    "#4",
+                                                                                                    "#5",
+                                                                                                    "#6",
+                                                                                                    "#7",
+                                                                                                    "#8",
+                                                                                                    "#9"
+                                                                                                ],
+                                                                                                "Estimated Cardinality": "2228"
+                                                                                            },
+                                                                                            "cpu_time": 0.000724929,
+                                                                                            "operator_name": "PROJECTION",
+                                                                                            "result_set_size": 102488,
+                                                                                            "children": [
+                                                                                                {
+                                                                                                    "operator_timing": 0.000176391,
+                                                                                                    "operator_rows_scanned": 0,
+                                                                                                    "cumulative_rows_scanned": 2936,
+                                                                                                    "operator_cardinality": 2228,
+                                                                                                    "operator_type": "HASH_JOIN",
+                                                                                                    "cumulative_cardinality": 13747,
+                                                                                                    "extra_info": {
+                                                                                                        "Join Type": "INNER",
+                                                                                                        "Conditions": [
+                                                                                                            "map_id = map_id",
+                                                                                                            "node_id = node_id",
+                                                                                                            "side = side"
+                                                                                                        ],
+                                                                                                        "Estimated Cardinality": "2228"
+                                                                                                    },
+                                                                                                    "cpu_time": 0.0007208410000000001,
+                                                                                                    "operator_name": "HASH_JOIN",
+                                                                                                    "result_set_size": 109172,
+                                                                                                    "children": [
+                                                                                                        {
+                                                                                                            "operator_timing": 0.000014511000000000002,
+                                                                                                            "operator_rows_scanned": 0,
+                                                                                                            "cumulative_rows_scanned": 2464,
+                                                                                                            "operator_cardinality": 2228,
+                                                                                                            "operator_type": "CROSS_PRODUCT",
+                                                                                                            "cumulative_cardinality": 9152,
+                                                                                                            "extra_info": {},
+                                                                                                            "cpu_time": 0.00034964299999999996,
+                                                                                                            "operator_name": "CROSS_PRODUCT",
+                                                                                                            "result_set_size": 124768,
+                                                                                                            "children": [
+                                                                                                                {
+                                                                                                                    "operator_timing": 0.00024241199999999998,
+                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                    "cumulative_rows_scanned": 2464,
+                                                                                                                    "operator_cardinality": 2228,
+                                                                                                                    "operator_type": "HASH_JOIN",
+                                                                                                                    "cumulative_cardinality": 6922,
+                                                                                                                    "extra_info": {
+                                                                                                                        "Join Type": "INNER",
+                                                                                                                        "Conditions": [
+                                                                                                                            "map_id = map_id",
+                                                                                                                            "node_id = id"
+                                                                                                                        ],
+                                                                                                                        "Estimated Cardinality": "2228"
+                                                                                                                    },
+                                                                                                                    "cpu_time": 0.000331779,
+                                                                                                                    "operator_name": "HASH_JOIN",
+                                                                                                                    "result_set_size": 89120,
+                                                                                                                    "children": [
+                                                                                                                        {
+                                                                                                                            "operator_timing": 0.000025483,
+                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                            "cumulative_rows_scanned": 2228,
+                                                                                                                            "operator_cardinality": 2228,
+                                                                                                                            "operator_type": "HASH_JOIN",
+                                                                                                                            "cumulative_cardinality": 4458,
+                                                                                                                            "extra_info": {
+                                                                                                                                "Join Type": "INNER",
+                                                                                                                                "Conditions": "map_id = map_id",
+                                                                                                                                "Estimated Cardinality": "2228"
+                                                                                                                            },
+                                                                                                                            "cpu_time": 0.000081165,
+                                                                                                                            "operator_name": "HASH_JOIN",
+                                                                                                                            "result_set_size": 80208,
+                                                                                                                            "children": [
+                                                                                                                                {
+                                                                                                                                    "operator_timing": 0.000055469,
+                                                                                                                                    "operator_rows_scanned": 2228,
+                                                                                                                                    "cumulative_rows_scanned": 2228,
+                                                                                                                                    "operator_cardinality": 2228,
+                                                                                                                                    "operator_type": "TABLE_SCAN",
+                                                                                                                                    "cumulative_cardinality": 2228,
+                                                                                                                                    "extra_info": {
+                                                                                                                                        "Table": "node_path_steps",
+                                                                                                                                        "Type": "Sequential Scan",
+                                                                                                                                        "Projections": [
+                                                                                                                                            "map_id",
+                                                                                                                                            "node_id",
+                                                                                                                                            "side",
+                                                                                                                                            "ssector_id",
+                                                                                                                                            "depth"
+                                                                                                                                        ],
+                                                                                                                                        "Estimated Cardinality": "2228"
+                                                                                                                                    },
+                                                                                                                                    "cpu_time": 0.000055469,
+                                                                                                                                    "operator_name": "SEQ_SCAN ",
+                                                                                                                                    "result_set_size": 71296,
+                                                                                                                                    "children": []
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "operator_timing": 1.67e-7,
+                                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                                    "cumulative_rows_scanned": 0,
+                                                                                                                                    "operator_cardinality": 1,
+                                                                                                                                    "operator_type": "PROJECTION",
+                                                                                                                                    "cumulative_cardinality": 2,
+                                                                                                                                    "extra_info": {
+                                                                                                                                        "Projections": "map_id",
+                                                                                                                                        "Estimated Cardinality": "1"
+                                                                                                                                    },
+                                                                                                                                    "cpu_time": 2.1300000000000001e-7,
+                                                                                                                                    "operator_name": "PROJECTION",
+                                                                                                                                    "result_set_size": 4,
+                                                                                                                                    "children": [
+                                                                                                                                        {
+                                                                                                                                            "operator_timing": 4.6e-8,
+                                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                                            "cumulative_rows_scanned": 0,
+                                                                                                                                            "operator_cardinality": 1,
+                                                                                                                                            "operator_type": "DUMMY_SCAN",
+                                                                                                                                            "cumulative_cardinality": 1,
+                                                                                                                                            "extra_info": {},
+                                                                                                                                            "cpu_time": 4.6e-8,
+                                                                                                                                            "operator_name": "DUMMY_SCAN",
+                                                                                                                                            "result_set_size": 4,
+                                                                                                                                            "children": []
+                                                                                                                                        }
+                                                                                                                                    ]
+                                                                                                                                }
+                                                                                                                            ]
+                                                                                                                        },
+                                                                                                                        {
+                                                                                                                            "operator_timing": 0.000008202,
+                                                                                                                            "operator_rows_scanned": 236,
+                                                                                                                            "cumulative_rows_scanned": 236,
+                                                                                                                            "operator_cardinality": 236,
+                                                                                                                            "operator_type": "TABLE_SCAN",
+                                                                                                                            "cumulative_cardinality": 236,
+                                                                                                                            "extra_info": {
+                                                                                                                                "Table": "nodes",
+                                                                                                                                "Type": "Sequential Scan",
+                                                                                                                                "Projections": [
+                                                                                                                                    "map_id",
+                                                                                                                                    "id",
+                                                                                                                                    "x",
+                                                                                                                                    "dy",
+                                                                                                                                    "y",
+                                                                                                                                    "dx"
+                                                                                                                                ],
+                                                                                                                                "Estimated Cardinality": "236"
+                                                                                                                            },
+                                                                                                                            "cpu_time": 0.000008202,
+                                                                                                                            "operator_name": "SEQ_SCAN ",
+                                                                                                                            "result_set_size": 3776,
+                                                                                                                            "children": []
+                                                                                                                        }
+                                                                                                                    ]
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    "operator_timing": 0.000002471,
+                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                    "cumulative_rows_scanned": 0,
+                                                                                                                    "operator_cardinality": 1,
+                                                                                                                    "operator_type": "PROJECTION",
+                                                                                                                    "cumulative_cardinality": 2,
+                                                                                                                    "extra_info": {
+                                                                                                                        "Projections": [
+                                                                                                                            "x",
+                                                                                                                            "y"
+                                                                                                                        ],
+                                                                                                                        "Estimated Cardinality": "1"
+                                                                                                                    },
+                                                                                                                    "cpu_time": 0.000003353,
+                                                                                                                    "operator_name": "PROJECTION",
+                                                                                                                    "result_set_size": 16,
+                                                                                                                    "children": [
+                                                                                                                        {
+                                                                                                                            "operator_timing": 8.82e-7,
+                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                            "cumulative_rows_scanned": 0,
+                                                                                                                            "operator_cardinality": 1,
+                                                                                                                            "operator_type": "DUMMY_SCAN",
+                                                                                                                            "cumulative_cardinality": 1,
+                                                                                                                            "extra_info": {},
+                                                                                                                            "cpu_time": 8.82e-7,
+                                                                                                                            "operator_name": "DUMMY_SCAN",
+                                                                                                                            "result_set_size": 4,
+                                                                                                                            "children": []
+                                                                                                                        }
+                                                                                                                    ]
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "operator_timing": 0.000095529,
+                                                                                                            "operator_rows_scanned": 0,
+                                                                                                            "cumulative_rows_scanned": 472,
+                                                                                                            "operator_cardinality": 472,
+                                                                                                            "operator_type": "PROJECTION",
+                                                                                                            "cumulative_cardinality": 2367,
+                                                                                                            "extra_info": {
+                                                                                                                "Projections": [
+                                                                                                                    "map_id",
+                                                                                                                    "node_id",
+                                                                                                                    "side",
+                                                                                                                    "keep"
+                                                                                                                ],
+                                                                                                                "Estimated Cardinality": "472"
+                                                                                                            },
+                                                                                                            "cpu_time": 0.00019480700000000002,
+                                                                                                            "operator_name": "PROJECTION",
+                                                                                                            "result_set_size": 11800,
+                                                                                                            "children": [
+                                                                                                                {
+                                                                                                                    "operator_timing": 0.000021661999999999997,
+                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                    "cumulative_rows_scanned": 472,
+                                                                                                                    "operator_cardinality": 472,
+                                                                                                                    "operator_type": "HASH_JOIN",
+                                                                                                                    "cumulative_cardinality": 1895,
+                                                                                                                    "extra_info": {
+                                                                                                                        "Join Type": "INNER",
+                                                                                                                        "Conditions": "map_id = map_id",
+                                                                                                                        "Estimated Cardinality": "472"
+                                                                                                                    },
+                                                                                                                    "cpu_time": 0.00009927800000000001,
+                                                                                                                    "operator_name": "HASH_JOIN",
+                                                                                                                    "result_set_size": 35872,
+                                                                                                                    "children": [
+                                                                                                                        {
+                                                                                                                            "operator_timing": 0.00000889,
+                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                            "cumulative_rows_scanned": 472,
+                                                                                                                            "operator_cardinality": 472,
+                                                                                                                            "operator_type": "CROSS_PRODUCT",
+                                                                                                                            "cumulative_cardinality": 1421,
+                                                                                                                            "extra_info": {},
+                                                                                                                            "cpu_time": 0.00007719800000000002,
+                                                                                                                            "operator_name": "CROSS_PRODUCT",
+                                                                                                                            "result_set_size": 33984,
+                                                                                                                            "children": [
+                                                                                                                                {
+                                                                                                                                    "operator_timing": 0.000013841999999999999,
+                                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                                    "cumulative_rows_scanned": 472,
+                                                                                                                                    "operator_cardinality": 472,
+                                                                                                                                    "operator_type": "CROSS_PRODUCT",
+                                                                                                                                    "cumulative_cardinality": 947,
+                                                                                                                                    "extra_info": {},
+                                                                                                                                    "cpu_time": 0.000066124,
+                                                                                                                                    "operator_name": "CROSS_PRODUCT",
+                                                                                                                                    "result_set_size": 26432,
+                                                                                                                                    "children": [
+                                                                                                                                        {
+                                                                                                                                            "operator_timing": 0.00004697,
+                                                                                                                                            "operator_rows_scanned": 472,
+                                                                                                                                            "cumulative_rows_scanned": 472,
+                                                                                                                                            "operator_cardinality": 472,
+                                                                                                                                            "operator_type": "TABLE_SCAN",
+                                                                                                                                            "cumulative_cardinality": 472,
+                                                                                                                                            "extra_info": {
+                                                                                                                                                "Table": "node_children",
+                                                                                                                                                "Type": "Sequential Scan",
+                                                                                                                                                "Projections": [
+                                                                                                                                                    "map_id",
+                                                                                                                                                    "node_id",
+                                                                                                                                                    "side",
+                                                                                                                                                    "bbox_left",
+                                                                                                                                                    "bbox_right",
+                                                                                                                                                    "bbox_bottom",
+                                                                                                                                                    "bbox_top"
+                                                                                                                                                ],
+                                                                                                                                                "Estimated Cardinality": "0"
+                                                                                                                                            },
+                                                                                                                                            "cpu_time": 0.00004697,
+                                                                                                                                            "operator_name": "SEQ_SCAN ",
+                                                                                                                                            "result_set_size": 15104,
+                                                                                                                                            "children": []
+                                                                                                                                        },
+                                                                                                                                        {
+                                                                                                                                            "operator_timing": 0.000002777,
+                                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                                            "cumulative_rows_scanned": 0,
+                                                                                                                                            "operator_cardinality": 1,
+                                                                                                                                            "operator_type": "PROJECTION",
+                                                                                                                                            "cumulative_cardinality": 3,
+                                                                                                                                            "extra_info": {
+                                                                                                                                                "Projections": [
+                                                                                                                                                    "px",
+                                                                                                                                                    "py",
+                                                                                                                                                    "view_rad"
+                                                                                                                                                ],
+                                                                                                                                                "Estimated Cardinality": "1"
+                                                                                                                                            },
+                                                                                                                                            "cpu_time": 0.000005312,
+                                                                                                                                            "operator_name": "PROJECTION",
+                                                                                                                                            "result_set_size": 24,
+                                                                                                                                            "children": [
+                                                                                                                                                {
+                                                                                                                                                    "operator_timing": 0.000001681,
+                                                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                                                    "cumulative_rows_scanned": 0,
+                                                                                                                                                    "operator_cardinality": 1,
+                                                                                                                                                    "operator_type": "PROJECTION",
+                                                                                                                                                    "cumulative_cardinality": 2,
+                                                                                                                                                    "extra_info": {
+                                                                                                                                                        "Projections": [
+                                                                                                                                                            "x",
+                                                                                                                                                            "y",
+                                                                                                                                                            "angle"
+                                                                                                                                                        ],
+                                                                                                                                                        "Estimated Cardinality": "1"
+                                                                                                                                                    },
+                                                                                                                                                    "cpu_time": 0.0000025350000000000003,
+                                                                                                                                                    "operator_name": "PROJECTION",
+                                                                                                                                                    "result_set_size": 24,
+                                                                                                                                                    "children": [
+                                                                                                                                                        {
+                                                                                                                                                            "operator_timing": 8.54e-7,
+                                                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                                                            "cumulative_rows_scanned": 0,
+                                                                                                                                                            "operator_cardinality": 1,
+                                                                                                                                                            "operator_type": "DUMMY_SCAN",
+                                                                                                                                                            "cumulative_cardinality": 1,
+                                                                                                                                                            "extra_info": {},
+                                                                                                                                                            "cpu_time": 8.54e-7,
+                                                                                                                                                            "operator_name": "DUMMY_SCAN",
+                                                                                                                                                            "result_set_size": 4,
+                                                                                                                                                            "children": []
+                                                                                                                                                        }
+                                                                                                                                                    ]
+                                                                                                                                                }
+                                                                                                                                            ]
+                                                                                                                                        }
+                                                                                                                                    ]
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "operator_timing": 0.000001682,
+                                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                                    "cumulative_rows_scanned": 0,
+                                                                                                                                    "operator_cardinality": 1,
+                                                                                                                                    "operator_type": "PROJECTION",
+                                                                                                                                    "cumulative_cardinality": 2,
+                                                                                                                                    "extra_info": {
+                                                                                                                                        "Projections": [
+                                                                                                                                            "tan_half_fov",
+                                                                                                                                            "near"
+                                                                                                                                        ],
+                                                                                                                                        "Estimated Cardinality": "1"
+                                                                                                                                    },
+                                                                                                                                    "cpu_time": 0.0000021839999999999998,
+                                                                                                                                    "operator_name": "PROJECTION",
+                                                                                                                                    "result_set_size": 16,
+                                                                                                                                    "children": [
+                                                                                                                                        {
+                                                                                                                                            "operator_timing": 5.02e-7,
+                                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                                            "cumulative_rows_scanned": 0,
+                                                                                                                                            "operator_cardinality": 1,
+                                                                                                                                            "operator_type": "DUMMY_SCAN",
+                                                                                                                                            "cumulative_cardinality": 1,
+                                                                                                                                            "extra_info": {},
+                                                                                                                                            "cpu_time": 5.02e-7,
+                                                                                                                                            "operator_name": "DUMMY_SCAN",
+                                                                                                                                            "result_set_size": 4,
+                                                                                                                                            "children": []
+                                                                                                                                        }
+                                                                                                                                    ]
+                                                                                                                                }
+                                                                                                                            ]
+                                                                                                                        },
+                                                                                                                        {
+                                                                                                                            "operator_timing": 3.35e-7,
+                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                            "cumulative_rows_scanned": 0,
+                                                                                                                            "operator_cardinality": 1,
+                                                                                                                            "operator_type": "PROJECTION",
+                                                                                                                            "cumulative_cardinality": 2,
+                                                                                                                            "extra_info": {
+                                                                                                                                "Projections": "map_id",
+                                                                                                                                "Estimated Cardinality": "1"
+                                                                                                                            },
+                                                                                                                            "cpu_time": 4.18e-7,
+                                                                                                                            "operator_name": "PROJECTION",
+                                                                                                                            "result_set_size": 4,
+                                                                                                                            "children": [
+                                                                                                                                {
+                                                                                                                                    "operator_timing": 8.3e-8,
+                                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                                    "cumulative_rows_scanned": 0,
+                                                                                                                                    "operator_cardinality": 1,
+                                                                                                                                    "operator_type": "DUMMY_SCAN",
+                                                                                                                                    "cumulative_cardinality": 1,
+                                                                                                                                    "extra_info": {},
+                                                                                                                                    "cpu_time": 8.3e-8,
+                                                                                                                                    "operator_name": "DUMMY_SCAN",
+                                                                                                                                    "result_set_size": 4,
+                                                                                                                                    "children": []
+                                                                                                                                }
+                                                                                                                            ]
+                                                                                                                        }
+                                                                                                                    ]
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        }
+                                                                                                    ]
+                                                                                                }
+                                                                                            ]
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

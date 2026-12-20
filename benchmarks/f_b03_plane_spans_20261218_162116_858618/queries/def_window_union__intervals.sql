@@ -1,0 +1,597 @@
+WITH RECURSIVE render_context AS (
+    SELECT $1::int AS map_id,
+           $2::int AS player_thing_id,
+           -- Doom's 0..4 skill
+           $3::int AS skill,
+           CASE WHEN $3::int <= 1 THEN 1
+                WHEN $3::int = 2 THEN 2
+                ELSE 4 END AS skill_bit
+), pos AS (
+    -- The camera pose is passed in rather than read
+    -- from the player Thing, allowing interpolation
+    -- between the 35 Hz gameplay tics.
+    SELECT $4::float8 AS x,
+           $5::float8 AS y,
+           $6::float8 AS z,
+           $7::float8 AS angle
+)
+-- @test-cut: inputs
+
+
+, render_settings AS (
+    SELECT
+        320::int AS screen_w,
+        168::int AS screen_h,
+        radians(90.0)::float8 AS fov_rad,
+        (screen_w / 2.0) AS cx,
+        (screen_h / 2.0) AS cy,
+        (screen_w / 2.0) / tan(fov_rad / 2.0) AS focal,
+        tan(fov_rad / 2.0)::float8 AS tan_half_fov,
+        1e-3 AS near
+)
+-- @test-cut: render_settings
+
+
+, cam AS (
+    SELECT
+        pos.x AS px,
+        pos.y AS py,
+        pos.z AS pz,  -- eye height above floor
+        radians(pos.angle) AS view_rad
+    FROM pos
+)
+-- @test-cut: cam
+
+
+, visible_children AS (
+    SELECT
+        nc.map_id, nc.node_id, nc.side,
+
+        -- Always keep a bounding box containing the camera.
+        (c.px BETWEEN nc.bbox_left AND nc.bbox_right
+         AND c.py BETWEEN nc.bbox_bottom AND nc.bbox_top)
+
+        OR (
+            -- Minimum over the left FOV boundary.
+            ((SIN(-c.view_rad)
+                - rs.tan_half_fov * COS(-c.view_rad))
+             * (CASE WHEN (SIN(-c.view_rad)
+                    - rs.tan_half_fov * COS(-c.view_rad)) >= 0
+                     THEN nc.bbox_left
+                     ELSE nc.bbox_right END)
+
+             + (COS(-c.view_rad)
+                + rs.tan_half_fov * SIN(-c.view_rad))
+             * (CASE WHEN (COS(-c.view_rad)
+                    + rs.tan_half_fov * SIN(-c.view_rad)) >= 0
+                     THEN nc.bbox_bottom
+                     ELSE nc.bbox_top END)
+
+             + (-c.px * SIN(-c.view_rad)
+                - c.py * COS(-c.view_rad)
+                + rs.tan_half_fov *
+                  (c.px * COS(-c.view_rad)
+                   - c.py * SIN(-c.view_rad)))
+            ) <= 0.5
+
+            AND
+
+            -- Minimum over the right FOV boundary.
+            ((-SIN(-c.view_rad)
+                - rs.tan_half_fov * COS(-c.view_rad))
+             * (CASE WHEN (-SIN(-c.view_rad)
+                    - rs.tan_half_fov * COS(-c.view_rad)) >= 0
+                     THEN nc.bbox_left
+                     ELSE nc.bbox_right END)
+
+             + (-COS(-c.view_rad)
+                + rs.tan_half_fov * SIN(-c.view_rad))
+             * (CASE WHEN (-COS(-c.view_rad)
+                    + rs.tan_half_fov * SIN(-c.view_rad)) >= 0
+                     THEN nc.bbox_bottom
+                     ELSE nc.bbox_top END)
+
+             + (c.px * SIN(-c.view_rad)
+                + c.py * COS(-c.view_rad)
+                + rs.tan_half_fov *
+                  (c.px * COS(-c.view_rad)
+                   - c.py * SIN(-c.view_rad)))
+            ) <= 0.5
+
+            AND
+
+            -- Minimum over the near clipping plane.
+            ((-COS(-c.view_rad))
+             * (CASE WHEN (-COS(-c.view_rad)) >= 0
+                     THEN nc.bbox_left
+                     ELSE nc.bbox_right END)
+
+             + SIN(-c.view_rad)
+             * (CASE WHEN SIN(-c.view_rad) >= 0
+                     THEN nc.bbox_bottom
+                     ELSE nc.bbox_top END)
+
+             + (rs.near
+                + c.px * COS(-c.view_rad)
+                - c.py * SIN(-c.view_rad))
+            ) <= 0.5
+
+        ) AS keep
+
+    FROM node_children nc
+    CROSS JOIN cam c
+    CROSS JOIN render_settings rs
+    CROSS JOIN render_context rctx
+    WHERE nc.map_id = rctx.map_id
+)
+-- @test-cut: visible_children
+
+
+, bsp_order AS (
+    SELECT s.ssector_id,
+           ROW_NUMBER() OVER (ORDER BY s.sort_key) AS bsp_seq
+    FROM (
+        SELECT st.ssector_id,
+
+               -- Pack front/back choices into a sorting key.
+               SUM(
+                   CASE WHEN st.side = fs.front_side
+                        THEN 0::bigint
+                        ELSE (1::bigint << (40 - st.depth))
+                   END
+               ) AS sort_key,
+
+               -- Every child along the path must be kept.
+               BOOL_AND(vc.keep) AS visible
+
+        FROM node_path_steps st
+
+        CROSS JOIN render_context rc
+
+        JOIN nodes n
+          ON n.map_id = st.map_id
+         AND n.id = st.node_id
+
+        CROSS JOIN pos p
+
+        CROSS JOIN LATERAL (
+            SELECT CASE
+                WHEN (p.x - n.x)::bigint * n.dy::bigint
+                   - (p.y - n.y)::bigint * n.dx::bigint > 0
+                THEN 'R'
+                ELSE 'L'
+            END AS front_side
+        ) fs
+
+        JOIN visible_children vc
+          ON vc.map_id = st.map_id
+         AND vc.node_id = st.node_id
+         AND vc.side = st.side
+
+        WHERE st.map_id = rc.map_id
+        GROUP BY st.ssector_id
+    ) s
+
+    WHERE s.visible
+)
+-- @test-cut: bsp_order
+
+
+, player_sector AS (
+    SELECT
+        sec.map_id,
+        sec.id,
+        sec.floor_height,
+        sec.ceil_height,
+        sec.spawn_floor_height,
+        sec.spawn_ceil_height,
+        sec.spawn_floor_tex,
+        sec.spawn_light_level,
+        sec.floor_tex,
+        sec.ceil_tex,
+        sec.light_level,
+        sec.special,
+        sec.tag
+    FROM bsp_order bo
+
+    JOIN render_context rc ON TRUE
+
+    JOIN render_segs sg
+      ON sg.map_id = rc.map_id
+     AND sg.ssector_id = bo.ssector_id
+
+    JOIN sectors sec
+      ON sec.map_id = rc.map_id
+     AND sec.id = sg.fsec
+
+    WHERE bo.bsp_seq = 1
+    ORDER BY sg.seg_id
+    LIMIT 1
+)
+-- @test-cut: player_sector
+
+
+, segs_with_verts AS (
+    SELECT
+        s.seg_id,
+        s.map_id,
+        bo.bsp_seq,
+        s.x1, s.y1,
+        s.x2, s.y2
+
+    FROM render_segs s
+
+    -- Only process subsectors retained by the BSP walk.
+    JOIN bsp_order bo
+      ON bo.ssector_id = s.ssector_id
+
+    CROSS JOIN pos
+    CROSS JOIN render_context rc
+
+    WHERE s.map_id = rc.map_id
+
+      -- Keep only segments facing the camera.
+      AND (s.x2::bigint - s.x1::bigint)
+          * (pos.y - s.y1)::bigint
+        - (s.y2::bigint - s.y1::bigint)
+          * (pos.x - s.x1)::bigint < 0
+)
+-- @test-cut: segs_with_verts
+
+
+, viewspace AS (
+    SELECT
+        s.seg_id,
+        s.map_id,
+        s.bsp_seq,
+
+        -- Translate and rotate the first vertex.
+        (s.x1 - c.px) * COS(-c.view_rad)
+        - (s.y1 - c.py) * SIN(-c.view_rad) AS x1,
+
+        -(
+            (s.x1 - c.px) * SIN(-c.view_rad)
+            + (s.y1 - c.py) * COS(-c.view_rad)
+        ) AS y1,
+
+        -- Same transformation for the second vertex.
+        (s.x2 - c.px) * COS(-c.view_rad)
+        - (s.y2 - c.py) * SIN(-c.view_rad) AS x2,
+
+        -(
+            (s.x2 - c.px) * SIN(-c.view_rad)
+            + (s.y2 - c.py) * COS(-c.view_rad)
+        ) AS y2
+
+    FROM segs_with_verts s
+    CROSS JOIN cam c
+)
+-- @test-cut: viewspace
+
+
+, visible AS (
+    -- Keep segments with at least one endpoint in front.
+    SELECT *
+    FROM viewspace
+    WHERE x1 > 0 OR x2 > 0
+)
+-- @test-cut: visible
+
+
+, clipped AS (
+    SELECT
+        seg_id,
+        map_id,
+        bsp_seq,
+
+        CASE WHEN x1 < near
+             THEN near ELSE x1
+        END AS cx1,
+
+        CASE WHEN x1 < near
+             THEN y1 + (near - x1)
+                  * (y2 - y1) / (x2 - x1)
+             ELSE y1
+        END AS cy1,
+
+        CASE WHEN x2 < near
+             THEN near ELSE x2
+        END AS cx2,
+
+        CASE WHEN x2 < near
+             THEN y2 + (near - x2)
+                  * (y1 - y2) / (x1 - x2)
+             ELSE y2
+        END AS cy2
+
+    FROM visible
+    CROSS JOIN render_settings
+
+    -- Discard segments entirely before the near plane.
+    WHERE x1 >= near OR x2 >= near
+)
+-- @test-cut: clipped
+
+
+, projected AS (
+    SELECT
+        seg_id,
+        map_id,
+        bsp_seq,
+
+        -- Project endpoints onto the screen.
+        cx + focal * (cy1 / cx1) AS screen_x1,
+        cx + focal * (cy2 / cx2) AS screen_x2,
+
+        -- Inverse depth for later interpolation.
+        1.0 / cx1 AS invx1,
+        1.0 / cx2 AS invx2
+
+    FROM clipped
+    CROSS JOIN render_settings
+)
+-- @test-cut: projected
+
+
+, on_screen AS (
+    -- Keep segments overlapping the horizontal screen bounds.
+    SELECT p.*
+    FROM projected p
+    CROSS JOIN render_settings rs
+
+    WHERE GREATEST(p.screen_x1, p.screen_x2) >= 0
+      AND LEAST(p.screen_x1, p.screen_x2) < rs.screen_w
+)
+-- @test-cut: on_screen
+
+
+, heights AS (
+    SELECT
+        p.*,
+
+        -- Sector identities
+        s.fsec,
+        s.bsec,
+
+        -- Front sector properties
+        s.f_floor,
+        s.f_ceil,
+        s.f_light,
+        COALESCE(s.f_ceil_tex = 'F_SKY1', FALSE) AS f_is_sky,
+
+        -- Back sector properties
+        s.b_floor,
+        s.b_ceil,
+        s.b_light,
+        COALESCE(s.b_ceil_tex = 'F_SKY1', FALSE) AS b_is_sky,
+
+        -- Two-sided walls with a middle texture
+        (
+            s.bsec IS NOT NULL
+            AND s.mid_tex IS NOT NULL
+            AND s.mid_tex <> '-'
+        ) AS has_midmask
+
+    FROM on_screen p
+
+    JOIN render_segs s
+      ON s.map_id = p.map_id
+     AND s.seg_id = p.seg_id
+)
+-- @test-cut: heights
+
+, segment_columns AS (
+    SELECT
+        c.seg_id,
+        c.map_id,
+        c.bsp_seq,
+        c.col_x,
+
+        -- Depth and vertical projection scale.
+        1.0 / NULLIF(c.invx, 0.0) AS depth_x,
+        c.focal * c.invx AS scale,
+
+        -- Carry the sector properties.
+        c.fsec,
+        c.bsec,
+
+        c.f_floor,
+        c.f_ceil,
+        c.f_light,
+        c.f_is_sky,
+
+        c.b_floor,
+        c.b_ceil,
+        c.b_light,
+        c.b_is_sky,
+
+        c.has_midmask,
+
+        -- Wall rasterization covers rounded endpoint columns too.
+        -- A sector crossing requires the actual projected ray to hit.
+        (
+            c.col_x >= LEAST(c.screen_x1, c.screen_x2)
+            AND c.col_x <= GREATEST(c.screen_x1, c.screen_x2)
+        ) AS is_crossing
+
+    FROM (
+        SELECT
+            e.*,
+
+            -- Interpolate reciprocal depth.
+            e.invx1
+                + e.t * (e.invx2 - e.invx1)
+                AS invx
+
+        FROM (
+            SELECT
+                h.*,
+                gs.x::INTEGER AS col_x,
+                rs.focal,
+
+                -- Keep interpolation within the endpoints.
+                LEAST(
+                    1.0,
+                    GREATEST(
+                        0.0,
+                        (gs.x - h.screen_x1)
+                        / NULLIF(
+                            h.screen_x2 - h.screen_x1,
+                            0.0
+                        )
+                    )
+                ) AS t
+
+            FROM heights h
+            CROSS JOIN render_settings rs
+
+            -- Expand each segment into screen columns.
+            JOIN range(0, 320) AS gs(x)
+              ON gs.x BETWEEN
+                 GREATEST(
+                     0,
+                     FLOOR(LEAST(
+                         h.screen_x1, h.screen_x2
+                     ))
+                 )
+                 AND LEAST(
+                     rs.screen_w - 1,
+                     CEIL(GREATEST(
+                         h.screen_x1, h.screen_x2
+                     ))
+                 )
+
+            WHERE h.screen_x1 <> h.screen_x2
+        ) e
+    ) c
+)
+-- @test-cut: segment_columns
+
+
+, column_crossings AS (
+    SELECT
+        col_x,
+        depth_x,
+        seg_id,
+        fsec,
+        bsec
+
+    FROM segment_columns
+    WHERE is_crossing
+)
+-- @test-cut: column_crossings
+
+
+, crossing_events AS (
+    -- Same-sector lines do not change the occupied sector.
+    -- Identical transitions at exactly the same depth are one event.
+    SELECT
+        col_x,
+        depth_x,
+        MIN(fsec) AS fsec,
+        MIN(bsec) AS bsec,
+        COUNT(*) AS transition_count,
+        (
+            COUNT(fsec) = COUNT(*)
+            AND MIN(fsec) = MAX(fsec)
+        ) AS front_unambiguous
+    FROM (
+        SELECT DISTINCT
+            col_x, depth_x, fsec, bsec
+        FROM column_crossings
+        WHERE fsec IS DISTINCT FROM bsec
+    ) transitions
+    GROUP BY col_x, depth_x
+)
+-- @test-cut: crossing_events
+
+
+, ordered_crossings AS (
+    SELECT
+        e.*,
+        LAG(depth_x) OVER ray AS previous_depth,
+        LAG(bsec) OVER ray AS previous_sector
+    FROM crossing_events e
+    WINDOW ray AS (
+        PARTITION BY col_x
+        ORDER BY depth_x
+    )
+)
+-- @test-cut: ordered_crossings
+
+
+, crossing_continuity AS (
+    SELECT
+        c.col_x,
+        c.depth_near,
+        c.depth_x AS depth_far,
+        c.fsec AS sector_id,
+
+        CASE
+            WHEN c.expected_sector IS NULL
+                THEN 'missing_sector'
+            WHEN NOT COALESCE(c.front_unambiguous, FALSE)
+                THEN 'ambiguous_front'
+            WHEN c.fsec <> c.expected_sector
+                THEN 'disconnected'
+            WHEN c.transition_count > 1
+                THEN 'ambiguous_exit'
+            WHEN c.bsec IS NULL
+                THEN 'solid'
+            ELSE 'portal'
+        END AS event_kind
+
+    FROM (
+        SELECT
+            o.*,
+            GREATEST(rs.near, COALESCE(o.previous_depth, rs.near))
+                AS depth_near,
+            CASE
+                WHEN o.previous_depth IS NULL THEN ps.id
+                ELSE o.previous_sector
+            END AS expected_sector
+
+        FROM ordered_crossings o
+        CROSS JOIN render_settings rs
+        LEFT JOIN player_sector ps ON TRUE
+    ) c
+)
+-- @test-cut: crossing_continuity
+
+
+, sector_interval_checks AS (
+    SELECT
+        c.*,
+
+        -- Only a validated portal can lead to another interval.
+        -- The current event is excluded from this prefix check:
+        -- the approach to a solid wall remains a valid interval.
+        COALESCE(
+            BOOL_AND(event_kind = 'portal') OVER (
+                PARTITION BY col_x
+                ORDER BY depth_far
+                ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+            ),
+            TRUE
+        ) AS reachable
+
+    FROM crossing_continuity c
+)
+-- @test-cut: sector_interval_checks
+
+
+, sector_intervals AS (
+    SELECT
+        col_x,
+        depth_near,
+        depth_far,
+        sector_id
+
+    FROM sector_interval_checks
+    WHERE reachable
+      AND event_kind IN ('portal', 'solid', 'ambiguous_exit')
+      AND depth_near < depth_far
+)
+SELECT COUNT(*) AS interval_count,
+    COALESCE(SUM(HASH(col_x,depth_near,depth_far,sector_id)),0) AS interval_hash_sum,
+    COALESCE(BIT_XOR(HASH(col_x,depth_near,depth_far,sector_id)),0) AS interval_hash_xor FROM sector_intervals;

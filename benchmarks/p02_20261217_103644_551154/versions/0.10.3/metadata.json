@@ -1,0 +1,382 @@
+{
+  "version": "0.10.3",
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "executable": "/home/lukas_eisenstecken/duckdoom/benchmarks/p02_20261217_103644_551154/venvs/0.10.3/bin/python",
+  "module": "/home/lukas_eisenstecken/duckdoom/benchmarks/p02_20261217_103644_551154/venvs/0.10.3/lib/python3.12/site-packages/duckdb/__init__.py",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "rounds": 70,
+  "threads": 1,
+  "values": [
+    1,
+    100,
+    9999,
+    -1,
+    5000,
+    10001,
+    1
+  ],
+  "cases": {
+    "constant": [
+      "SELECT 42::BIGINT",
+      false
+    ],
+    "parameter": [
+      "SELECT $1::BIGINT + 1",
+      true
+    ],
+    "table_aggregate": [
+      "SELECT sum(i) FROM a",
+      false
+    ],
+    "table_filter": [
+      "SELECT count(*) FROM a WHERE i < $1::BIGINT",
+      true
+    ],
+    "table_join": [
+      "SELECT count(*) FROM a JOIN b USING (i) WHERE a.i < $1::BIGINT",
+      true
+    ],
+    "range_aggregate": [
+      "SELECT sum(i) FROM range(10000) r(i)",
+      false
+    ],
+    "table_fixed_filter": [
+      "SELECT count(*) FROM a WHERE i < 100",
+      false
+    ]
+  },
+  "seed": 20261210,
+  "expected_samples": 1960,
+  "pragma_version": [
+    [
+      "v0.10.3",
+      "70fd6a8a24"
+    ]
+  ],
+  "settings": [
+    [
+      "Calendar",
+      "gregorian"
+    ],
+    [
+      "TimeZone",
+      "Europe/Berlin"
+    ],
+    [
+      "access_mode",
+      "automatic"
+    ],
+    [
+      "allocator_flush_threshold",
+      "128.0 MiB"
+    ],
+    [
+      "allow_community_extensions",
+      "true"
+    ],
+    [
+      "allow_extensions_metadata_mismatch",
+      "false"
+    ],
+    [
+      "allow_persistent_secrets",
+      "true"
+    ],
+    [
+      "allow_unredacted_secrets",
+      "false"
+    ],
+    [
+      "allow_unsigned_extensions",
+      "false"
+    ],
+    [
+      "arrow_large_buffer_size",
+      "false"
+    ],
+    [
+      "autoinstall_extension_repository",
+      ""
+    ],
+    [
+      "autoinstall_known_extensions",
+      "true"
+    ],
+    [
+      "autoload_known_extensions",
+      "true"
+    ],
+    [
+      "binary_as_string",
+      ""
+    ],
+    [
+      "checkpoint_threshold",
+      "16.0 MiB"
+    ],
+    [
+      "custom_extension_repository",
+      ""
+    ],
+    [
+      "custom_user_agent",
+      ""
+    ],
+    [
+      "debug_asof_iejoin",
+      "false"
+    ],
+    [
+      "debug_checkpoint_abort",
+      "none"
+    ],
+    [
+      "debug_force_external",
+      "false"
+    ],
+    [
+      "debug_force_no_cross_product",
+      "false"
+    ],
+    [
+      "debug_window_mode",
+      "NULL"
+    ],
+    [
+      "default_collation",
+      ""
+    ],
+    [
+      "default_null_order",
+      "nulls_last"
+    ],
+    [
+      "default_order",
+      "asc"
+    ],
+    [
+      "default_secret_storage",
+      "local_file"
+    ],
+    [
+      "disabled_filesystems",
+      ""
+    ],
+    [
+      "disabled_optimizers",
+      ""
+    ],
+    [
+      "duckdb_api",
+      "python"
+    ],
+    [
+      "enable_external_access",
+      "true"
+    ],
+    [
+      "enable_fsst_vectors",
+      "false"
+    ],
+    [
+      "enable_http_logging",
+      "false"
+    ],
+    [
+      "enable_http_metadata_cache",
+      "false"
+    ],
+    [
+      "enable_object_cache",
+      "false"
+    ],
+    [
+      "enable_profiling",
+      "NULL"
+    ],
+    [
+      "enable_progress_bar",
+      "false"
+    ],
+    [
+      "enable_progress_bar_print",
+      "true"
+    ],
+    [
+      "errors_as_json",
+      "false"
+    ],
+    [
+      "explain_output",
+      "physical_only"
+    ],
+    [
+      "extension_directory",
+      ""
+    ],
+    [
+      "external_threads",
+      "1"
+    ],
+    [
+      "file_search_path",
+      ""
+    ],
+    [
+      "force_bitpacking_mode",
+      "auto"
+    ],
+    [
+      "force_compression",
+      "Auto"
+    ],
+    [
+      "home_directory",
+      ""
+    ],
+    [
+      "http_logging_output",
+      ""
+    ],
+    [
+      "immediate_transaction_mode",
+      "false"
+    ],
+    [
+      "integer_division",
+      "false"
+    ],
+    [
+      "lock_configuration",
+      "false"
+    ],
+    [
+      "log_query_path",
+      "NULL"
+    ],
+    [
+      "max_expression_depth",
+      "1000"
+    ],
+    [
+      "max_memory",
+      "12.1 GiB"
+    ],
+    [
+      "max_temp_directory_size",
+      "0 bytes"
+    ],
+    [
+      "memory_limit",
+      "12.1 GiB"
+    ],
+    [
+      "null_order",
+      "nulls_last"
+    ],
+    [
+      "old_implicit_casting",
+      "false"
+    ],
+    [
+      "ordered_aggregate_threshold",
+      "262144"
+    ],
+    [
+      "pandas_analyze_sample",
+      "1000"
+    ],
+    [
+      "partitioned_write_flush_threshold",
+      "524288"
+    ],
+    [
+      "password",
+      "NULL"
+    ],
+    [
+      "perfect_ht_threshold",
+      "12"
+    ],
+    [
+      "pivot_filter_threshold",
+      "10"
+    ],
+    [
+      "pivot_limit",
+      "100000"
+    ],
+    [
+      "prefer_range_joins",
+      "false"
+    ],
+    [
+      "preserve_identifier_case",
+      "true"
+    ],
+    [
+      "preserve_insertion_order",
+      "true"
+    ],
+    [
+      "profile_output",
+      ""
+    ],
+    [
+      "profiling_mode",
+      "NULL"
+    ],
+    [
+      "profiling_output",
+      ""
+    ],
+    [
+      "progress_bar_time",
+      "2000"
+    ],
+    [
+      "schema",
+      "main"
+    ],
+    [
+      "search_path",
+      ""
+    ],
+    [
+      "secret_directory",
+      "/home/lukas_eisenstecken/.duckdb/stored_secrets"
+    ],
+    [
+      "storage_compatibility_version",
+      "v0.10.2"
+    ],
+    [
+      "temp_directory",
+      ".tmp"
+    ],
+    [
+      "threads",
+      "16"
+    ],
+    [
+      "user",
+      "NULL"
+    ],
+    [
+      "username",
+      "NULL"
+    ],
+    [
+      "wal_autocheckpoint",
+      "16.0 MiB"
+    ],
+    [
+      "worker_threads",
+      "16"
+    ]
+  ],
+  "actual_samples": 1960,
+  "profile_attempts": 140,
+  "profile_errors": 0,
+  "case_errors": 0
+}

@@ -1,0 +1,133 @@
+{
+  "benchmark": "F-B02b.2",
+  "status": "complete_with_diagnostic_warnings",
+  "args": {
+    "db": "/home/lukas_eisenstecken/duckdoom/duck_doom_test.db",
+    "reference_archive": "benchmarks/f_b02b1_20261209_032819_258208.zip",
+    "out_dir": "benchmarks",
+    "rounds": 5,
+    "warmup": 3,
+    "seed": 20261211,
+    "quick": false,
+    "validate_only": false,
+    "no_profiles": false,
+    "query_timeout": 10.0,
+    "timed_watchdog": false,
+    "threads": 1
+  },
+  "started_utc": "2026-12-09T02:49:53.945058+00:00",
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "duckdb": "2.0.1",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "logical_cpus": 16,
+  "threads": 1,
+  "method": "direct",
+  "optimizer": "default",
+  "reference_archive_sha256": "9aac9c784e63937bd00ca7ebd278364efd3a2e156abb5174078c52ba11c20789",
+  "configs": [
+    {
+      "variant": "xy",
+      "threshold": 12
+    },
+    {
+      "variant": "xy",
+      "threshold": 16
+    },
+    {
+      "variant": "xy",
+      "threshold": 18
+    },
+    {
+      "variant": "linear_order",
+      "threshold": 12
+    },
+    {
+      "variant": "linear_order",
+      "threshold": 16
+    },
+    {
+      "variant": "linear_order",
+      "threshold": 18
+    },
+    {
+      "variant": "linear_group",
+      "threshold": 12
+    },
+    {
+      "variant": "linear_group",
+      "threshold": 16
+    },
+    {
+      "variant": "linear_group",
+      "threshold": 18
+    },
+    {
+      "variant": "fully_linear",
+      "threshold": 12
+    },
+    {
+      "variant": "fully_linear",
+      "threshold": 16
+    },
+    {
+      "variant": "fully_linear",
+      "threshold": 18
+    },
+    {
+      "variant": "printf_control",
+      "threshold": 12
+    }
+  ],
+  "planned_samples": 4745,
+  "timing_design": "randomized configuration order within each pose/round block; SET outside timer; exact BLOB checks outside timer",
+  "diagnostic_note": "materialized fragment probes are separate profiles, not full-renderer timings",
+  "sql_sha256": {
+    "candidate_printf_control.sql": "b933680319139110382a8d2c72ef45edea6c03903f6e76ba3d6dca2f4cde6a73",
+    "materialize_busy_28.sql": "ad1c50a9ff58302ff999f9dc0610306530821fc2ac3de5a19c35f55bca113ab1",
+    "candidate_fully_linear.sql": "0dffd017fd198e14912780753b38b52f8e2c1c89ff87f475ffaf8d37cdd9a586",
+    "candidate_linear_group.sql": "a82dd6f90510fa13e2a7bc684f84c0f79d5f83b5541fc418833c6801e1d2e948",
+    "materialize_spawn_00.sql": "42aee5ddec11abc699e3f5a9213ae50dfbf106a1ac94dbf7eb2c385bcb577966",
+    "candidate_linear_order.sql": "163158ea7d594072869f840844f1b5f67f02d7532bcf531c3705fa70c78a12a2",
+    "full_lookup_table_list.sql": "f50fe6b773779b91dd588825a61b9674275cf2f8dc536fa1c37e9d0a3baac2bc",
+    "full_printf.sql": "b933680319139110382a8d2c72ef45edea6c03903f6e76ba3d6dca2f4cde6a73",
+    "renderer_flat_late.sql": "b933680319139110382a8d2c72ef45edea6c03903f6e76ba3d6dca2f4cde6a73",
+    "lookup_setup.sql": "eb04083ee48501bbc8dd51ecabc6cd8d17b4d84d241de094c569909707476678",
+    "renderer_flat_setup.sql": "43c7457fa4dda7c7e07949345bc8c97c01723a79559e6b58a13f15c96495b30e",
+    "candidate_xy.sql": "f50fe6b773779b91dd588825a61b9674275cf2f8dc536fa1c37e9d0a3baac2bc"
+  },
+  "db_bytes": 58208256,
+  "db_mtime_ns": 1796263990204090237,
+  "cpu_model": "AMD Ryzen 7 9800X3D 8-Core Processor",
+  "database_version": "v2.0.1",
+  "settings": [
+    [
+      "default_null_order",
+      "NULLS_LAST"
+    ],
+    [
+      "disabled_optimizers",
+      ""
+    ],
+    [
+      "memory_limit",
+      "12.1 GiB"
+    ],
+    [
+      "perfect_ht_threshold",
+      "12"
+    ],
+    [
+      "preserve_insertion_order",
+      "true"
+    ],
+    [
+      "threads",
+      "1"
+    ]
+  ],
+  "finished_utc": "2026-12-09T02:52:07.570074+00:00",
+  "actual_samples": 4745,
+  "validated_frames": 949,
+  "profile_count": 0,
+  "diagnostic_errors": 96
+}

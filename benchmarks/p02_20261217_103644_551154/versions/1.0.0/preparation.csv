@@ -1,0 +1,15 @@
+version,case,optimizer,prepare_ms,first_execute_ms
+1.0.0,range_aggregate,False,0.088048,0.066346
+1.0.0,table_filter,True,0.141114,0.305877
+1.0.0,constant,False,0.219032,0.13924
+1.0.0,constant,True,0.077918,0.032503
+1.0.0,table_aggregate,False,0.063949,0.072968
+1.0.0,table_join,False,0.111844,0.424738
+1.0.0,table_fixed_filter,True,0.137569,0.068578
+1.0.0,parameter,True,0.112551,0.056583
+1.0.0,parameter,False,0.068541,0.051468
+1.0.0,range_aggregate,True,0.102008,0.067017
+1.0.0,table_filter,False,0.068642,0.091226
+1.0.0,table_aggregate,True,0.094752,0.075695
+1.0.0,table_join,True,0.207828,0.325366
+1.0.0,table_fixed_filter,False,0.064574,0.070103

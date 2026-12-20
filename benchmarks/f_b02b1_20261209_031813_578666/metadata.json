@@ -1,0 +1,95 @@
+{
+  "benchmark": "F-B02b.1",
+  "status": "failed",
+  "args": {
+    "db": "/home/lukas_eisenstecken/duckdoom/duck_doom_test.db",
+    "sql_dir": "sql",
+    "out_dir": "benchmarks",
+    "rounds": 5,
+    "warmup": 3,
+    "seed": 20261210,
+    "no_profiles": false,
+    "quick": false,
+    "threads": 1
+  },
+  "started_utc": "2026-12-09T02:18:13.580205+00:00",
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "duckdb": "2.0.1",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "logical_cpus": 16,
+  "method": "direct",
+  "optimizer": "default",
+  "threads": 1,
+  "planned_samples": 0,
+  "timing_design": "randomized candidate order within each pose/round block; separate isolated/full phases",
+  "db_bytes": 58208256,
+  "db_mtime_ns": 1796263990204090237,
+  "cpu_model": "AMD Ryzen 7 9800X3D 8-Core Processor",
+  "sql_sha256": {
+    "renderer_flat_late.sql": "b933680319139110382a8d2c72ef45edea6c03903f6e76ba3d6dca2f4cde6a73",
+    "renderer_flat_setup.sql": "43c7457fa4dda7c7e07949345bc8c97c01723a79559e6b58a13f15c96495b30e"
+  },
+  "variant_sql_sha256": {
+    "isolated_blob_rows.sql": "790c1fbc838f446ac91a171863639bc25946091690d572fbf90bc2a041b92bbc",
+    "isolated_lookup_literal.sql": "8193d175baf86006697ff236ef701c0d4d829eb4da18acec717b2cac0b43eeb2",
+    "full_bit_cast.sql": "d317d96ab12513de46387dae2ee169c589e7d03e3129f7698f9278fa495015e8",
+    "full_list_cast.sql": "ca2601ef809c47089ec25b31ae64b108a3e1e32deb0d13e360d28395649f7975",
+    "full_list_hex.sql": "e937d422b678487695e81694b065ec232a7e18a3c40556a7b7b0b71c2a73dfaa",
+    "isolated_list_cast.sql": "fda66947ef41ed7e0b246ae76bbd21c97645dbb1a2abf3651445c2a0b56ff605",
+    "full_lookup_literal.sql": "08f85fe875e62735aa7826eacba6b9fbbbbc466801d231cab4dcb1786c520164",
+    "isolated_hex_lpad.sql": "badef90c19bf7fd0fc4ee6cc4a15026ee0f1a2c7e0f30bd32f27b45c92403f1e",
+    "full_hex_lpad.sql": "79ecd21552620bc6b78240a093aa9b852064d2537d24af0e7ce0115ee26cd43a",
+    "isolated_hex_offset.sql": "d72a1f7023fd82db8b95c3cda24194828283d32ea1189b348a6753b1203d8b11",
+    "full_lookup_join.sql": "1faf9593de4a29ecb29f514f14f6a7ba07b9a7994cfba8ddba64ce186b3bc102",
+    "full_blob_rows.sql": "468d75241c16ed17398e5a2695db0aa40ec928f1fa08de16109f899c8daee02c",
+    "isolated_list_hex.sql": "dd6d4a0d48b86637b40bb5026cd72dd9fe9f14ece6b78784fe8b2878c46d7a1c",
+    "full_row_printf.sql": "d1c4704917243aae283b387a5a11e1a47a077101c3a3e9ddf26dc48e470a3d3b",
+    "isolated_row_printf.sql": "23e15ddeea4dba8c88fee4857c3f5f87e6384da366cae9f79f7ff24229a5e62e",
+    "full_row_lookup_join.sql": "bc23aeb4bd5be63bd022c10438ceb293cdcfff022d8103044e7a21364e6cdc6f",
+    "full_lookup_table_list.sql": "f50fe6b773779b91dd588825a61b9674275cf2f8dc536fa1c37e9d0a3baac2bc",
+    "full_hex_blob_rows.sql": "5687784158ca57a69f13d61975f535dc85bf953892301cff3985d7ba41d9f586",
+    "isolated_hex_blob_rows.sql": "a5f6385f0370bd073e9a91f88c07230711366e0b11ddd9b0c3b1198e3e87482a",
+    "full_printf.sql": "b933680319139110382a8d2c72ef45edea6c03903f6e76ba3d6dca2f4cde6a73",
+    "isolated_bit_cast.sql": "49873efe44426d71911b2fd02ffe36ca93e105ce8ffad7675d3d7128dedfd12b",
+    "full_hex_offset.sql": "1980de034807719aca6cbfe5e696f56c53ca033448012eb8099a43da6a7a8bd0",
+    "renderer_flat_late.sql": "b933680319139110382a8d2c72ef45edea6c03903f6e76ba3d6dca2f4cde6a73",
+    "isolated_printf.sql": "3ceb14b4be7c86dc5d566f9f721c82d50886226ad589260ef2a2b47cdd829d04",
+    "isolated_row_lookup_join.sql": "98956700262c6e6d49ff0b0f76bfaf805790d9b7bf69cae76d287f80e5dc7297",
+    "lookup_setup.sql": "eb04083ee48501bbc8dd51ecabc6cd8d17b4d84d241de094c569909707476678",
+    "isolated_lookup_join.sql": "e55a17f27f65ef3a4bbe19e2dc4b313e656c8453b582fd6034f7eb95bd9595d3",
+    "renderer_flat_setup.sql": "43c7457fa4dda7c7e07949345bc8c97c01723a79559e6b58a13f15c96495b30e",
+    "isolated_lookup_table_list.sql": "db246223154b10252b5a6662f5ea32e98ffc6e88a35bd8dc3668214850d12051"
+  },
+  "database_version": "v2.0.1",
+  "settings": [
+    [
+      "default_null_order",
+      "NULLS_LAST"
+    ],
+    [
+      "disabled_optimizers",
+      ""
+    ],
+    [
+      "memory_limit",
+      "12.1 GiB"
+    ],
+    [
+      "perfect_ht_threshold",
+      "12"
+    ],
+    [
+      "preserve_insertion_order",
+      "true"
+    ],
+    [
+      "threads",
+      "1"
+    ]
+  ],
+  "finished_utc": "2026-12-09T02:18:21.038326+00:00",
+  "actual_samples": 0,
+  "validated_frames": 336,
+  "profile_count": 0,
+  "diagnostic_errors": 1
+}

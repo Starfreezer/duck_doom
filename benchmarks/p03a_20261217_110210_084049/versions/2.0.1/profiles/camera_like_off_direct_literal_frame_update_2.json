@@ -1,0 +1,111 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0,
+        "total_read_operations": 0,
+        "total_read_time": 0.0,
+        "total_write_operations": 0,
+        "total_write_time": 0.0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "name": "RESULT_COLLECTOR",
+            "timing": 0.000001994,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {
+                        "Aggregates": [
+                            "count_star()",
+                            "sum(#0)"
+                        ],
+                        "Estimated Cardinality": "1"
+                    },
+                    "intermediate_rows": 1,
+                    "intermediate_size_bytes": 24,
+                    "name": "UNGROUPED_AGGREGATE",
+                    "timing": 0.000001299,
+                    "type": "UNGROUPED_AGGREGATE",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Projections": "(i + 7)",
+                                "Estimated Cardinality": "0"
+                            },
+                            "intermediate_rows": 100,
+                            "intermediate_size_bytes": 800,
+                            "name": "PROJECTION",
+                            "timing": 0.000001216,
+                            "type": "PROJECTION",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Expression": "((i >= CAST(-150 AS BIGINT)) AND (i < CAST(100 AS BIGINT)))",
+                                        "Estimated Cardinality": "0"
+                                    },
+                                    "intermediate_rows": 100,
+                                    "intermediate_size_bytes": 800,
+                                    "name": "FILTER",
+                                    "timing": 0.000011146000000000001,
+                                    "type": "FILTER",
+                                    "children": [
+                                        {
+                                            "extra_info": {
+                                                "Table": "memory.main.a",
+                                                "Type": "Sequential Scan",
+                                                "Projections": "",
+                                                "Estimated Cardinality": "0"
+                                            },
+                                            "intermediate_rows": 10000,
+                                            "intermediate_size_bytes": 80000,
+                                            "name": "SEQ_SCAN",
+                                            "row_groups_scanned": 1,
+                                            "rows_scanned": 10000,
+                                            "timing": 0.000006134,
+                                            "total_row_groups_to_scan": 1,
+                                            "type": "TABLE_SCAN"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "total_time": 0.000008732
+    },
+    "physical_planner": {
+        "column_binding": 0.000001252,
+        "create_plan": 0.000005039,
+        "resolve_types": 4.82e-7,
+        "total_time": 0.000008426
+    },
+    "planner": {
+        "binding_time": 0.00008533,
+        "total_time": 0.000105374
+    },
+    "query": {
+        "cpu_time": 0.000021789,
+        "sql": "SELECT count(*),sum(a.i+(7)::BIGINT) FROM a WHERE a.i >= (-150)::BIGINT AND a.i < (100)::BIGINT",
+        "total_intermediate_rows": 10201,
+        "total_intermediate_size_bytes": 81624,
+        "total_row_groups_scanned": 1,
+        "total_row_groups_to_scan": 1,
+        "total_rows_scanned": 10000,
+        "total_time": 0.000230041
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 577456,
+        "peak_streaming_buffer_size": 24,
+        "peak_temp_dir_size": 0,
+        "total_bytes_spilled": 0,
+        "total_memory_allocated": 0
+    }
+}

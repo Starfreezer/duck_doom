@@ -1,0 +1,155 @@
+{
+  "arguments": {
+    "database": "duck_doom_test.db",
+    "db": "/home/lukas_eisenstecken/duckdoom/duck_doom_test.db",
+    "renderer": "/home/lukas_eisenstecken/duckdoom/bench_plane_spans/renderer_flat_late.sql",
+    "setup": "/home/lukas_eisenstecken/duckdoom/bench_plane_spans/renderer_flat_setup.sql",
+    "poses": "/home/lukas_eisenstecken/duckdoom/bench_plane_spans/flat_poses.json",
+    "map": "E1M1",
+    "threads": 1,
+    "perfect_ht_threshold": 12,
+    "rounds": 3,
+    "quick": false,
+    "variants": [
+      "wall_control",
+      "def_window_lateral",
+      "def_window_union",
+      "def_window_case",
+      "def_single_group",
+      "def_min_block",
+      "def_ordered_list",
+      "def_self_join",
+      "simple_group_lateral",
+      "simple_raw_lateral",
+      "simple_raw_union",
+      "simple_raw_case",
+      "simple_raw_list",
+      "simple_raw_group_stop"
+    ],
+    "workloads": [
+      "combined",
+      "spans",
+      "intervals"
+    ],
+    "modes": [
+      "direct",
+      "prepared"
+    ],
+    "timeout": 30,
+    "no_profiles": false,
+    "no_visual_diff": false,
+    "seed": 1803,
+    "out": "benchmarks"
+  },
+  "duckdb": "2.0.1",
+  "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "cpu_count": 16,
+  "database_size_bytes": 58208256,
+  "world": [
+    1,
+    0,
+    2
+  ],
+  "settings": [
+    [
+      "disabled_optimizers",
+      ""
+    ],
+    [
+      "memory_limit",
+      "12.1 GiB"
+    ],
+    [
+      "perfect_ht_threshold",
+      "12"
+    ],
+    [
+      "preserve_insertion_order",
+      "true"
+    ],
+    [
+      "threads",
+      "1"
+    ]
+  ],
+  "source_sha256": {
+    "renderer_flat_late.sql": "18d667ef50e897fce80d404bc6d09ae10351db91569843f09e1c3506cde32427",
+    "renderer_flat_setup.sql": "09ff3b016812d50eed3bb37d261255c3f037d32b8b23d3e7b4c9278b9fd02206",
+    "flat_poses.json": "c02fc261af97bd31fe501b1177ace4076b21a09255d954913b44b3fd0765e25b"
+  },
+  "variants": {
+    "wall_control": [
+      "wall",
+      "lateral",
+      "wall_only"
+    ],
+    "def_window_lateral": [
+      "def_window",
+      "lateral",
+      "exact"
+    ],
+    "def_window_union": [
+      "def_window",
+      "union",
+      "exact"
+    ],
+    "def_window_case": [
+      "def_window",
+      "case",
+      "exact"
+    ],
+    "def_single_group": [
+      "def_group",
+      "lateral",
+      "exact"
+    ],
+    "def_min_block": [
+      "def_min",
+      "lateral",
+      "exact"
+    ],
+    "def_ordered_list": [
+      "def_list",
+      "lateral",
+      "exact"
+    ],
+    "def_self_join": [
+      "def_join",
+      "lateral",
+      "exact"
+    ],
+    "simple_group_lateral": [
+      "simple_group",
+      "lateral",
+      "exploratory"
+    ],
+    "simple_raw_lateral": [
+      "simple_raw",
+      "lateral",
+      "exploratory"
+    ],
+    "simple_raw_union": [
+      "simple_raw",
+      "union",
+      "exploratory"
+    ],
+    "simple_raw_case": [
+      "simple_raw",
+      "case",
+      "exploratory"
+    ],
+    "simple_raw_list": [
+      "simple_list",
+      "lateral",
+      "exploratory"
+    ],
+    "simple_raw_group_stop": [
+      "simple_stop",
+      "lateral",
+      "exploratory"
+    ]
+  },
+  "timing": "execute + fetchall; hashing, validation, preparation, profiles excluded"
+}

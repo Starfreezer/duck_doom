@@ -34,10 +34,10 @@ HEIGHT_FIELDS = (
 )
 COLUMN_FIELDS = (
     "seg_id", "map_id", "bsp_seq", "col_x", "depth_x", "scale",
-    *HEIGHT_FIELDS[7:],
+    *HEIGHT_FIELDS[7:], "is_crossing",
 )
 BOUNDARY_FIELDS = (
-    *COLUMN_FIELDS[:5], *COLUMN_FIELDS[6:],
+    *COLUMN_FIELDS[:5], *COLUMN_FIELDS[6:-1],
     "f_ceil_y", "f_floor_y", "b_ceil_y", "b_floor_y",
 )
 
@@ -59,7 +59,7 @@ def reference_columns(heights, focal):
         for x in range(lo, hi + 1):
             t = max(0.0, min(1.0, (x - x1) / (x2 - x1)))
             invx = invx1 + t * (invx2 - invx1)
-            rows.append((*h[:3], x, 1.0 / invx, focal * invx, *h[7:]))
+            rows.append((*h[:3], x, 1.0 / invx, focal * invx, *h[7:], min(x1, x2) <= x <= max(x1, x2)))
     return sorted(rows, key=lambda r: (r[0], r[3]))
 
 
@@ -68,7 +68,7 @@ def compare_columns(expected, actual):
     keys = [(r[0], r[3]) for r in actual]
     assert len(keys) == len(set(keys))
     for e, a in zip(expected, actual):
-        assert len(a) == 17
+        assert len(a) == 18
         assert a[:4] == e[:4]
         assert 0 <= a[3] < WIDTH
         assert all(math.isfinite(v) and v > 0 for v in a[4:6])
@@ -81,7 +81,7 @@ def compare_boundaries(columns, boundaries, eye, cy=84.0):
     for c, b in zip(columns, boundaries):
         assert len(b) == 20
         # All existing attributes except scale must survive unchanged.
-        assert b[:16] == c[:5] + c[6:]
+        assert b[:16] == c[:5] + c[6:-1]
         for i, z in enumerate((c[9], c[8], c[13], c[12])):
             actual = b[16 + i]
             if z is None:
@@ -165,7 +165,17 @@ def test_flat_segment_columns(flat_con, seg_id, x1, x2, invx1, invx2, count):
 )
 def test_flat_column_boundaries(flat_con, scale, eye, ff, fc, bf, bc, expected):
     setup = """
-    WITH render_settings AS (SELECT 84.0::DOUBLE AS cy),
+    WITH render_settings AS (
+        SELECT 84.0::DOUBLE AS cy, 0.001::DOUBLE AS near,
+               160.0::DOUBLE AS focal, 168::INTEGER AS screen_h
+    ),
+    render_context AS (SELECT 1::INTEGER AS map_id),
+    sectors AS (
+        SELECT 1::INTEGER AS map_id, 10::INTEGER AS id,
+               0::SMALLINT AS floor_height, 128::SMALLINT AS ceil_height,
+               160::SMALLINT AS light_level
+    ),
+    player_sector AS (SELECT 10::INTEGER AS id),
     cam AS (SELECT ?::DOUBLE AS pz),
     segment_columns AS (
         SELECT
@@ -176,7 +186,7 @@ def test_flat_column_boundaries(flat_con, scale, eye, ff, fc, bf, bc, expected):
             f_floor, f_ceil, 160::SMALLINT AS f_light, TRUE AS f_is_sky,
             b_floor, b_ceil,
             CASE WHEN b_floor IS NOT NULL THEN 128::SMALLINT END AS b_light,
-            FALSE AS b_is_sky, FALSE AS has_midmask
+            FALSE AS b_is_sky, FALSE AS has_midmask, TRUE AS is_crossing
         FROM (VALUES (?::DOUBLE, ?::SMALLINT, ?::SMALLINT,
                       ?::SMALLINT, ?::SMALLINT))
              AS t(scale, f_floor, f_ceil, b_floor, b_ceil)
@@ -227,4 +237,3 @@ def test_flat_columns_real_map(con, position):
             compare_boundaries(columns, boundaries, eye)
         except AssertionError as exc:
             raise AssertionError(f"{position}, angle {params[-1]}: {exc}") from exc
-

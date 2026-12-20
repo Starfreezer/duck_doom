@@ -1,0 +1,167 @@
+{
+    "all_optimizers": 0.000093677,
+    "cumulative_optimizer_timing": 0.00009347199999999999,
+    "planner": 0.00005055900000000001,
+    "planner_binding": 0.000097248,
+    "physical_planner": 0.000011742,
+    "physical_planner_column_binding": 0.000001554,
+    "physical_planner_resolve_types": 2.42e-7,
+    "physical_planner_create_plan": 0.000008495,
+    "optimizer_common_subexpressions": 6.7e-7,
+    "optimizer_statistics_propagation": 0.000010375,
+    "optimizer_unused_columns": 0.000004289,
+    "optimizer_unnest_rewriter": 2.51e-7,
+    "optimizer_deliminator": 1.86e-7,
+    "optimizer_join_order": 0.000025801,
+    "optimizer_in_clause": 3.54e-7,
+    "optimizer_regex_range": 2.14e-7,
+    "optimizer_cte_filter_pusher": 3.16e-7,
+    "optimizer_empty_result_pullup": 3.54e-7,
+    "optimizer_filter_pushdown": 0.000018422,
+    "optimizer_filter_pullup": 7.91e-7,
+    "optimizer_expression_rewriter": 0.000010691,
+    "optimizer_common_aggregate": 5.86e-7,
+    "optimizer_column_lifetime": 0.000005331,
+    "optimizer_build_side_probe_side": 0.000002754,
+    "optimizer_limit_pushdown": 2.04e-7,
+    "cumulative_rows_scanned": 15000,
+    "cumulative_cardinality": 29999,
+    "extra_info": {},
+    "cpu_time": 0.000111797,
+    "system_peak_temp_dir_size": 0,
+    "optimizer_compressed_materialization": 0.0,
+    "system_peak_buffer_memory": 4909056,
+    "optimizer_top_n": 2.42e-7,
+    "blocked_thread_time": 0.0,
+    "query_name": "EXECUTE p(9999::BIGINT)",
+    "result_set_size": 0,
+    "latency": 0.000554822,
+    "rows_returned": 0,
+    "total_bytes_read": 0,
+    "optimizer_duplicate_groups": 8.56e-7,
+    "total_bytes_written": 0,
+    "optimizer_reorder_filter": 3.82e-7,
+    "optimizer_cte_inlining": 3.82e-7,
+    "optimizer_late_materialization": 0.000001907,
+    "optimizer_sum_rewriter": 0.000002308,
+    "optimizer_materialized_cte": 0.0,
+    "optimizer_extension": 0.0,
+    "optimizer_join_filter_pushdown": 0.000005657,
+    "optimizer_sampling_pushdown": 1.49e-7,
+    "children": [
+        {
+            "operator_timing": 0.0,
+            "operator_rows_scanned": 0,
+            "cumulative_rows_scanned": 15000,
+            "operator_cardinality": 0,
+            "operator_type": "EXECUTE",
+            "cumulative_cardinality": 29999,
+            "extra_info": {},
+            "cpu_time": 0.000111797,
+            "operator_name": "EXECUTE",
+            "result_set_size": 0,
+            "total_bytes_read": 0,
+            "total_bytes_written": 0,
+            "children": [
+                {
+                    "operator_timing": 9.400000000000001e-7,
+                    "operator_rows_scanned": 0,
+                    "cumulative_rows_scanned": 15000,
+                    "operator_cardinality": 1,
+                    "operator_type": "UNGROUPED_AGGREGATE",
+                    "cumulative_cardinality": 29999,
+                    "extra_info": {
+                        "Aggregates": "count_star()"
+                    },
+                    "cpu_time": 0.000111797,
+                    "operator_name": "UNGROUPED_AGGREGATE",
+                    "result_set_size": 8,
+                    "total_bytes_read": 0,
+                    "total_bytes_written": 0,
+                    "children": [
+                        {
+                            "operator_timing": 0.00007876,
+                            "operator_rows_scanned": 0,
+                            "cumulative_rows_scanned": 15000,
+                            "operator_cardinality": 5000,
+                            "operator_type": "HASH_JOIN",
+                            "cumulative_cardinality": 29998,
+                            "extra_info": {
+                                "Join Type": "INNER",
+                                "Conditions": "i = i",
+                                "Estimated Cardinality": "200"
+                            },
+                            "cpu_time": 0.000110857,
+                            "operator_name": "HASH_JOIN",
+                            "result_set_size": 80000,
+                            "total_bytes_read": 0,
+                            "total_bytes_written": 0,
+                            "children": [
+                                {
+                                    "operator_timing": 0.00000613,
+                                    "operator_rows_scanned": 0,
+                                    "cumulative_rows_scanned": 10000,
+                                    "operator_cardinality": 9999,
+                                    "operator_type": "FILTER",
+                                    "cumulative_cardinality": 19998,
+                                    "extra_info": {
+                                        "Expression": "(i <= 9998)",
+                                        "Estimated Cardinality": "2000"
+                                    },
+                                    "cpu_time": 0.000022933,
+                                    "operator_name": "FILTER",
+                                    "result_set_size": 79992,
+                                    "total_bytes_read": 0,
+                                    "total_bytes_written": 0,
+                                    "children": [
+                                        {
+                                            "operator_timing": 0.000016802999999999998,
+                                            "operator_rows_scanned": 10000,
+                                            "cumulative_rows_scanned": 10000,
+                                            "operator_cardinality": 9999,
+                                            "operator_type": "TABLE_SCAN",
+                                            "cumulative_cardinality": 9999,
+                                            "extra_info": {
+                                                "Table": "a",
+                                                "Type": "Sequential Scan",
+                                                "Projections": "i",
+                                                "Filters": "i<9999",
+                                                "Estimated Cardinality": "2000"
+                                            },
+                                            "cpu_time": 0.000016802999999999998,
+                                            "operator_name": "SEQ_SCAN ",
+                                            "result_set_size": 79992,
+                                            "total_bytes_read": 0,
+                                            "total_bytes_written": 0,
+                                            "children": []
+                                        }
+                                    ]
+                                },
+                                {
+                                    "operator_timing": 0.000009163999999999999,
+                                    "operator_rows_scanned": 5000,
+                                    "cumulative_rows_scanned": 5000,
+                                    "operator_cardinality": 5000,
+                                    "operator_type": "TABLE_SCAN",
+                                    "cumulative_cardinality": 5000,
+                                    "extra_info": {
+                                        "Table": "b",
+                                        "Type": "Sequential Scan",
+                                        "Projections": "i",
+                                        "Estimated Cardinality": "1000"
+                                    },
+                                    "cpu_time": 0.000009163999999999999,
+                                    "operator_name": "SEQ_SCAN ",
+                                    "result_set_size": 40000,
+                                    "total_bytes_read": 0,
+                                    "total_bytes_written": 0,
+                                    "children": []
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

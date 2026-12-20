@@ -1,0 +1,42 @@
+{
+  "scope": "Local synthetic fixture, pinned 2.0.1 only; not E1M1 performance evidence. Full threshold smoke omitted profiles; release targeted smoke tested profile outputs and progress changes.",
+  "checks": {
+    "fb04b1_smoke": {
+      "run": {
+        "expected_configs": 42,
+        "eligible_configs": 42,
+        "expected_timed_samples": 126,
+        "observed_timed_samples": 126,
+        "complete": true,
+        "note": "Complete refers to timed correctness; review profile/explain/cardinality errors separately."
+      },
+      "layout_status": "version,layout,status,samples,profiles,errors\n2.0.1,native,complete,6,6,0\n2.0.1,rebuilt,complete,120,120,0\n",
+      "source_unchanged": true
+    },
+    "fb04b1_smoke_final": {
+      "run": {
+        "expected_configs": 52,
+        "eligible_configs": 52,
+        "expected_timed_samples": 156,
+        "observed_timed_samples": 156,
+        "complete": true,
+        "note": "Complete refers to timed correctness; review profile/explain/cardinality errors separately."
+      },
+      "layout_status": "version,layout,status,samples,profiles,errors\n2.0.1,native,complete,6,0,0\n2.0.1,rebuilt,complete,150,0,0\n",
+      "source_unchanged": true
+    },
+    "fb04b1_smoke_release": {
+      "run": {
+        "expected_configs": 6,
+        "eligible_configs": 6,
+        "expected_timed_samples": 18,
+        "observed_timed_samples": 18,
+        "complete": true,
+        "note": "Complete refers to timed correctness; review profile/explain/cardinality errors separately."
+      },
+      "layout_status": "version,layout,status,samples,profiles,errors\n2.0.1,native,complete,6,6,0\n2.0.1,rebuilt,complete,12,12,0\n",
+      "source_unchanged": true
+    }
+  },
+  "renderer_sha256": "ac9c45befe605941b17e681f18d5e81712044a66a328a3ec0ccd3bfeebf22c8d"
+}

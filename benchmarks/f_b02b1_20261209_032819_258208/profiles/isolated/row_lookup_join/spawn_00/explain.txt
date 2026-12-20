@@ -1,0 +1,34 @@
+physical_plan
+╭─ Projection ───────────────────────╮
+│ Projections: frame_gray            │
+│ ~1 row                             │
+╰──────────────────┬─────────────────╯
+╭─ Ungrouped Aggregate ──────────────╮
+│ Aggregates: string_agg(#0, #1, #2) │
+│ ~1 row                             │
+╰──────────────────┬─────────────────╯
+╭─ Projection ─────┴─────────────────╮
+│ Projections: row_value, '', y      │
+│ ~174 rows                          │
+╰──────────────────┬─────────────────╯
+╭─ Perfect Hash Group By ────────────╮
+│ Groups: #0                         │
+│ Aggregates: string_agg(#1, #2, #3) │
+│ ~174 rows                          │
+╰──────────────────┬─────────────────╯
+╭─ Projection ─────┴─────────────────╮
+│ Projections: y, hex_color, '', x   │
+│ ~53,760 rows                       │
+╰──────────────────┬─────────────────╯
+╭─ Hash Join ──────┴─────────────────╮
+│ Join Type: INNER                   │
+│ Conditions: color = color          │
+│ ~53,760 rows                       │
+╰──────────────────┬─────────────────╯
+                   ├──────────────────────────────────────╮
+╭─ Seq Scan ───────┴─────────────────╮  ╭─ Seq Scan ──────┴────────────────╮
+│ Table: "temp".main.fb02b1_spawn_00 │  │ Table: "temp".main.fb02b1_colors │
+│ Type: Sequential Scan              │  │ Type: Sequential Scan            │
+│ Projections: x, y, color           │  │ Projections: color, hex_color    │
+│ ~53,760 rows                       │  │ ~256 rows                        │
+╰────────────────────────────────────╯  ╰──────────────────────────────────╯

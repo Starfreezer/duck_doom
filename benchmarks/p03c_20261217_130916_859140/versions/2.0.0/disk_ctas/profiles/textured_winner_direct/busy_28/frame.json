@@ -1,0 +1,55 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.0,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 0,
+                    "intermediate_size_bytes": 0,
+                    "timing": 0.000005189,
+                    "type": "SET"
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "deliminator": 3.27e-7,
+        "total_time": 0.000009025
+    },
+    "physical_planner": {
+        "column_binding": 3.64e-7,
+        "create_plan": 8.96e-7,
+        "resolve_types": 2.52e-7,
+        "total_time": 0.000002538
+    },
+    "planner": {
+        "binding_time": 0.000005786,
+        "total_time": 0.000038897
+    },
+    "query": {
+        "cpu_time": 0.000005189,
+        "sql": "SET profiling_coverage='ALL'",
+        "total_intermediate_rows": 0,
+        "total_intermediate_size_bytes": 0,
+        "total_row_groups_scanned": 0,
+        "total_row_groups_to_scan": 0,
+        "total_rows_scanned": 0,
+        "total_time": 0.00016232
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 6932304,
+        "peak_streaming_buffer_size": 0,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 0
+    }
+}

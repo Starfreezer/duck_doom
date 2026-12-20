@@ -1,0 +1,148 @@
+{
+    "all_optimizers": 0.000008273,
+    "cumulative_optimizer_timing": 0.000008198000000000002,
+    "planner": 0.00000387,
+    "planner_binding": 0.000003545,
+    "physical_planner": 0.000001563,
+    "physical_planner_column_binding": 1.12e-7,
+    "physical_planner_resolve_types": 5.6e-8,
+    "physical_planner_create_plan": 0.000001256,
+    "optimizer_common_subexpressions": 1.3e-7,
+    "optimizer_statistics_propagation": 3.82e-7,
+    "optimizer_unused_columns": 1.68e-7,
+    "optimizer_unnest_rewriter": 1.49e-7,
+    "optimizer_deliminator": 1.48e-7,
+    "optimizer_join_order": 8.65e-7,
+    "optimizer_in_clause": 8.4e-8,
+    "optimizer_regex_range": 1.02e-7,
+    "optimizer_cte_filter_pusher": 2.7e-7,
+    "optimizer_empty_result_pullup": 8.4e-8,
+    "optimizer_filter_pushdown": 4.56e-7,
+    "optimizer_filter_pullup": 1.67e-7,
+    "optimizer_expression_rewriter": 3.72e-7,
+    "optimizer_common_aggregate": 1.4e-7,
+    "optimizer_column_lifetime": 2.7999999999999997e-7,
+    "optimizer_build_side_probe_side": 3.72e-7,
+    "optimizer_limit_pushdown": 9.3e-8,
+    "cumulative_rows_scanned": 10001,
+    "cumulative_cardinality": 4,
+    "extra_info": {},
+    "cpu_time": 0.000035105000000000004,
+    "system_peak_temp_dir_size": 0,
+    "optimizer_compressed_materialization": 0.0,
+    "system_peak_buffer_memory": 1959936,
+    "optimizer_top_n": 1.67e-7,
+    "blocked_thread_time": 0.0,
+    "query_name": "EXECUTE p",
+    "result_set_size": 0,
+    "latency": 0.000231797,
+    "rows_returned": 0,
+    "total_bytes_read": 0,
+    "optimizer_duplicate_groups": 1.58e-7,
+    "total_bytes_written": 0,
+    "optimizer_reorder_filter": 1.12e-7,
+    "optimizer_cte_inlining": 2.33e-7,
+    "optimizer_late_materialization": 0.000001861,
+    "optimizer_sum_rewriter": 0.000001219,
+    "optimizer_materialized_cte": 0.0,
+    "optimizer_extension": 0.0,
+    "optimizer_join_filter_pushdown": 1.02e-7,
+    "optimizer_sampling_pushdown": 8.4e-8,
+    "children": [
+        {
+            "operator_timing": 0.0,
+            "operator_rows_scanned": 0,
+            "cumulative_rows_scanned": 10001,
+            "operator_cardinality": 0,
+            "operator_type": "EXECUTE",
+            "cumulative_cardinality": 4,
+            "extra_info": {},
+            "cpu_time": 0.000035105000000000004,
+            "operator_name": "EXECUTE",
+            "result_set_size": 0,
+            "total_bytes_read": 0,
+            "total_bytes_written": 0,
+            "children": [
+                {
+                    "operator_timing": 7.26e-7,
+                    "operator_rows_scanned": 0,
+                    "cumulative_rows_scanned": 10001,
+                    "operator_cardinality": 1,
+                    "operator_type": "UNGROUPED_AGGREGATE",
+                    "cumulative_cardinality": 4,
+                    "extra_info": {
+                        "Aggregates": "count_star()"
+                    },
+                    "cpu_time": 0.000035105000000000004,
+                    "operator_name": "UNGROUPED_AGGREGATE",
+                    "result_set_size": 8,
+                    "total_bytes_read": 0,
+                    "total_bytes_written": 0,
+                    "children": [
+                        {
+                            "operator_timing": 0.000014682000000000001,
+                            "operator_rows_scanned": 0,
+                            "cumulative_rows_scanned": 10001,
+                            "operator_cardinality": 1,
+                            "operator_type": "NESTED_LOOP_JOIN",
+                            "cumulative_cardinality": 3,
+                            "extra_info": {
+                                "Join Type": "INNER",
+                                "Conditions": "i < hi",
+                                "Estimated Cardinality": "21"
+                            },
+                            "cpu_time": 0.000034379000000000004,
+                            "operator_name": "NESTED_LOOP_JOIN",
+                            "result_set_size": 16,
+                            "total_bytes_read": 0,
+                            "total_bytes_written": 0,
+                            "children": [
+                                {
+                                    "operator_timing": 0.000014319,
+                                    "operator_rows_scanned": 10000,
+                                    "cumulative_rows_scanned": 10000,
+                                    "operator_cardinality": 1,
+                                    "operator_type": "TABLE_SCAN",
+                                    "cumulative_cardinality": 1,
+                                    "extra_info": {
+                                        "Table": "a",
+                                        "Type": "Sequential Scan",
+                                        "Projections": "i",
+                                        "Filters": "i<=1",
+                                        "Estimated Cardinality": "10000"
+                                    },
+                                    "cpu_time": 0.000014319,
+                                    "operator_name": "SEQ_SCAN ",
+                                    "result_set_size": 8,
+                                    "total_bytes_read": 0,
+                                    "total_bytes_written": 0,
+                                    "children": []
+                                },
+                                {
+                                    "operator_timing": 0.000005378,
+                                    "operator_rows_scanned": 1,
+                                    "cumulative_rows_scanned": 1,
+                                    "operator_cardinality": 1,
+                                    "operator_type": "TABLE_SCAN",
+                                    "cumulative_cardinality": 1,
+                                    "extra_info": {
+                                        "Table": "camera_state",
+                                        "Type": "Sequential Scan",
+                                        "Projections": "hi",
+                                        "Estimated Cardinality": "1"
+                                    },
+                                    "cpu_time": 0.000005378,
+                                    "operator_name": "SEQ_SCAN ",
+                                    "result_set_size": 8,
+                                    "total_bytes_read": 0,
+                                    "total_bytes_written": 0,
+                                    "children": []
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,11 @@
+row_group_id,column_name,column_id,column_path,segment_id,segment_type,start,count,compression,stats,has_updates,persistent,block_id,block_offset,segment_info,additional_block_ids
+0,map_id,0,[0],0,INTEGER,0,2228,Constant,"[Min: 1, Max: 1][Has Null: false, Has No Null: true]",False,True,-1,0,,[]
+0,map_id,0,"[0, 0]",0,VALIDITY,0,2228,Constant,"[Has Null: false, Has No Null: true]",False,True,-1,0,,[]
+0,ssector_id,1,[1],0,INTEGER,0,2228,BitPacking,"[Min: 0, Max: 236][Has Null: false, Has No Null: true]",False,True,55,0,FOR: 2,[]
+0,ssector_id,1,"[1, 0]",0,VALIDITY,0,2228,Constant,"[Has Null: false, Has No Null: true]",False,True,-1,0,,[]
+0,depth,2,[2],0,INTEGER,0,2228,RLE,"[Min: 1, Max: 18][Has Null: false, Has No Null: true]",False,True,55,2272,,[]
+0,depth,2,"[2, 0]",0,VALIDITY,0,2228,Constant,"[Has Null: false, Has No Null: true]",False,True,-1,0,,[]
+0,node_id,3,[3],0,INTEGER,0,2228,BitPacking,"[Min: 0, Max: 235][Has Null: false, Has No Null: true]",False,True,55,3256,FOR: 2,[]
+0,node_id,3,"[3, 0]",0,VALIDITY,0,2228,Constant,"[Has Null: false, Has No Null: true]",False,True,-1,0,,[]
+0,side,4,[4],0,VARCHAR,0,2228,Dictionary,"[Min: L, Max: R, Has Unicode: false, Max String Length: 1][Has Null: false, Has No Null: true]",False,True,55,5528,,[]
+0,side,4,"[4, 0]",0,VALIDITY,0,2228,Constant,"[Has Null: false, Has No Null: true]",False,True,-1,0,,[]

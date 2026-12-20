@@ -1,0 +1,20 @@
+{
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "cpu_count": 16,
+  "versions": [
+    "2.0.1",
+    "2.0.0",
+    "1.5.0",
+    "1.4.5",
+    "1.3.2"
+  ],
+  "rounds": 70,
+  "seed": 20261210,
+  "expected_samples_per_version": 2520,
+  "note": "Single-thread in-memory; frame state updates included in end-to-end time; independent correctness checks; missing metrics are not zero; profile shapes are not cache-hit counters.",
+  "actual_samples": 12600,
+  "actual_profiles": 1620,
+  "interrupted": false
+}

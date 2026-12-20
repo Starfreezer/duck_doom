@@ -1,0 +1,127 @@
+{
+   "name":  "Query", 
+   "result": 0.000155,
+   "timing": 0.000155,
+   "cardinality": 0,
+   "extra-info": "SELECT count(*) FROM a WHERE i < 100", 
+   "timings": [
+   {
+   "annotation": "optimizer", 
+   "timing": 0.000054
+   },
+   {
+   "annotation": "optimizer > column_lifetime", 
+   "timing": 0.000001
+   },
+   {
+   "annotation": "optimizer > common_aggregate", 
+   "timing": 0.000000
+   },
+   {
+   "annotation": "optimizer > common_subexpressions", 
+   "timing": 0.000000
+   },
+   {
+   "annotation": "optimizer > deliminator", 
+   "timing": 0.000000
+   },
+   {
+   "annotation": "optimizer > duplicate_groups", 
+   "timing": 0.000001
+   },
+   {
+   "annotation": "optimizer > expression_rewriter", 
+   "timing": 0.000009
+   },
+   {
+   "annotation": "optimizer > filter_pullup", 
+   "timing": 0.000000
+   },
+   {
+   "annotation": "optimizer > filter_pushdown", 
+   "timing": 0.000009
+   },
+   {
+   "annotation": "optimizer > in_clause", 
+   "timing": 0.000000
+   },
+   {
+   "annotation": "optimizer > join_order", 
+   "timing": 0.000017
+   },
+   {
+   "annotation": "optimizer > regex_range", 
+   "timing": 0.000000
+   },
+   {
+   "annotation": "optimizer > reorder_filter", 
+   "timing": 0.000001
+   },
+   {
+   "annotation": "optimizer > statistics_propagation", 
+   "timing": 0.000007
+   },
+   {
+   "annotation": "optimizer > top_n", 
+   "timing": 0.000000
+   },
+   {
+   "annotation": "optimizer > unnest_rewriter", 
+   "timing": 0.000000
+   },
+   {
+   "annotation": "optimizer > unused_columns", 
+   "timing": 0.000002
+   },
+   {
+   "annotation": "physical_planner", 
+   "timing": 0.000005
+   },
+   {
+   "annotation": "physical_planner > column_binding", 
+   "timing": 0.000001
+   },
+   {
+   "annotation": "physical_planner > create_plan", 
+   "timing": 0.000003
+   },
+   {
+   "annotation": "physical_planner > resolve_types", 
+   "timing": 0.000000
+   },
+   {
+   "annotation": "planner", 
+   "timing": 0.000034
+   },
+   {
+   "annotation": "planner > binder", 
+   "timing": 0.000033
+   }
+   ],
+   "children": [
+    {
+      "name": "RESULT_COLLECTOR",
+      "timing":0.000001,
+      "cardinality":0,
+      "extra_info": "",
+      "children": [
+       {
+         "name": "UNGROUPED_AGGREGATE",
+         "timing":0.000001,
+         "cardinality":1,
+         "extra_info": "count_star()",
+         "children": [
+          {
+            "name": "SEQ_SCAN ",
+            "timing":0.000010,
+            "cardinality":100,
+            "extra_info": "a\n[INFOSEPARATOR]\n\n[INFOSEPARATOR]\nFilters: i<100 AND i IS NOT NULL\n\n[INFOSEPARATOR]\nEC: 2000",
+            "children": [
+            ]
+          }
+         ]
+       }
+      ]
+    }
+   ]
+}

@@ -1,0 +1,9 @@
+row_group_id,column_name,column_id,column_path,segment_id,segment_type,start,count,compression,stats,has_updates,persistent,block_id,block_offset,additional_block_ids
+0,map_id,0,[0],0,INTEGER,0,1,Constant,"{'has_no_null': True, 'has_null': False, 'max': 1, 'min': 1}",False,True,-1,0,[]
+0,map_id,0,"[0, 0]",0,VALIDITY,0,1,Constant,"{'has_no_null': True, 'has_null': False}",False,True,-1,0,[]
+0,wad_id,1,[1],0,INTEGER,0,1,Constant,"{'has_no_null': True, 'has_null': False, 'max': 1, 'min': 1}",False,True,-1,0,[]
+0,wad_id,1,"[1, 0]",0,VALIDITY,0,1,Constant,"{'has_no_null': True, 'has_null': False}",False,True,-1,0,[]
+0,name,2,[2],0,VARCHAR,0,1,DICT_FSST,"{'has_no_null': True, 'has_null': False, 'has_unicode': False, 'max': 'E1M1', 'max_string_length': 4, 'min': 'E1M1', 'min_string_length': 4, 'total_string_length': 4}",False,True,200,0,[]
+0,name,2,"[2, 0]",0,VALIDITY,0,1,Constant,"{'has_no_null': True, 'has_null': False}",False,True,-1,0,[]
+0,sky_texture,3,[3],0,VARCHAR,0,1,DICT_FSST,"{'has_no_null': True, 'has_null': False, 'has_unicode': False, 'max': 'SKY1', 'max_string_length': 4, 'min': 'SKY1', 'min_string_length': 4, 'total_string_length': 4}",False,True,200,48,[]
+0,sky_texture,3,"[3, 0]",0,VALIDITY,0,1,Constant,"{'has_no_null': True, 'has_null': False}",False,True,-1,0,[]

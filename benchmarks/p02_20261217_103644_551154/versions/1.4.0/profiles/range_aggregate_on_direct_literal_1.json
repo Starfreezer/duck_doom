@@ -1,0 +1,108 @@
+{
+    "all_optimizers": 0.000026456,
+    "cumulative_optimizer_timing": 0.000026374000000000005,
+    "planner": 0.000035057,
+    "planner_binding": 0.00003434,
+    "physical_planner": 0.000005759,
+    "physical_planner_column_binding": 8.91e-7,
+    "physical_planner_resolve_types": 6.4e-8,
+    "physical_planner_create_plan": 0.000003977,
+    "optimizer_common_subexpressions": 6.89e-7,
+    "optimizer_statistics_propagation": 0.000002507,
+    "optimizer_unused_columns": 0.000001194,
+    "optimizer_unnest_rewriter": 2.21e-7,
+    "optimizer_deliminator": 1.74e-7,
+    "optimizer_join_order": 0.000006254,
+    "optimizer_in_clause": 3.21e-7,
+    "optimizer_regex_range": 1.56e-7,
+    "optimizer_cte_filter_pusher": 3.4e-7,
+    "optimizer_empty_result_pullup": 2.39e-7,
+    "optimizer_filter_pushdown": 0.00000271,
+    "optimizer_filter_pullup": 3.31e-7,
+    "optimizer_expression_rewriter": 0.000002231,
+    "optimizer_common_aggregate": 4.59e-7,
+    "optimizer_column_lifetime": 0.000001056,
+    "optimizer_build_side_probe_side": 6.43e-7,
+    "optimizer_limit_pushdown": 1.47e-7,
+    "cumulative_rows_scanned": 10000,
+    "cumulative_cardinality": 20001,
+    "extra_info": {},
+    "cpu_time": 0.000015502999999999997,
+    "system_peak_temp_dir_size": 0,
+    "optimizer_compressed_materialization": 0.0,
+    "system_peak_buffer_memory": 626688,
+    "optimizer_top_n": 1.92e-7,
+    "blocked_thread_time": 0.0,
+    "query_name": "SELECT sum(i) FROM range(10000) r(i)",
+    "result_set_size": 16,
+    "latency": 0.000181974,
+    "rows_returned": 1,
+    "total_bytes_read": 0,
+    "optimizer_duplicate_groups": 7.16e-7,
+    "total_bytes_written": 0,
+    "optimizer_reorder_filter": 2.57e-7,
+    "optimizer_cte_inlining": 3.1200000000000004e-7,
+    "optimizer_late_materialization": 0.000002498,
+    "optimizer_sum_rewriter": 0.000002388,
+    "optimizer_materialized_cte": 0.0,
+    "optimizer_extension": 0.0,
+    "optimizer_join_filter_pushdown": 2.29e-7,
+    "optimizer_sampling_pushdown": 1.1e-7,
+    "children": [
+        {
+            "operator_timing": 0.000012315999999999999,
+            "operator_rows_scanned": 0,
+            "cumulative_rows_scanned": 10000,
+            "operator_cardinality": 1,
+            "operator_type": "UNGROUPED_AGGREGATE",
+            "cumulative_cardinality": 20001,
+            "extra_info": {
+                "Aggregates": "sum(#0)"
+            },
+            "cpu_time": 0.000015502999999999997,
+            "operator_name": "UNGROUPED_AGGREGATE",
+            "result_set_size": 16,
+            "total_bytes_read": 0,
+            "total_bytes_written": 0,
+            "children": [
+                {
+                    "operator_timing": 5.509999999999999e-7,
+                    "operator_rows_scanned": 0,
+                    "cumulative_rows_scanned": 10000,
+                    "operator_cardinality": 10000,
+                    "operator_type": "PROJECTION",
+                    "cumulative_cardinality": 20000,
+                    "extra_info": {
+                        "Projections": "i",
+                        "Estimated Cardinality": "10000"
+                    },
+                    "cpu_time": 0.0000031869999999999997,
+                    "operator_name": "PROJECTION",
+                    "result_set_size": 80000,
+                    "total_bytes_read": 0,
+                    "total_bytes_written": 0,
+                    "children": [
+                        {
+                            "operator_timing": 0.000002636,
+                            "operator_rows_scanned": 10000,
+                            "cumulative_rows_scanned": 10000,
+                            "operator_cardinality": 10000,
+                            "operator_type": "TABLE_SCAN",
+                            "cumulative_cardinality": 10000,
+                            "extra_info": {
+                                "Function": "RANGE",
+                                "Estimated Cardinality": "10000"
+                            },
+                            "cpu_time": 0.000002636,
+                            "operator_name": "RANGE ",
+                            "result_set_size": 80000,
+                            "total_bytes_read": 0,
+                            "total_bytes_written": 0,
+                            "children": []
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

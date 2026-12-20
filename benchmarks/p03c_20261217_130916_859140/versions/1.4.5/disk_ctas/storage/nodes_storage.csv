@@ -1,0 +1,13 @@
+row_group_id,column_name,column_id,column_path,segment_id,segment_type,start,count,compression,stats,has_updates,persistent,block_id,block_offset,segment_info,additional_block_ids
+0,id,0,[0],0,INTEGER,0,236,BitPacking,"[Min: 0, Max: 235][Has Null: false, Has No Null: true]",False,True,6,0,CONSTANT_DELTA: 1,[]
+0,id,0,"[0, 0]",0,VALIDITY,0,236,Constant,"[Has Null: false, Has No Null: true]",False,True,-1,0,,[]
+0,map_id,1,[1],0,INTEGER,0,236,Constant,"[Min: 1, Max: 1][Has Null: false, Has No Null: true]",False,True,-1,0,,[]
+0,map_id,1,"[1, 0]",0,VALIDITY,0,236,Constant,"[Has Null: false, Has No Null: true]",False,True,-1,0,,[]
+0,x,2,[2],0,SMALLINT,0,236,BitPacking,"[Min: -640, Max: 3680][Has Null: false, Has No Null: true]",False,True,6,24,DELTA_FOR: 1,[]
+0,x,2,"[2, 0]",0,VALIDITY,0,236,Constant,"[Has Null: false, Has No Null: true]",False,True,-1,0,,[]
+0,y,3,[3],0,SMALLINT,0,236,BitPacking,"[Min: -4848, Max: -2112][Has Null: false, Has No Null: true]",False,True,6,432,DELTA_FOR: 1,[]
+0,y,3,"[3, 0]",0,VALIDITY,0,236,Constant,"[Has Null: false, Has No Null: true]",False,True,-1,0,,[]
+0,dx,4,[4],0,SMALLINT,0,236,BitPacking,"[Min: -704, Max: 704][Has Null: false, Has No Null: true]",False,True,6,840,DELTA_FOR: 1,[]
+0,dx,4,"[4, 0]",0,VALIDITY,0,236,Constant,"[Has Null: false, Has No Null: true]",False,True,-1,0,,[]
+0,dy,5,[5],0,SMALLINT,0,236,BitPacking,"[Min: -384, Max: 576][Has Null: false, Has No Null: true]",False,True,6,1216,FOR: 1,[]
+0,dy,5,"[5, 0]",0,VALIDITY,0,236,Constant,"[Has Null: false, Has No Null: true]",False,True,-1,0,,[]

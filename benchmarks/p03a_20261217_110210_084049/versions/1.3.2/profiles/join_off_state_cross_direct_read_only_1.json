@@ -1,0 +1,169 @@
+{
+    "all_optimizers": 0.0,
+    "cumulative_optimizer_timing": 0.0,
+    "planner": 0.000051115,
+    "planner_binding": 0.000049918,
+    "physical_planner": 0.000013035,
+    "physical_planner_column_binding": 0.000002909,
+    "physical_planner_resolve_types": 0.000001133,
+    "physical_planner_create_plan": 0.000007658,
+    "optimizer_common_subexpressions": 0.0,
+    "optimizer_statistics_propagation": 0.0,
+    "optimizer_unused_columns": 0.0,
+    "optimizer_unnest_rewriter": 0.0,
+    "optimizer_deliminator": 0.0,
+    "optimizer_join_order": 0.0,
+    "optimizer_in_clause": 0.0,
+    "optimizer_regex_range": 0.0,
+    "optimizer_cte_filter_pusher": 0.0,
+    "optimizer_empty_result_pullup": 0.0,
+    "optimizer_filter_pushdown": 0.0,
+    "optimizer_filter_pullup": 0.0,
+    "optimizer_expression_rewriter": 0.0,
+    "optimizer_common_aggregate": 0.0,
+    "optimizer_column_lifetime": 0.0,
+    "cumulative_rows_scanned": 15001,
+    "cumulative_cardinality": 25003,
+    "extra_info": {},
+    "cpu_time": 0.000250653,
+    "system_peak_temp_dir_size": 0,
+    "optimizer_reorder_filter": 0.0,
+    "system_peak_buffer_memory": 5253120,
+    "optimizer_duplicate_groups": 0.0,
+    "blocked_thread_time": 0.0,
+    "optimizer_compressed_materialization": 0.0,
+    "query_name": "SELECT count(*) FROM a JOIN b USING (i) CROSS JOIN camera_state s WHERE a.i < s.hi",
+    "result_set_size": 8,
+    "optimizer_build_side_probe_side": 0.0,
+    "latency": 0.000597515,
+    "optimizer_limit_pushdown": 0.0,
+    "rows_returned": 1,
+    "optimizer_top_n": 0.0,
+    "optimizer_late_materialization": 0.0,
+    "optimizer_sum_rewriter": 0.0,
+    "optimizer_materialized_cte": 0.0,
+    "optimizer_extension": 0.0,
+    "optimizer_join_filter_pushdown": 0.0,
+    "optimizer_sampling_pushdown": 0.0,
+    "children": [
+        {
+            "operator_timing": 0.000001132,
+            "operator_rows_scanned": 0,
+            "cumulative_rows_scanned": 15001,
+            "operator_cardinality": 1,
+            "operator_type": "UNGROUPED_AGGREGATE",
+            "cumulative_cardinality": 25003,
+            "extra_info": {
+                "Aggregates": "count_star()"
+            },
+            "cpu_time": 0.000250653,
+            "operator_name": "UNGROUPED_AGGREGATE",
+            "result_set_size": 8,
+            "children": [
+                {
+                    "operator_timing": 0.000009601999999999999,
+                    "operator_rows_scanned": 0,
+                    "cumulative_rows_scanned": 15001,
+                    "operator_cardinality": 1,
+                    "operator_type": "FILTER",
+                    "cumulative_cardinality": 25002,
+                    "extra_info": {
+                        "Expression": "(i < hi)",
+                        "Estimated Cardinality": "0"
+                    },
+                    "cpu_time": 0.000249521,
+                    "operator_name": "FILTER",
+                    "result_set_size": 24,
+                    "children": [
+                        {
+                            "operator_timing": 0.000007363999999999999,
+                            "operator_rows_scanned": 0,
+                            "cumulative_rows_scanned": 15001,
+                            "operator_cardinality": 5000,
+                            "operator_type": "CROSS_PRODUCT",
+                            "cumulative_cardinality": 25001,
+                            "extra_info": {},
+                            "cpu_time": 0.00023991899999999998,
+                            "operator_name": "CROSS_PRODUCT",
+                            "result_set_size": 120000,
+                            "children": [
+                                {
+                                    "operator_timing": 0.00022155599999999998,
+                                    "operator_rows_scanned": 0,
+                                    "cumulative_rows_scanned": 15000,
+                                    "operator_cardinality": 5000,
+                                    "operator_type": "HASH_JOIN",
+                                    "cumulative_cardinality": 20000,
+                                    "extra_info": {
+                                        "Join Type": "INNER",
+                                        "Conditions": "i = i",
+                                        "Estimated Cardinality": "0"
+                                    },
+                                    "cpu_time": 0.000229546,
+                                    "operator_name": "HASH_JOIN",
+                                    "result_set_size": 80000,
+                                    "children": [
+                                        {
+                                            "operator_timing": 0.000005781,
+                                            "operator_rows_scanned": 10000,
+                                            "cumulative_rows_scanned": 10000,
+                                            "operator_cardinality": 10000,
+                                            "operator_type": "TABLE_SCAN",
+                                            "cumulative_cardinality": 10000,
+                                            "extra_info": {
+                                                "Table": "a",
+                                                "Type": "Sequential Scan",
+                                                "Projections": "",
+                                                "Estimated Cardinality": "10000"
+                                            },
+                                            "cpu_time": 0.000005781,
+                                            "operator_name": "SEQ_SCAN ",
+                                            "result_set_size": 80000,
+                                            "children": []
+                                        },
+                                        {
+                                            "operator_timing": 0.000002209,
+                                            "operator_rows_scanned": 5000,
+                                            "cumulative_rows_scanned": 5000,
+                                            "operator_cardinality": 5000,
+                                            "operator_type": "TABLE_SCAN",
+                                            "cumulative_cardinality": 5000,
+                                            "extra_info": {
+                                                "Table": "b",
+                                                "Type": "Sequential Scan",
+                                                "Projections": "",
+                                                "Estimated Cardinality": "5000"
+                                            },
+                                            "cpu_time": 0.000002209,
+                                            "operator_name": "SEQ_SCAN ",
+                                            "result_set_size": 40000,
+                                            "children": []
+                                        }
+                                    ]
+                                },
+                                {
+                                    "operator_timing": 0.000003009,
+                                    "operator_rows_scanned": 1,
+                                    "cumulative_rows_scanned": 1,
+                                    "operator_cardinality": 1,
+                                    "operator_type": "TABLE_SCAN",
+                                    "cumulative_cardinality": 1,
+                                    "extra_info": {
+                                        "Table": "camera_state",
+                                        "Type": "Sequential Scan",
+                                        "Projections": "",
+                                        "Estimated Cardinality": "0"
+                                    },
+                                    "cpu_time": 0.000003009,
+                                    "operator_name": "SEQ_SCAN ",
+                                    "result_set_size": 8,
+                                    "children": []
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

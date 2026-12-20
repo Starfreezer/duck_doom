@@ -1,0 +1,14 @@
+variant,status,reason
+printf,synthetic_pass,
+hex_lpad,synthetic_pass,
+hex_offset,synthetic_pass,
+lookup_join,synthetic_pass,
+lookup_literal,synthetic_pass,
+lookup_table_list,synthetic_pass,
+row_printf,synthetic_pass,
+row_lookup_join,synthetic_pass,
+list_hex,synthetic_pass,
+blob_rows,synthetic_pass,
+hex_blob_rows,synthetic_pass,
+bit_cast,synthetic_pass,
+list_cast,rejected_preflight,"ConversionException('Conversion Error: Unimplemented type for cast (UTINYINT[] -> BLOB) when casting from source column list(color ORDER BY y ASC NULLS LAST, x ASC NULLS LAST)\n\nLINE 2: SELECT CAST(LIST(color ORDER BY y,x) AS BLOB) AS frame_gray FROM...\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^')"

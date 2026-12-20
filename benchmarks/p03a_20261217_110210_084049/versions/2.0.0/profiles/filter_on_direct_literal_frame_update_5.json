@@ -1,0 +1,116 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.00000124,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {
+                        "Aggregates": "count_star()",
+                        "Estimated Cardinality": "1"
+                    },
+                    "intermediate_rows": 1,
+                    "intermediate_size_bytes": 8,
+                    "timing": 7.77e-7,
+                    "type": "UNGROUPED_AGGREGATE",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Table": "memory.main.a",
+                                "Type": "Sequential Scan",
+                                "Projections": "",
+                                "Filters": "(i < 1)",
+                                "Estimated Cardinality": "2000"
+                            },
+                            "intermediate_rows": 1,
+                            "intermediate_size_bytes": 8,
+                            "row_groups_scanned": 1,
+                            "rows_scanned": 7952,
+                            "timing": 0.000011161,
+                            "total_row_groups_to_scan": 1,
+                            "type": "TABLE_SCAN"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000002656,
+        "aggregate_reuse": 7.22e-7,
+        "build_side_probe_side": 7.87e-7,
+        "column_lifetime": 0.000001017,
+        "common_aggregate": 5.09e-7,
+        "common_subexpressions": 5.83e-7,
+        "common_subplan": 0.000005053,
+        "cte_filter_pusher": 2.03e-7,
+        "cte_inlining": 2.58e-7,
+        "deliminator": 2.59e-7,
+        "duplicate_groups": 6.76e-7,
+        "empty_result_pullup": 1.66e-7,
+        "expression_rewriter": 0.00001365,
+        "filter_pullup": 3.52e-7,
+        "filter_pushdown": 0.000008588,
+        "grouping_sets": 2.32e-7,
+        "in_clause": 2.41e-7,
+        "join_elimination": 7.31e-7,
+        "join_filter_pushdown": 1.66e-7,
+        "join_order": 0.000010818,
+        "late_materialization": 5.36e-7,
+        "limit_pushdown": 1.66e-7,
+        "outer_join_simplification": 7.86e-7,
+        "partial_aggregate_pushdown": 5.09e-7,
+        "partitioned_execution": 1.85e-7,
+        "projection_placement": 5.46e-7,
+        "projection_pullup": 5.46e-7,
+        "redundant_order_keys": 7.4e-7,
+        "regex_range": 1.95e-7,
+        "reorder_filter": 2.59e-7,
+        "row_group_pruner": 1.67e-7,
+        "row_number_rewriter": 2.41e-7,
+        "sampling_pushdown": 1.57e-7,
+        "scalar_fn_pushdown": 8.3e-8,
+        "statistics_propagation": 0.000010476,
+        "top_n": 2.22e-7,
+        "top_n_window_elimination": 8.51e-7,
+        "total_time": 0.000094521,
+        "type_pushdown": 1.67e-7,
+        "unnest_rewriter": 2.96e-7,
+        "unused_columns": 0.000005904,
+        "window_self_join": 2.31e-7
+    },
+    "physical_planner": {
+        "column_binding": 8.51e-7,
+        "create_plan": 0.000003804,
+        "resolve_types": 1.11e-7,
+        "total_time": 0.000006321
+    },
+    "planner": {
+        "binding_time": 0.000044512,
+        "total_time": 0.000062447
+    },
+    "query": {
+        "cpu_time": 0.000013178,
+        "sql": "SELECT count(*) FROM a WHERE a.i < (1)::BIGINT",
+        "total_intermediate_rows": 2,
+        "total_intermediate_size_bytes": 16,
+        "total_row_groups_scanned": 1,
+        "total_row_groups_to_scan": 1,
+        "total_rows_scanned": 7952,
+        "total_time": 0.000249414
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 544688,
+        "peak_streaming_buffer_size": 8,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 0
+    }
+}

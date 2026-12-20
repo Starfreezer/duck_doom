@@ -1,0 +1,15 @@
+variant,interval_method,plane_method,intent,validation_ok,exact_spans,exact_intervals,differing_poses,approx_changed_pixels,visual_diff_evaluated_poses,generated_ok
+wall_control,wall,lateral,wall_only,True,,,0,0,0,True
+def_window_lateral,def_window,lateral,exact,True,True,True,0,0,73,True
+def_window_union,def_window,union,exact,True,True,True,0,0,73,True
+def_window_case,def_window,case,exact,True,True,True,0,0,73,True
+def_single_group,def_group,lateral,exact,True,True,True,0,0,73,True
+def_min_block,def_min,lateral,exact,True,True,True,0,0,73,True
+def_ordered_list,def_list,lateral,exact,True,True,True,0,0,73,True
+def_self_join,def_join,lateral,exact,True,True,True,0,0,73,True
+simple_group_lateral,simple_group,lateral,exploratory,True,False,False,1,12,73,True
+simple_raw_lateral,simple_raw,lateral,exploratory,True,False,False,1,12,73,True
+simple_raw_union,simple_raw,union,exploratory,True,False,False,1,12,73,True
+simple_raw_case,simple_raw,case,exploratory,True,False,False,1,12,73,True
+simple_raw_list,simple_list,lateral,exploratory,True,False,False,1,12,73,True
+simple_raw_group_stop,simple_stop,lateral,exploratory,True,False,False,1,12,73,True

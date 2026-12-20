@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "layout",
+    "error": "Traceback (most recent call last):\n  File \"/home/lukas_eisenstecken/duckdoom/doomdb_p03c/benchmark_physical_layout.py\", line 118, in run_layout\n    path=prepare_layout(args,duckdb,layout,folder)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lukas_eisenstecken/duckdoom/doomdb_p03c/benchmark_physical_layout.py\", line 93, in prepare_layout\n    con=b.connect_db(duckdb,path)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lukas_eisenstecken/duckdoom/doomdb_p03c/benchmark_renderer_versions.py\", line 144, in connect_db\n    if path: return duckdb.connect(str(path),read_only=True,config={'threads':'1'})\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nduckdb.duckdb.IOException: IO Error: Trying to read a database file with version number 999, but we can only read versions between 64 and 66.\nThe database file was created with an newer version of DuckDB.\n\nNewer DuckDB version might introduce backward incompatible changes (possibly guarded by compatibility settings)See the storage page for migration strategy and more information: https://duckdb.org/internals/storage\n"
+  }
+]

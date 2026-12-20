@@ -1,0 +1,195 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000001221,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 0,
+                    "intermediate_size_bytes": 0,
+                    "timing": 0.0,
+                    "type": "EXECUTE",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Aggregates": "count_star()",
+                                "Estimated Cardinality": "1"
+                            },
+                            "intermediate_rows": 1,
+                            "intermediate_size_bytes": 8,
+                            "timing": 3.89e-7,
+                            "type": "UNGROUPED_AGGREGATE",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Join Type": "INNER",
+                                        "Conditions": "i < SUBQUERY",
+                                        "Estimated Cardinality": "21"
+                                    },
+                                    "intermediate_rows": 1,
+                                    "intermediate_size_bytes": 16,
+                                    "timing": 0.000015814,
+                                    "type": "NESTED_LOOP_JOIN",
+                                    "children": [
+                                        {
+                                            "extra_info": {
+                                                "Table": "memory.main.a",
+                                                "Type": "Sequential Scan",
+                                                "Projections": "i",
+                                                "Dynamic Filters": "(i < 1)",
+                                                "Estimated Cardinality": "10000"
+                                            },
+                                            "intermediate_rows": 1,
+                                            "intermediate_size_bytes": 8,
+                                            "row_groups_scanned": 1,
+                                            "rows_scanned": 7952,
+                                            "timing": 0.000012122,
+                                            "total_row_groups_to_scan": 1,
+                                            "type": "TABLE_SCAN"
+                                        },
+                                        {
+                                            "extra_info": {
+                                                "Projections": [
+                                                    "CASE  WHEN ((#1 > 1)) THEN (\"error\"('More than one row returned by a subquery used as an expression - scalar subqueries can only return a single row.",
+                                                    "Use \"SET scalar_subquery_error_on_multiple_rows=false\" to revert to previous behavior of returning a random row.')) ELSE #0 END"
+                                                ],
+                                                "Estimated Cardinality": "1"
+                                            },
+                                            "intermediate_rows": 1,
+                                            "intermediate_size_bytes": 8,
+                                            "timing": 0.000006256,
+                                            "type": "PROJECTION",
+                                            "children": [
+                                                {
+                                                    "extra_info": {
+                                                        "Aggregates": [
+                                                            "\"first\"(#0)",
+                                                            "count_star()"
+                                                        ],
+                                                        "Estimated Cardinality": "1"
+                                                    },
+                                                    "intermediate_rows": 1,
+                                                    "intermediate_size_bytes": 16,
+                                                    "timing": 0.000001443,
+                                                    "type": "UNGROUPED_AGGREGATE",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Projections": "#0",
+                                                                "Estimated Cardinality": "1"
+                                                            },
+                                                            "intermediate_rows": 1,
+                                                            "intermediate_size_bytes": 8,
+                                                            "timing": 3.42e-7,
+                                                            "type": "PROJECTION",
+                                                            "children": [
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Table": "memory.main.camera_state",
+                                                                        "Type": "Sequential Scan",
+                                                                        "Projections": "hi",
+                                                                        "Estimated Cardinality": "1"
+                                                                    },
+                                                                    "intermediate_rows": 1,
+                                                                    "intermediate_size_bytes": 8,
+                                                                    "row_groups_scanned": 1,
+                                                                    "rows_scanned": 1,
+                                                                    "timing": 0.000003304,
+                                                                    "total_row_groups_to_scan": 1,
+                                                                    "type": "TABLE_SCAN"
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000002804,
+        "aggregate_reuse": 0.00000173,
+        "build_side_probe_side": 0.000002554,
+        "column_lifetime": 0.000001138,
+        "common_aggregate": 8.79e-7,
+        "common_subexpressions": 0.000002572,
+        "common_subplan": 0.000022275,
+        "cte_filter_pusher": 2.41e-7,
+        "cte_inlining": 3.43e-7,
+        "deliminator": 3.51e-7,
+        "duplicate_groups": 0.000001314,
+        "empty_result_pullup": 2.87e-7,
+        "expression_rewriter": 0.000013854,
+        "filter_pullup": 5.64e-7,
+        "filter_pushdown": 0.000007024,
+        "grouping_sets": 6.3e-7,
+        "in_clause": 4.26e-7,
+        "join_elimination": 0.000001508,
+        "join_filter_pushdown": 0.000010577,
+        "join_order": 0.000038108,
+        "late_materialization": 3.7e-7,
+        "limit_pushdown": 2.22e-7,
+        "outer_join_simplification": 0.000001749,
+        "partial_aggregate_pushdown": 8.88e-7,
+        "partitioned_execution": 2.03e-7,
+        "projection_placement": 9.99e-7,
+        "projection_pullup": 0.00000335,
+        "redundant_order_keys": 8.15e-7,
+        "regex_range": 2.13e-7,
+        "reorder_filter": 5.65e-7,
+        "row_group_pruner": 2.13e-7,
+        "row_number_rewriter": 2.69e-7,
+        "sampling_pushdown": 1.85e-7,
+        "scalar_fn_pushdown": 1.48e-7,
+        "statistics_propagation": 0.000007801,
+        "top_n": 2.22e-7,
+        "top_n_window_elimination": 8.79e-7,
+        "total_time": 0.000156781,
+        "type_pushdown": 2.78e-7,
+        "unnest_rewriter": 4.16e-7,
+        "unused_columns": 0.000004396,
+        "window_self_join": 2.59e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000002721,
+        "create_plan": 0.000007597,
+        "resolve_types": 1.76e-7,
+        "total_time": 0.000012623
+    },
+    "planner": {
+        "binding_time": 0.000140976,
+        "total_time": 0.000100147
+    },
+    "query": {
+        "cpu_time": 0.000040891,
+        "sql": "EXECUTE p",
+        "total_intermediate_rows": 7,
+        "total_intermediate_size_bytes": 72,
+        "total_row_groups_scanned": 2,
+        "total_row_groups_to_scan": 2,
+        "total_rows_scanned": 7953,
+        "total_time": 0.000440418
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 1101744,
+        "peak_streaming_buffer_size": 0,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 524288
+    }
+}

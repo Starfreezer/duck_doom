@@ -1,0 +1,7 @@
+[
+  {
+    "phase": "fatal",
+    "error": "RuntimeError('Query interrupted')",
+    "traceback": "Traceback (most recent call last):\n  File \"/home/lukas_eisenstecken/duckdoom/benchmark_flat_serialization.py\", line 404, in main\n    with connect(args,setup) as con:\n  File \"/home/lukas_eisenstecken/duckdoom/benchmark_flat_serialization.py\", line 416, in main\n    frame,_=run_frame(con,sql,par);h=hashlib.sha256(frame).hexdigest()\n            ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lukas_eisenstecken/duckdoom/benchmark_flat_serialization.py\", line 82, in run_frame\n    cur=con.execute(sql,par)\n        ^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Query interrupted\n"
+  }
+]

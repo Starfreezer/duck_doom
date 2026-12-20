@@ -1,0 +1,45 @@
+{
+  "version": "1.3.2",
+  "pragma_version": [
+    [
+      "v1.3.2",
+      "0b83e5d2f6",
+      "Ossivalis"
+    ]
+  ],
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "rounds": 70,
+  "seed": 20261210,
+  "threads": 1,
+  "values": [
+    1,
+    1,
+    100,
+    9999,
+    -1,
+    5000,
+    10001,
+    1
+  ],
+  "cases": [
+    "filter",
+    "join",
+    "camera_like"
+  ],
+  "modes": [
+    "direct_literal",
+    "sql_prepared",
+    "state_cross_direct",
+    "state_cross_prepared",
+    "state_scalar_prepared",
+    "state_cross_literal_update"
+  ],
+  "expected_samples": 2520,
+  "actual_samples": 2520,
+  "profile_attempts": 324,
+  "profile_errors": 0,
+  "case_errors": 24,
+  "incorrect_samples": 210,
+  "safety_failures": 24
+}

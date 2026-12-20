@@ -1,0 +1,67 @@
+{
+   "name":  "Query", 
+   "result": 0.000092,
+   "timing": 0.000092,
+   "cardinality": 0,
+   "extra-info": "SELECT sum(i) FROM range(10000) r(i)", 
+   "timings": [
+   {
+   "annotation": "physical_planner", 
+   "timing": 0.000005
+   },
+   {
+   "annotation": "physical_planner > column_binding", 
+   "timing": 0.000001
+   },
+   {
+   "annotation": "physical_planner > create_plan", 
+   "timing": 0.000003
+   },
+   {
+   "annotation": "physical_planner > resolve_types", 
+   "timing": 0.000000
+   },
+   {
+   "annotation": "planner", 
+   "timing": 0.000030
+   },
+   {
+   "annotation": "planner > binder", 
+   "timing": 0.000029
+   }
+   ],
+   "children": [
+    {
+      "name": "RESULT_COLLECTOR",
+      "timing":0.000005,
+      "cardinality":0,
+      "extra_info": "",
+      "children": [
+       {
+         "name": "UNGROUPED_AGGREGATE",
+         "timing":0.000008,
+         "cardinality":1,
+         "extra_info": "sum(#0)",
+         "children": [
+          {
+            "name": "PROJECTION",
+            "timing":0.000001,
+            "cardinality":10000,
+            "extra_info": "i\n",
+            "children": [
+             {
+               "name": "RANGE ",
+               "timing":0.000002,
+               "cardinality":10000,
+               "extra_info": "\n[INFOSEPARATOR]\nEC: 10000",
+               "children": [
+               ]
+             }
+            ]
+          }
+         ]
+       }
+      ]
+    }
+   ]
+}

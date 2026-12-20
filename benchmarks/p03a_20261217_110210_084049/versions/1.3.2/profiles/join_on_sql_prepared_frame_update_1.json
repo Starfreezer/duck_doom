@@ -1,0 +1,136 @@
+{
+    "all_optimizers": 0.00007635499999999998,
+    "cumulative_optimizer_timing": 0.00007607899999999999,
+    "planner": 0.000045058,
+    "planner_binding": 0.00008646999999999999,
+    "physical_planner": 0.000009012,
+    "physical_planner_column_binding": 0.000001408,
+    "physical_planner_resolve_types": 1.85e-7,
+    "physical_planner_create_plan": 0.000006057,
+    "optimizer_common_subexpressions": 6.62e-7,
+    "optimizer_statistics_propagation": 0.000006995,
+    "optimizer_unused_columns": 0.000004262,
+    "optimizer_unnest_rewriter": 2.48e-7,
+    "optimizer_deliminator": 2.11e-7,
+    "optimizer_join_order": 0.000023823,
+    "optimizer_in_clause": 3.78e-7,
+    "optimizer_regex_range": 1.94e-7,
+    "optimizer_cte_filter_pusher": 3.12e-7,
+    "optimizer_empty_result_pullup": 3.5e-7,
+    "optimizer_filter_pushdown": 0.000015685,
+    "optimizer_filter_pullup": 7.55e-7,
+    "optimizer_expression_rewriter": 0.000007742,
+    "optimizer_common_aggregate": 5.25e-7,
+    "optimizer_column_lifetime": 0.000002053,
+    "cumulative_rows_scanned": 15000,
+    "cumulative_cardinality": 4,
+    "extra_info": {},
+    "cpu_time": 0.000035437999999999995,
+    "system_peak_temp_dir_size": 0,
+    "optimizer_reorder_filter": 3.13e-7,
+    "system_peak_buffer_memory": 894976,
+    "optimizer_duplicate_groups": 8.2e-7,
+    "blocked_thread_time": 0.0,
+    "optimizer_compressed_materialization": 0.0,
+    "query_name": "EXECUTE p(1::BIGINT)",
+    "result_set_size": 0,
+    "optimizer_build_side_probe_side": 0.00000255,
+    "latency": 0.000347517,
+    "optimizer_limit_pushdown": 2.11e-7,
+    "rows_returned": 0,
+    "optimizer_top_n": 2.76e-7,
+    "optimizer_late_materialization": 2.39e-7,
+    "optimizer_sum_rewriter": 0.000002053,
+    "optimizer_materialized_cte": 0.0,
+    "optimizer_extension": 0.0,
+    "optimizer_join_filter_pushdown": 0.000005293,
+    "optimizer_sampling_pushdown": 1.29e-7,
+    "children": [
+        {
+            "operator_timing": 0.0,
+            "operator_rows_scanned": 0,
+            "cumulative_rows_scanned": 15000,
+            "operator_cardinality": 0,
+            "operator_type": "EXECUTE",
+            "cumulative_cardinality": 4,
+            "extra_info": {},
+            "cpu_time": 0.000035437999999999995,
+            "operator_name": "EXECUTE",
+            "result_set_size": 0,
+            "children": [
+                {
+                    "operator_timing": 6.54e-7,
+                    "operator_rows_scanned": 0,
+                    "cumulative_rows_scanned": 15000,
+                    "operator_cardinality": 1,
+                    "operator_type": "UNGROUPED_AGGREGATE",
+                    "cumulative_cardinality": 4,
+                    "extra_info": {
+                        "Aggregates": "count_star()"
+                    },
+                    "cpu_time": 0.000035437999999999995,
+                    "operator_name": "UNGROUPED_AGGREGATE",
+                    "result_set_size": 8,
+                    "children": [
+                        {
+                            "operator_timing": 0.000014928999999999999,
+                            "operator_rows_scanned": 0,
+                            "cumulative_rows_scanned": 15000,
+                            "operator_cardinality": 1,
+                            "operator_type": "HASH_JOIN",
+                            "cumulative_cardinality": 3,
+                            "extra_info": {
+                                "Join Type": "INNER",
+                                "Conditions": "i = i",
+                                "Estimated Cardinality": "200"
+                            },
+                            "cpu_time": 0.000034784,
+                            "operator_name": "HASH_JOIN",
+                            "result_set_size": 16,
+                            "children": [
+                                {
+                                    "operator_timing": 0.000005357,
+                                    "operator_rows_scanned": 10000,
+                                    "cumulative_rows_scanned": 10000,
+                                    "operator_cardinality": 1,
+                                    "operator_type": "TABLE_SCAN",
+                                    "cumulative_cardinality": 1,
+                                    "extra_info": {
+                                        "Table": "a",
+                                        "Type": "Sequential Scan",
+                                        "Projections": "i",
+                                        "Filters": "i<1",
+                                        "Estimated Cardinality": "2000"
+                                    },
+                                    "cpu_time": 0.000005357,
+                                    "operator_name": "SEQ_SCAN ",
+                                    "result_set_size": 8,
+                                    "children": []
+                                },
+                                {
+                                    "operator_timing": 0.000014497999999999999,
+                                    "operator_rows_scanned": 5000,
+                                    "cumulative_rows_scanned": 5000,
+                                    "operator_cardinality": 1,
+                                    "operator_type": "TABLE_SCAN",
+                                    "cumulative_cardinality": 1,
+                                    "extra_info": {
+                                        "Table": "b",
+                                        "Type": "Sequential Scan",
+                                        "Projections": "i",
+                                        "Filters": "i<1",
+                                        "Estimated Cardinality": "1000"
+                                    },
+                                    "cpu_time": 0.000014497999999999999,
+                                    "operator_name": "SEQ_SCAN ",
+                                    "result_set_size": 8,
+                                    "children": []
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -270,4 +270,3 @@ def test_flat_clamped_spans_real_map(con, position):
             assert 0 <= a[5] <= a[6] < SCREEN_H
         total += len(actual)
     assert total > 0
-

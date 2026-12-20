@@ -7,16 +7,17 @@ from test_renderer_flat_columns import flat_con, load_flat_section, load_flat_st
 from test_renderer_flat_spans import SCREEN_H, fetch_clamped
 
 
-FRAGMENT_FIELDS = ("x", "y", "depth", "stable_id", "color")
-FRAGMENT_TYPES = ("USMALLINT", "UTINYINT", "DOUBLE", "BIGINT", "UTINYINT")
-ORDER = "SELECT * FROM wall_fragments ORDER BY x, y, stable_id, depth, color"
+FRAGMENT_FIELDS = ("pixel_id", "depth", "stable_id", "color")
+FRAGMENT_TYPES = ("USMALLINT", "DOUBLE", "BIGINT", "UTINYINT")
+ORDER = "SELECT * FROM wall_fragments ORDER BY pixel_id % 320, pixel_id // 320, stable_id, depth, color"
 
 
 def fetch_fragments(con, sql, params=()):
     result = con.execute(sql, params)
     assert tuple(d[0] for d in result.description) == FRAGMENT_FIELDS
     assert tuple(str(d[1]) for d in result.description) == FRAGMENT_TYPES
-    return result.fetchall()
+    return [(i % 320, i // 320, depth, stable_id, color)
+            for i, depth, stable_id, color in result.fetchall()]
 
 
 def reference_fragments(spans):
@@ -132,4 +133,3 @@ def test_flat_wall_fragments_real_map(con, position):
             raise AssertionError(f"{position}, angle {params[-1]}: {exc}") from exc
         total += len(actual)
     assert total > 0
-

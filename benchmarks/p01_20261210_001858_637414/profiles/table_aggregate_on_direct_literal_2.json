@@ -1,0 +1,137 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0,
+        "total_read_operations": 0,
+        "total_read_time": 0.0,
+        "total_write_operations": 0,
+        "total_write_time": 0.0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "name": "RESULT_COLLECTOR",
+            "timing": 0.0000014859999999999998,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {
+                        "Aggregates": "sum_no_overflow(#0)",
+                        "Estimated Cardinality": "1"
+                    },
+                    "intermediate_rows": 1,
+                    "intermediate_size_bytes": 16,
+                    "name": "UNGROUPED_AGGREGATE",
+                    "timing": 0.000002111,
+                    "type": "UNGROUPED_AGGREGATE",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Projections": "i",
+                                "Estimated Cardinality": "10000"
+                            },
+                            "intermediate_rows": 10000,
+                            "intermediate_size_bytes": 80000,
+                            "name": "PROJECTION",
+                            "timing": 5.83e-7,
+                            "type": "PROJECTION",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Table": "memory.main.a",
+                                        "Type": "Sequential Scan",
+                                        "Projections": "i",
+                                        "Estimated Cardinality": "10000"
+                                    },
+                                    "intermediate_rows": 10000,
+                                    "intermediate_size_bytes": 80000,
+                                    "name": "SEQ_SCAN",
+                                    "row_groups_scanned": 1,
+                                    "rows_scanned": 10000,
+                                    "timing": 0.000006682000000000001,
+                                    "total_row_groups_to_scan": 1,
+                                    "type": "TABLE_SCAN"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000003325,
+        "aggregate_reuse": 7.23e-7,
+        "build_side_probe_side": 6.03e-7,
+        "column_lifetime": 0.000001125,
+        "common_aggregate": 7.23e-7,
+        "common_subexpressions": 5.23e-7,
+        "common_subplan": 0.000006379,
+        "cte_filter_pusher": 2.51e-7,
+        "cte_inlining": 2.91e-7,
+        "deliminator": 2.42e-7,
+        "duplicate_groups": 6.53e-7,
+        "empty_result_pullup": 1.61e-7,
+        "expression_rewriter": 0.000002974,
+        "filter_pullup": 3.71e-7,
+        "filter_pushdown": 0.000002331,
+        "grouping_sets": 2.31e-7,
+        "in_clause": 2.61e-7,
+        "join_elimination": 6.53e-7,
+        "join_filter_pushdown": 4.02e-7,
+        "join_order": 0.000010308,
+        "late_materialization": 4.22e-7,
+        "limit_pushdown": 1.8e-7,
+        "outer_join_simplification": 9.35e-7,
+        "partial_aggregate_pushdown": 4.82e-7,
+        "partitioned_execution": 2.31e-7,
+        "projection_placement": 0.000001356,
+        "projection_pullup": 7.64e-7,
+        "redundant_order_keys": 6.03e-7,
+        "regex_range": 1.91e-7,
+        "reorder_filter": 3.52e-7,
+        "row_group_pruner": 1.71e-7,
+        "row_number_rewriter": 4.42e-7,
+        "sampling_pushdown": 1.71e-7,
+        "scalar_fn_pushdown": 1.5e-7,
+        "self_join_aggregate": 5.73e-7,
+        "statistics_propagation": 0.000007103,
+        "top_n": 2.11e-7,
+        "top_n_window_elimination": 0.000001407,
+        "total_time": 0.000078334,
+        "type_pushdown": 1.81e-7,
+        "unnest_rewriter": 3.62e-7,
+        "unused_columns": 0.000002602,
+        "window_self_join": 2.91e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000001116,
+        "create_plan": 0.000005325,
+        "resolve_types": 1.31e-7,
+        "total_time": 0.000008439
+    },
+    "planner": {
+        "binding_time": 0.000036268,
+        "total_time": 0.00005161
+    },
+    "query": {
+        "cpu_time": 0.000010862000000000002,
+        "sql": "SELECT sum(i) FROM a",
+        "total_intermediate_rows": 20001,
+        "total_intermediate_size_bytes": 160016,
+        "total_row_groups_scanned": 1,
+        "total_row_groups_to_scan": 1,
+        "total_rows_scanned": 10000,
+        "total_time": 0.000225087
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 585696,
+        "peak_streaming_buffer_size": 16,
+        "peak_temp_dir_size": 0,
+        "total_bytes_spilled": 0,
+        "total_memory_allocated": 0
+    }
+}

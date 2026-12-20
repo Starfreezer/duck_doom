@@ -1,0 +1,49 @@
+{
+  "versions": [
+    "2.0.1",
+    "1.5.0"
+  ],
+  "threads": [
+    1,
+    2
+  ],
+  "modes": [
+    "direct",
+    "prepared"
+  ],
+  "rounds": 3,
+  "seed": 20261220,
+  "map": "E1M1",
+  "pose_count": 73,
+  "expected_samples_per_config": 219,
+  "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "cpu_count": 16,
+  "native_only": false,
+  "profiles": true,
+  "cardinalities": true,
+  "thresholds": [
+    12
+  ],
+  "variant_thresholds": [
+    12
+  ],
+  "variants": [
+    "struct_argmin",
+    "span_control",
+    "wall_whole",
+    "all_whole",
+    "wall_edges",
+    "all_edges",
+    "wall_mask",
+    "all_mask"
+  ],
+  "source_size": 58208256,
+  "timing": "execute + fetchall; prepare, validation, hashes, profiles excluded",
+  "sql_sha256": {
+    "renderer_flat_late.sql": "ac9c45befe605941b17e681f18d5e81712044a66a328a3ec0ccd3bfeebf22c8d",
+    "renderer_flat_setup.sql": "09ff3b016812d50eed3bb37d261255c3f037d32b8b23d3e7b4c9278b9fd02206"
+  },
+  "source_sha256": "7f81d19a0692b400b38e117881c32f90dca3b61a1fed08e9e9a7c857c36112d0",
+  "source_unchanged_after_run": true
+}

@@ -1,0 +1,150 @@
+{
+    "all_optimizers": 0.00008918600000000001,
+    "cumulative_optimizer_timing": 0.000088956,
+    "planner": 0.00004897,
+    "planner_binding": 0.00009413600000000001,
+    "physical_planner": 0.000008494999999999999,
+    "physical_planner_column_binding": 0.000001258,
+    "physical_planner_resolve_types": 1.93e-7,
+    "physical_planner_create_plan": 0.000005887,
+    "optimizer_expression_rewriter": 0.000008881,
+    "optimizer_filter_pullup": 7.99e-7,
+    "optimizer_filter_pushdown": 0.000016944,
+    "optimizer_empty_result_pullup": 3.67e-7,
+    "optimizer_late_materialization": 2.57e-7,
+    "latency": 0.000524449,
+    "optimizer_materialized_cte": 0.0,
+    "rows_returned": 0,
+    "result_set_size": 0,
+    "optimizer_sum_rewriter": 0.000002701,
+    "optimizer_extension": 0.0,
+    "cumulative_rows_scanned": 15000,
+    "optimizer_join_filter_pushdown": 0.0000054,
+    "optimizer_sampling_pushdown": 1.74e-7,
+    "optimizer_reorder_filter": 0.000002645,
+    "cumulative_cardinality": 29999,
+    "optimizer_duplicate_groups": 8.73e-7,
+    "extra_info": {},
+    "optimizer_compressed_materialization": 0.0,
+    "cpu_time": 0.0001236,
+    "optimizer_top_n": 2.11e-7,
+    "blocked_thread_time": 0.0,
+    "optimizer_limit_pushdown": 2.21e-7,
+    "query_name": "EXECUTE p(9999::BIGINT)",
+    "optimizer_build_side_probe_side": 0.000003012,
+    "optimizer_column_lifetime": 0.0000029020000000000003,
+    "optimizer_common_aggregate": 5.97e-7,
+    "optimizer_common_subexpressions": 6.71e-7,
+    "optimizer_statistics_propagation": 0.000010157,
+    "optimizer_unused_columns": 0.000004161,
+    "optimizer_unnest_rewriter": 2.66e-7,
+    "optimizer_deliminator": 2.02e-7,
+    "optimizer_join_order": 0.000026588,
+    "optimizer_in_clause": 4.13e-7,
+    "optimizer_regex_range": 2.11e-7,
+    "optimizer_cte_filter_pusher": 3.03e-7,
+    "children": [
+        {
+            "operator_timing": 0.0,
+            "result_set_size": 0,
+            "operator_rows_scanned": 0,
+            "cumulative_rows_scanned": 15000,
+            "operator_cardinality": 0,
+            "operator_type": "EXECUTE",
+            "operator_name": "EXECUTE",
+            "cumulative_cardinality": 29999,
+            "extra_info": {},
+            "cpu_time": 0.0001236,
+            "children": [
+                {
+                    "operator_timing": 9.01e-7,
+                    "result_set_size": 8,
+                    "operator_rows_scanned": 0,
+                    "cumulative_rows_scanned": 15000,
+                    "operator_cardinality": 1,
+                    "operator_type": "UNGROUPED_AGGREGATE",
+                    "operator_name": "UNGROUPED_AGGREGATE",
+                    "cumulative_cardinality": 29999,
+                    "extra_info": {
+                        "Aggregates": "count_star()"
+                    },
+                    "cpu_time": 0.0001236,
+                    "children": [
+                        {
+                            "operator_timing": 0.00008715099999999999,
+                            "result_set_size": 80000,
+                            "operator_rows_scanned": 0,
+                            "cumulative_rows_scanned": 15000,
+                            "operator_cardinality": 5000,
+                            "operator_type": "HASH_JOIN",
+                            "operator_name": "HASH_JOIN",
+                            "cumulative_cardinality": 29998,
+                            "extra_info": {
+                                "Join Type": "INNER",
+                                "Conditions": "i = i",
+                                "Estimated Cardinality": "200"
+                            },
+                            "cpu_time": 0.00012269899999999999,
+                            "children": [
+                                {
+                                    "operator_timing": 0.000008678,
+                                    "result_set_size": 79992,
+                                    "operator_rows_scanned": 0,
+                                    "cumulative_rows_scanned": 10000,
+                                    "operator_cardinality": 9999,
+                                    "operator_type": "FILTER",
+                                    "operator_name": "FILTER",
+                                    "cumulative_cardinality": 19998,
+                                    "extra_info": {
+                                        "Expression": "(i <= 9998)",
+                                        "Estimated Cardinality": "2000"
+                                    },
+                                    "cpu_time": 0.00003013,
+                                    "children": [
+                                        {
+                                            "operator_timing": 0.000021452,
+                                            "result_set_size": 79992,
+                                            "operator_rows_scanned": 10000,
+                                            "cumulative_rows_scanned": 10000,
+                                            "operator_cardinality": 9999,
+                                            "operator_type": "TABLE_SCAN",
+                                            "operator_name": "SEQ_SCAN ",
+                                            "cumulative_cardinality": 9999,
+                                            "extra_info": {
+                                                "Table": "a",
+                                                "Type": "Sequential Scan",
+                                                "Projections": "i",
+                                                "Filters": "i<9999",
+                                                "Estimated Cardinality": "2000"
+                                            },
+                                            "cpu_time": 0.000021452,
+                                            "children": []
+                                        }
+                                    ]
+                                },
+                                {
+                                    "operator_timing": 0.000005418,
+                                    "result_set_size": 40000,
+                                    "operator_rows_scanned": 5000,
+                                    "cumulative_rows_scanned": 5000,
+                                    "operator_cardinality": 5000,
+                                    "operator_type": "TABLE_SCAN",
+                                    "operator_name": "SEQ_SCAN ",
+                                    "cumulative_cardinality": 5000,
+                                    "extra_info": {
+                                        "Table": "b",
+                                        "Type": "Sequential Scan",
+                                        "Projections": "i",
+                                        "Estimated Cardinality": "1000"
+                                    },
+                                    "cpu_time": 0.000005418,
+                                    "children": []
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

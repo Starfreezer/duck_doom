@@ -1,0 +1,67 @@
+{
+   "name":  "Query", 
+   "result": 0.000091,
+   "timing": 0.000091,
+   "cardinality": 0,
+   "extra-info": "SELECT count(*) FROM a WHERE i < 100", 
+   "timings": [
+   {
+   "annotation": "physical_planner", 
+   "timing": 0.000007
+   },
+   {
+   "annotation": "physical_planner > column_binding", 
+   "timing": 0.000002
+   },
+   {
+   "annotation": "physical_planner > create_plan", 
+   "timing": 0.000003
+   },
+   {
+   "annotation": "physical_planner > resolve_types", 
+   "timing": 0.000000
+   },
+   {
+   "annotation": "planner", 
+   "timing": 0.000029
+   },
+   {
+   "annotation": "planner > binder", 
+   "timing": 0.000029
+   }
+   ],
+   "children": [
+    {
+      "name": "RESULT_COLLECTOR",
+      "timing":0.000001,
+      "cardinality":0,
+      "extra_info": "",
+      "children": [
+       {
+         "name": "UNGROUPED_AGGREGATE",
+         "timing":0.000001,
+         "cardinality":1,
+         "extra_info": "count_star()",
+         "children": [
+          {
+            "name": "FILTER",
+            "timing":0.000008,
+            "cardinality":100,
+            "extra_info": "(i < CAST(100 AS BIGINT))\n[INFOSEPARATOR]\nEC: 10000",
+            "children": [
+             {
+               "name": "SEQ_SCAN ",
+               "timing":0.000005,
+               "cardinality":10000,
+               "extra_info": "a\n[INFOSEPARATOR]\n\n[INFOSEPARATOR]\nEC: 10000",
+               "children": [
+               ]
+             }
+            ]
+          }
+         ]
+       }
+      ]
+    }
+   ]
+}

@@ -1,0 +1,88 @@
+{
+  "duckdb_python": "2.0.1",
+  "duckdb_module": "/home/lukas_eisenstecken/duckdoom/.venv/lib/python3.12/site-packages/duckdb/__init__.py",
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "executable": "/home/lukas_eisenstecken/duckdoom/.venv/bin/python",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "rounds": 30,
+  "values": [
+    1,
+    100,
+    9999,
+    -1,
+    5000,
+    10001,
+    1
+  ],
+  "cases": {
+    "constant": [
+      "SELECT 42::BIGINT",
+      false
+    ],
+    "parameter": [
+      "SELECT $1::BIGINT + 1",
+      true
+    ],
+    "table_aggregate": [
+      "SELECT sum(i) FROM a",
+      false
+    ],
+    "table_filter": [
+      "SELECT count(*) FROM a WHERE i < $1::BIGINT",
+      true
+    ],
+    "table_join": [
+      "SELECT count(*) FROM a JOIN b USING (i) WHERE a.i < $1::BIGINT",
+      true
+    ]
+  },
+  "threads": 1,
+  "note": "Synthetic in-memory workload; timings include Python fetch. Profile phase fields are diagnostic, not plan-cache counters.",
+  "pragma_version_columns": [
+    "library_version",
+    "source_id",
+    "codename"
+  ],
+  "pragma_version": [
+    [
+      "v2.0.1",
+      "8d78114e90",
+      "Cyanoptera"
+    ]
+  ],
+  "settings": [
+    [
+      "disabled_optimizers",
+      ""
+    ],
+    [
+      "enable_optimizer",
+      "true"
+    ],
+    [
+      "enable_profiling",
+      null
+    ],
+    [
+      "memory_limit",
+      "12.1 GiB"
+    ],
+    [
+      "perfect_ht_threshold",
+      "12"
+    ],
+    [
+      "preserve_insertion_order",
+      "true"
+    ],
+    [
+      "threads",
+      "16"
+    ]
+  ],
+  "actual_samples": 600,
+  "expected_samples": 600,
+  "profile_attempts": 60,
+  "profile_errors": 0,
+  "case_errors": 0
+}

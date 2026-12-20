@@ -1,0 +1,346 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000006209,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 0,
+                    "intermediate_size_bytes": 0,
+                    "timing": 0.0,
+                    "type": "EXECUTE",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Aggregates": [
+                                    "count_star()",
+                                    "sum(#0)"
+                                ],
+                                "Estimated Cardinality": "1"
+                            },
+                            "intermediate_rows": 1,
+                            "intermediate_size_bytes": 24,
+                            "timing": 9.27e-7,
+                            "type": "UNGROUPED_AGGREGATE",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Projections": "(i + SUBQUERY)",
+                                        "Estimated Cardinality": "0"
+                                    },
+                                    "intermediate_rows": 250,
+                                    "intermediate_size_bytes": 2000,
+                                    "timing": 0.000001045,
+                                    "type": "PROJECTION",
+                                    "children": [
+                                        {
+                                            "extra_info": {},
+                                            "intermediate_rows": 250,
+                                            "intermediate_size_bytes": 8000,
+                                            "timing": 0.000002053,
+                                            "type": "CROSS_PRODUCT",
+                                            "children": [
+                                                {
+                                                    "extra_info": {
+                                                        "Projections": [
+                                                            "CASE  WHEN ((#1 > 1)) THEN (\"error\"('More than one row returned by a subquery used as an expression - scalar subqueries can only return a single row.",
+                                                            "Use \"SET scalar_subquery_error_on_multiple_rows=false\" to revert to previous behavior of returning a random row.')) ELSE #0 END"
+                                                        ],
+                                                        "Estimated Cardinality": "1"
+                                                    },
+                                                    "intermediate_rows": 1,
+                                                    "intermediate_size_bytes": 8,
+                                                    "timing": 4.63e-7,
+                                                    "type": "PROJECTION",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Aggregates": [
+                                                                    "\"first\"(#0)",
+                                                                    "count_star()"
+                                                                ],
+                                                                "Estimated Cardinality": "1"
+                                                            },
+                                                            "intermediate_rows": 1,
+                                                            "intermediate_size_bytes": 16,
+                                                            "timing": 4.07e-7,
+                                                            "type": "UNGROUPED_AGGREGATE",
+                                                            "children": [
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Projections": "#0",
+                                                                        "Estimated Cardinality": "1"
+                                                                    },
+                                                                    "intermediate_rows": 1,
+                                                                    "intermediate_size_bytes": 8,
+                                                                    "timing": 3.7e-8,
+                                                                    "type": "PROJECTION",
+                                                                    "children": [
+                                                                        {
+                                                                            "extra_info": {
+                                                                                "Table": "memory.main.camera_state",
+                                                                                "Type": "Sequential Scan",
+                                                                                "Projections": "shift",
+                                                                                "Estimated Cardinality": "1"
+                                                                            },
+                                                                            "intermediate_rows": 1,
+                                                                            "intermediate_size_bytes": 8,
+                                                                            "row_groups_scanned": 1,
+                                                                            "rows_scanned": 1,
+                                                                            "timing": 5.65e-7,
+                                                                            "total_row_groups_to_scan": 1,
+                                                                            "type": "TABLE_SCAN"
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "extra_info": {
+                                                        "Join Type": "INNER",
+                                                        "Conditions": "i < SUBQUERY",
+                                                        "Estimated Cardinality": "0"
+                                                    },
+                                                    "intermediate_rows": 250,
+                                                    "intermediate_size_bytes": 6000,
+                                                    "timing": 0.000005609,
+                                                    "type": "NESTED_LOOP_JOIN",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Join Type": "INNER",
+                                                                "Conditions": "i >= SUBQUERY",
+                                                                "Estimated Cardinality": "21"
+                                                            },
+                                                            "intermediate_rows": 250,
+                                                            "intermediate_size_bytes": 4000,
+                                                            "timing": 0.0000056639999999999995,
+                                                            "type": "NESTED_LOOP_JOIN",
+                                                            "children": [
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Table": "memory.main.a",
+                                                                        "Type": "Sequential Scan",
+                                                                        "Projections": "i",
+                                                                        "Dynamic Filters": "((i >= 9749) AND (i < 9999))",
+                                                                        "Estimated Cardinality": "10000"
+                                                                    },
+                                                                    "intermediate_rows": 250,
+                                                                    "intermediate_size_bytes": 2000,
+                                                                    "row_groups_scanned": 1,
+                                                                    "rows_scanned": 7952,
+                                                                    "timing": 0.000011151,
+                                                                    "total_row_groups_to_scan": 1,
+                                                                    "type": "TABLE_SCAN"
+                                                                },
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Projections": [
+                                                                            "CASE  WHEN ((#1 > 1)) THEN (\"error\"('More than one row returned by a subquery used as an expression - scalar subqueries can only return a single row.",
+                                                                            "Use \"SET scalar_subquery_error_on_multiple_rows=false\" to revert to previous behavior of returning a random row.')) ELSE #0 END"
+                                                                        ],
+                                                                        "Estimated Cardinality": "1"
+                                                                    },
+                                                                    "intermediate_rows": 1,
+                                                                    "intermediate_size_bytes": 8,
+                                                                    "timing": 4.62e-7,
+                                                                    "type": "PROJECTION",
+                                                                    "children": [
+                                                                        {
+                                                                            "extra_info": {
+                                                                                "Aggregates": [
+                                                                                    "\"first\"(#0)",
+                                                                                    "count_star()"
+                                                                                ],
+                                                                                "Estimated Cardinality": "1"
+                                                                            },
+                                                                            "intermediate_rows": 1,
+                                                                            "intermediate_size_bytes": 16,
+                                                                            "timing": 4.3499999999999996e-7,
+                                                                            "type": "UNGROUPED_AGGREGATE",
+                                                                            "children": [
+                                                                                {
+                                                                                    "extra_info": {
+                                                                                        "Projections": "#0",
+                                                                                        "Estimated Cardinality": "1"
+                                                                                    },
+                                                                                    "intermediate_rows": 1,
+                                                                                    "intermediate_size_bytes": 8,
+                                                                                    "timing": 7.4e-8,
+                                                                                    "type": "PROJECTION",
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "extra_info": {
+                                                                                                "Table": "memory.main.camera_state",
+                                                                                                "Type": "Sequential Scan",
+                                                                                                "Projections": "lo",
+                                                                                                "Estimated Cardinality": "1"
+                                                                                            },
+                                                                                            "intermediate_rows": 1,
+                                                                                            "intermediate_size_bytes": 8,
+                                                                                            "row_groups_scanned": 1,
+                                                                                            "rows_scanned": 1,
+                                                                                            "timing": 8.7e-7,
+                                                                                            "total_row_groups_to_scan": 1,
+                                                                                            "type": "TABLE_SCAN"
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "extra_info": {
+                                                                "Projections": [
+                                                                    "CASE  WHEN ((#1 > 1)) THEN (\"error\"('More than one row returned by a subquery used as an expression - scalar subqueries can only return a single row.",
+                                                                    "Use \"SET scalar_subquery_error_on_multiple_rows=false\" to revert to previous behavior of returning a random row.')) ELSE #0 END"
+                                                                ],
+                                                                "Estimated Cardinality": "1"
+                                                            },
+                                                            "intermediate_rows": 1,
+                                                            "intermediate_size_bytes": 8,
+                                                            "timing": 0.000002165,
+                                                            "type": "PROJECTION",
+                                                            "children": [
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Aggregates": [
+                                                                            "\"first\"(#0)",
+                                                                            "count_star()"
+                                                                        ],
+                                                                        "Estimated Cardinality": "1"
+                                                                    },
+                                                                    "intermediate_rows": 1,
+                                                                    "intermediate_size_bytes": 16,
+                                                                    "timing": 0.000001324,
+                                                                    "type": "UNGROUPED_AGGREGATE",
+                                                                    "children": [
+                                                                        {
+                                                                            "extra_info": {
+                                                                                "Projections": "#0",
+                                                                                "Estimated Cardinality": "1"
+                                                                            },
+                                                                            "intermediate_rows": 1,
+                                                                            "intermediate_size_bytes": 8,
+                                                                            "timing": 3.52e-7,
+                                                                            "type": "PROJECTION",
+                                                                            "children": [
+                                                                                {
+                                                                                    "extra_info": {
+                                                                                        "Table": "memory.main.camera_state",
+                                                                                        "Type": "Sequential Scan",
+                                                                                        "Projections": "hi",
+                                                                                        "Estimated Cardinality": "1"
+                                                                                    },
+                                                                                    "intermediate_rows": 1,
+                                                                                    "intermediate_size_bytes": 8,
+                                                                                    "row_groups_scanned": 1,
+                                                                                    "rows_scanned": 1,
+                                                                                    "timing": 0.000003693,
+                                                                                    "total_row_groups_to_scan": 1,
+                                                                                    "type": "TABLE_SCAN"
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000003618,
+        "aggregate_reuse": 0.000002739,
+        "build_side_probe_side": 0.000004192,
+        "column_lifetime": 0.000002462,
+        "common_aggregate": 0.000001582,
+        "common_subexpressions": 0.000004284,
+        "common_subplan": 0.000035655,
+        "cte_filter_pusher": 3.06e-7,
+        "cte_inlining": 3.71e-7,
+        "deliminator": 3.89e-7,
+        "duplicate_groups": 0.000003415,
+        "empty_result_pullup": 3.79e-7,
+        "expression_rewriter": 0.00002741,
+        "filter_pullup": 0.000001166,
+        "filter_pushdown": 0.000010882,
+        "grouping_sets": 8.51e-7,
+        "in_clause": 7.78e-7,
+        "join_elimination": 0.000001934,
+        "join_filter_pushdown": 0.000015242,
+        "join_order": 0.000083083,
+        "late_materialization": 4.62e-7,
+        "limit_pushdown": 3.24e-7,
+        "outer_join_simplification": 0.000003091,
+        "partial_aggregate_pushdown": 0.000001416,
+        "partitioned_execution": 3.8e-7,
+        "projection_placement": 0.000001471,
+        "projection_pullup": 0.000005533,
+        "redundant_order_keys": 0.000001036,
+        "regex_range": 2.77e-7,
+        "reorder_filter": 9.26e-7,
+        "row_group_pruner": 2.68e-7,
+        "row_number_rewriter": 3.51e-7,
+        "sampling_pushdown": 2.5e-7,
+        "scalar_fn_pushdown": 2.03e-7,
+        "statistics_propagation": 0.000014057,
+        "top_n": 3.05e-7,
+        "top_n_window_elimination": 0.000001082,
+        "total_time": 0.000266322,
+        "type_pushdown": 3.7e-7,
+        "unnest_rewriter": 5.09e-7,
+        "unused_columns": 0.000007172,
+        "window_self_join": 3.52e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000004645,
+        "create_plan": 0.000010929,
+        "resolve_types": 3.05e-7,
+        "total_time": 0.000018832
+    },
+    "planner": {
+        "binding_time": 0.000236828,
+        "total_time": 0.000163935
+    },
+    "query": {
+        "cpu_time": 0.00004350499999999999,
+        "sql": "EXECUTE p",
+        "total_intermediate_rows": 1263,
+        "total_intermediate_size_bytes": 22144,
+        "total_row_groups_scanned": 4,
+        "total_row_groups_to_scan": 4,
+        "total_rows_scanned": 7955,
+        "total_time": 0.000693395
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 2047920,
+        "peak_streaming_buffer_size": 0,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 1310720
+    }
+}
