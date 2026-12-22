@@ -1,0 +1,37 @@
+╭─ Summary ───────────╮
+│ Total Time: 0.0014s │
+╰─────────────────────╯
+╭─ Projection ───────────────────────────────────────────────────────────╮
+│ Projections: thing_id, depth, side, base_z, sector_light, fullbright,  │
+│              lump_name, flipped, width, height, left_offset,           │
+│              top_offset                                                │
+│ 55 rows                                                            0µs │
+╰────────────────────────────────────┬───────────────────────────────────╯
+╭─ Hash Join ────────────────────────┴───────────────────────────────────╮
+│ Join Type: INNER                                                       │
+│ Conditions:                                                            │
+│ sprite = sprite, frame = frame, wanted_rotation = wanted_rotation      │
+│ 55 rows                                                            0µs │
+╰────────────────────────────────────┰┰──────────────────────────────────╯
+                                     ┃┠─────────────────────────────────────────────────────────────╮
+╭─ Table Scan ───────────────────────┚┖──────────────────────────────────╮  ╭─ Projection ──────────┴──────────────────────╮
+│ Table: "temp".main.sprite_rotation_lookup                              │  │ Projections: thing_id, sprite, frame,        │
+│ Type: Sequential Scan                                                  │  │              fullbright, base_z,             │
+│ Projections: sprite, frame, wanted_rotation, lump_name, flipped,       │  │              sector_light, depth, side,      │
+│              width, height, left_offset, top_offset                    │  │              wanted_rotation                 │
+│ Dynamic Filters:                                                       │  │ 55 rows                                  0µs │
+│ optional: (sprite >= 'ARM1') AND optional: (sprite <= 'TROO'),         │  ╰───────────────────────┬──────────────────────╯
+│ optional: (frame >= 'A') AND optional: (frame <= 'W'),                 │  ╭─ Cross Product ───────┴──────────────────────╮
+│ optional: (wanted_rotation >= 1) AND optional: (wanted_rotation <= 8)  │  │ 55 rows                                  0µs │
+│ Row Groups Scanned: 1 / 1                                              │  ╰───────────────────────┬──────────────────────╯
+│ 2,088 rows                                                         0µs │                          ├──────────────────────────────────╮
+╰────────────────────────────────────────────────────────────────────────╯  ╭─ Table Scan ──────────┴──────────────────────╮  ╭─ Projection ────╮
+                                                                            │ Table: "temp".main.sprite_viewspace_snapshot │  │ Projections: x, │
+                                                                            │ Type: Sequential Scan                        │  │              y  │
+                                                                            │ Projections: thing_id, x, y, angle, sprite,  │  │ 1 row       0µs │
+                                                                            │              frame, fullbright, base_z,      │  ╰────────┬────────╯
+                                                                            │              sector_light, depth, side       │  ╭─ Dummy Scan ────╮
+                                                                            │ Filters: pose_id = 0, depth >= 4.0           │  │ 1 row       0µs │
+                                                                            │ Row Groups Scanned: 1 / 1                    │  ╰─────────────────╯
+                                                                            │ 55 rows                                  0µs │
+                                                                            ╰──────────────────────────────────────────────╯

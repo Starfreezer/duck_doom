@@ -56,9 +56,13 @@ def main():
 
     renderer = (ROOT / "sql/renderer_flat_late.sql").read_text(encoding="utf-8-sig")
     setup = (ROOT / "sql/renderer_flat_setup.sql").read_text(encoding="utf-8-sig")
+    setup_sprites = (ROOT / "sql/renderer_flat_sprite_setup.sql").read_text(encoding="utf-8-sig")
+    setup_sprite_runs = (ROOT / "sql/renderer_flat_sprite_runs_setup.sql").read_text(encoding="utf-8-sig")
     with duckdb.connect(str(args.db), read_only=True) as con:
         con.execute(f"SET threads = {args.threads}")
         con.execute(setup)
+        con.execute(setup_sprites)
+        con.execute(setup_sprite_runs)
         world, spawn = get_spawn(con, renderer, args.map, args.skill)
         x, y, z, angle = spawn
 

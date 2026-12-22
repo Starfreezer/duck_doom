@@ -130,6 +130,267 @@ WITH RECURSIVE render_context AS (
 -- @test-cut: sprite_viewspace
 
 
+, sprite_variants AS (
+    SELECT
+        s.thing_id,
+        s.depth,
+        s.side,
+        s.base_z,
+        s.sector_light,
+        s.fullbright,
+
+        sf.lump_name,
+        sf.flipped,
+        sf.width,
+        sf.height,
+        sf.left_offset,
+        sf.top_offset
+
+    FROM (
+        SELECT
+            sv.*,
+
+            -- Reverse the bearing (180 degrees), then center the
+            -- 45-degree rotation intervals (22.5 degrees).
+            (
+                (
+                    FLOOR(
+                        (
+                            DEGREES(
+                                ATAN2(sv.y - c.py, sv.x - c.px)
+                            )
+                            - sv.angle + 202.5
+                        ) / 45.0
+                    )::INTEGER % 8 + 8
+                ) % 8 + 1
+            )::SMALLINT AS wanted_rotation
+
+        FROM sprite_viewspace sv
+        CROSS JOIN cam c
+
+        -- Match the original sprite near-depth threshold.
+        WHERE sv.depth >= 4.0
+    ) s
+
+    JOIN sprite_rotation_lookup sf
+      ON sf.sprite = s.sprite
+     AND sf.frame = s.frame
+     AND sf.wanted_rotation = s.wanted_rotation
+)
+-- @test-cut: sprite_variants
+
+
+, sprite_projected AS (
+    SELECT
+        p.thing_id,
+        p.depth,
+        p.scale,
+        p.lump_name,
+        p.flipped,
+        p.width,
+        p.height,
+        p.sector_light,
+        p.fullbright,
+
+        p.x_left,
+        p.x_right,
+        p.y_top,
+        p.y_bottom
+
+    FROM (
+        SELECT
+            v.*,
+
+            rs.focal / v.depth AS scale,
+
+            rs.cx + scale * v.side AS origin_x,
+
+            origin_x - scale * v.left_offset
+                AS x_left,
+
+            origin_x + scale * (
+                v.width::INTEGER - v.left_offset
+            ) AS x_right,
+
+            rs.cy - scale * (
+                v.base_z + v.top_offset - c.pz
+            ) AS y_top,
+
+            rs.cy - scale * (
+                v.base_z + v.top_offset
+                - v.height - c.pz
+            ) AS y_bottom,
+
+            rs.screen_w,
+            rs.screen_h
+
+        FROM sprite_variants v
+        CROSS JOIN cam c
+        CROSS JOIN render_settings rs
+    ) p
+
+    -- Exact rectangle rejection; preserve fractional, unclipped bounds
+    -- for subsequent source-coordinate sampling and span clipping.
+    WHERE p.x_right > 0
+      AND p.x_left < p.screen_w
+      AND p.y_bottom > 0
+      AND p.y_top < p.screen_h
+)
+-- @test-cut: sprite_projected
+
+
+, sprite_screen_columns AS (
+    SELECT
+        s.thing_id,
+        s.col_x,
+        s.depth,
+        s.scale,
+        s.lump_name,
+
+        CASE WHEN s.flipped
+            THEN s.width - 1 - s.raw_u
+            ELSE s.raw_u
+        END::SMALLINT AS source_x,
+
+        s.y_top,
+        s.y_bottom,
+        s.height,
+        s.sector_light,
+        s.fullbright
+
+    FROM (
+        SELECT
+            p.*,
+            xs.x::INTEGER AS col_x,
+
+            LEAST(
+                p.width - 1,
+                GREATEST(
+                    0,
+                    FLOOR(
+                        (xs.x - p.x_left) / p.scale
+                    )::INTEGER
+                )
+            ) AS raw_u
+
+        FROM sprite_projected p
+
+        JOIN range(0, 320) AS xs(x)
+          ON xs.x >= FLOOR(p.x_left)
+         AND xs.x < CEIL(p.x_right)
+    ) s
+)
+-- @test-cut: sprite_screen_columns
+
+
+, sprite_spans AS (
+    SELECT
+        s.thing_id,
+        s.col_x,
+        s.depth,
+        s.sector_light,
+        s.fullbright,
+        s.y_start,
+        s.y_end
+
+    FROM (
+        SELECT
+            p.thing_id,
+            p.col_x,
+            p.depth,
+            p.sector_light,
+            p.fullbright,
+
+            -- Correct an interior boundary if forward projection
+            -- rounds differently from inverse nearest-neighbor sampling.
+            GREATEST(
+                0,
+                FLOOR(p.y_top),
+                CASE
+                    WHEN p.source_start = 0 THEN FLOOR(p.y_top)
+                    WHEN (p.lo - 1 - p.y_top) / p.scale >= p.source_start
+                        THEN p.lo - 1
+                    WHEN (p.lo - p.y_top) / p.scale < p.source_start
+                        THEN p.lo + 1
+                    ELSE p.lo
+                END
+            )::INTEGER AS y_start,
+
+            LEAST(
+                167,
+                CEIL(p.y_bottom) - 1,
+                CASE
+                    WHEN p.source_end = p.height THEN CEIL(p.y_bottom)
+                    WHEN (p.hi - 1 - p.y_top) / p.scale >= p.source_end
+                        THEN p.hi - 1
+                    WHEN (p.hi - p.y_top) / p.scale < p.source_end
+                        THEN p.hi + 1
+                    ELSE p.hi
+                END - 1
+            )::INTEGER AS y_end
+
+        FROM (
+            SELECT
+                c.thing_id,
+                c.col_x,
+                c.depth,
+                c.sector_light,
+                c.fullbright,
+                c.y_top,
+                c.y_bottom,
+                c.scale,
+                c.height,
+                r.y_start AS source_start,
+                r.y_end AS source_end,
+                CEIL(c.y_top + c.scale * r.y_start) AS lo,
+                CEIL(c.y_top + c.scale * r.y_end) AS hi
+
+            FROM sprite_screen_columns c
+            JOIN sprite_opaque_runs r
+              ON r.lump_name = c.lump_name
+             AND r.x = c.source_x
+        ) p
+    ) s
+
+    WHERE s.y_start <= s.y_end
+)
+-- @test-cut: sprite_spans
+
+
+, sprite_fragments AS (
+    SELECT
+        (ys.y * 320 + s.col_x)::USMALLINT AS pixel_id,
+
+        s.depth,
+
+        -- Disjoint from the wall and plane stable-ID ranges.
+        -- Walls and planes win exact depth ties.
+        (1::BIGINT << 41) + s.thing_id::BIGINT AS stable_id,
+
+        s.color
+
+    FROM (
+        SELECT
+            thing_id,
+            col_x,
+            depth,
+            y_start,
+            y_end,
+
+            CASE
+                WHEN fullbright THEN 255
+                ELSE LEAST(255, GREATEST(0, sector_light))
+            END::UTINYINT AS color
+
+        FROM sprite_spans
+    ) s
+
+    JOIN range(0, 168) AS ys(y)
+      ON ys.y BETWEEN s.y_start AND s.y_end
+)
+-- @test-cut: sprite_fragments
+
+
 , visible_children AS (
     SELECT
         nc.map_id, nc.node_id, nc.side,
@@ -835,6 +1096,11 @@ WITH RECURSIVE render_context AS (
 
     SELECT pixel_id, depth, stable_id, color
     FROM plane_fragments
+
+    UNION ALL
+
+    SELECT pixel_id, depth, stable_id, color
+    FROM sprite_fragments
 )
 -- @test-cut: combined_fragments
 

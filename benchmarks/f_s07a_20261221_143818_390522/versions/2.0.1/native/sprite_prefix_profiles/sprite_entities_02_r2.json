@@ -1,0 +1,521 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0,
+        "total_read_operations": 0,
+        "total_read_time": 0.0,
+        "total_write_operations": 0,
+        "total_write_time": 0.0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "name": "RESULT_COLLECTOR",
+            "timing": 0.000004565,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {
+                        "Projections": [
+                            "thing_id",
+                            "x",
+                            "y",
+                            "angle",
+                            "sprite",
+                            "frame",
+                            "fullbright",
+                            "base_z",
+                            "sector_light"
+                        ],
+                        "Estimated Cardinality": "1"
+                    },
+                    "intermediate_rows": 91,
+                    "intermediate_size_bytes": 5005,
+                    "name": "PROJECTION",
+                    "timing": 0.000001396,
+                    "type": "PROJECTION",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Projections": [
+                                    "#0",
+                                    "#1",
+                                    "#2",
+                                    "#3",
+                                    "#4",
+                                    "#5",
+                                    "#6",
+                                    "#7",
+                                    "#8",
+                                    "#9",
+                                    "#10",
+                                    "#11",
+                                    "#12",
+                                    "#13"
+                                ],
+                                "Estimated Cardinality": "1"
+                            },
+                            "intermediate_rows": 91,
+                            "intermediate_size_bytes": 5989,
+                            "name": "PROJECTION",
+                            "timing": 2.02e-7,
+                            "type": "PROJECTION",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Expression": "(NOT SUBQUERY)",
+                                        "Estimated Cardinality": "1"
+                                    },
+                                    "intermediate_rows": 91,
+                                    "intermediate_size_bytes": 6080,
+                                    "name": "FILTER",
+                                    "timing": 0.0000011380000000000002,
+                                    "type": "FILTER",
+                                    "children": [
+                                        {
+                                            "extra_info": {
+                                                "Join Type": "MARK",
+                                                "Conditions": [
+                                                    "thing_id IS NOT DISTINCT FROM thing_id",
+                                                    "map_id IS NOT DISTINCT FROM map_id"
+                                                ],
+                                                "Estimated Cardinality": "2"
+                                            },
+                                            "intermediate_rows": 91,
+                                            "intermediate_size_bytes": 6080,
+                                            "name": "HASH_JOIN",
+                                            "timing": 8.359999999999999e-7,
+                                            "type": "HASH_JOIN",
+                                            "children": [
+                                                {
+                                                    "extra_info": {
+                                                        "Projections": [
+                                                            "#0",
+                                                            "#5",
+                                                            "#6",
+                                                            "#7",
+                                                            "#8",
+                                                            "#9",
+                                                            "#10",
+                                                            "#11",
+                                                            "#12",
+                                                            "#13",
+                                                            "#14",
+                                                            "#4",
+                                                            "#1",
+                                                            "#2",
+                                                            "#3"
+                                                        ],
+                                                        "Estimated Cardinality": "2"
+                                                    },
+                                                    "intermediate_rows": 91,
+                                                    "intermediate_size_bytes": 6353,
+                                                    "name": "PROJECTION",
+                                                    "timing": 3.12e-7,
+                                                    "type": "PROJECTION",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Join Type": "INNER",
+                                                                "Conditions": [
+                                                                    "map_id = map_id",
+                                                                    "id = sector_id"
+                                                                ],
+                                                                "Estimated Cardinality": "2"
+                                                            },
+                                                            "intermediate_rows": 91,
+                                                            "intermediate_size_bytes": 6353,
+                                                            "name": "HASH_JOIN",
+                                                            "timing": 0.000048272,
+                                                            "type": "HASH_JOIN",
+                                                            "children": [
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Table": "native.main.sectors",
+                                                                        "Type": "Sequential Scan",
+                                                                        "Projections": [
+                                                                            "map_id",
+                                                                            "id",
+                                                                            "ceil_height",
+                                                                            "floor_height",
+                                                                            "light_level"
+                                                                        ],
+                                                                        "Filters": "((id >= 3) AND (id <= 82))",
+                                                                        "Dynamic Filters": [
+                                                                            "(map_id = 1)",
+                                                                            "(optional: (id >= 3) AND optional: (id <= 82))"
+                                                                        ],
+                                                                        "Estimated Cardinality": "85"
+                                                                    },
+                                                                    "intermediate_rows": 80,
+                                                                    "intermediate_size_bytes": 1120,
+                                                                    "name": "SEQ_SCAN",
+                                                                    "row_groups_scanned": 1,
+                                                                    "rows_scanned": 85,
+                                                                    "timing": 0.000005676,
+                                                                    "total_row_groups_to_scan": 1,
+                                                                    "type": "TABLE_SCAN"
+                                                                },
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Join Type": "RIGHT",
+                                                                        "Conditions": "thing_type = type",
+                                                                        "Estimated Cardinality": "2"
+                                                                    },
+                                                                    "intermediate_rows": 91,
+                                                                    "intermediate_size_bytes": 6171,
+                                                                    "name": "HASH_JOIN",
+                                                                    "timing": 0.000043414,
+                                                                    "type": "HASH_JOIN",
+                                                                    "children": [
+                                                                        {
+                                                                            "extra_info": {
+                                                                                "Table": "native.main.thing_combat_defs",
+                                                                                "Type": "Sequential Scan",
+                                                                                "Projections": [
+                                                                                    "thing_type",
+                                                                                    "floats"
+                                                                                ],
+                                                                                "Dynamic Filters": "(optional: (thing_type >= 10) AND optional: (thing_type <= 3004))",
+                                                                                "Estimated Cardinality": "21"
+                                                                            },
+                                                                            "intermediate_rows": 21,
+                                                                            "intermediate_size_bytes": 105,
+                                                                            "name": "SEQ_SCAN",
+                                                                            "row_groups_scanned": 1,
+                                                                            "rows_scanned": 21,
+                                                                            "timing": 0.0000028379999999999998,
+                                                                            "total_row_groups_to_scan": 1,
+                                                                            "type": "TABLE_SCAN"
+                                                                        },
+                                                                        {
+                                                                            "extra_info": {
+                                                                                "Join Type": "LEFT",
+                                                                                "Conditions": [
+                                                                                    "map_id = map_id",
+                                                                                    "thing_id = thing_id"
+                                                                                ],
+                                                                                "Estimated Cardinality": "2"
+                                                                            },
+                                                                            "intermediate_rows": 91,
+                                                                            "intermediate_size_bytes": 7428,
+                                                                            "name": "HASH_JOIN",
+                                                                            "timing": 5.599999999999999e-7,
+                                                                            "type": "HASH_JOIN",
+                                                                            "children": [
+                                                                                {
+                                                                                    "extra_info": {
+                                                                                        "Join Type": "LEFT",
+                                                                                        "Conditions": [
+                                                                                            "map_id = map_id",
+                                                                                            "thing_id = thing_id"
+                                                                                        ],
+                                                                                        "Estimated Cardinality": "2"
+                                                                                    },
+                                                                                    "intermediate_rows": 91,
+                                                                                    "intermediate_size_bytes": 7428,
+                                                                                    "name": "HASH_JOIN",
+                                                                                    "timing": 0.000002287,
+                                                                                    "type": "HASH_JOIN",
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "extra_info": {
+                                                                                                "Join Type": "INNER",
+                                                                                                "Conditions": [
+                                                                                                    "map_id = map_id",
+                                                                                                    "thing_id = id"
+                                                                                                ],
+                                                                                                "Estimated Cardinality": "2"
+                                                                                            },
+                                                                                            "intermediate_rows": 91,
+                                                                                            "intermediate_size_bytes": 6188,
+                                                                                            "name": "HASH_JOIN",
+                                                                                            "timing": 0.000036819,
+                                                                                            "type": "HASH_JOIN",
+                                                                                            "children": [
+                                                                                                {
+                                                                                                    "extra_info": {
+                                                                                                        "Table": "native.main.render_things",
+                                                                                                        "Type": "Sequential Scan",
+                                                                                                        "Projections": [
+                                                                                                            "map_id",
+                                                                                                            "thing_id",
+                                                                                                            "sector_id",
+                                                                                                            "sprite",
+                                                                                                            "frame",
+                                                                                                            "fullbright",
+                                                                                                            "spawn_ceiling",
+                                                                                                            "thing_height"
+                                                                                                        ],
+                                                                                                        "Dynamic Filters": [
+                                                                                                            "(map_id = 1)",
+                                                                                                            "(optional: (thing_id >= 4) AND optional: (thing_id <= 137))"
+                                                                                                        ],
+                                                                                                        "Estimated Cardinality": "129"
+                                                                                                    },
+                                                                                                    "intermediate_rows": 129,
+                                                                                                    "intermediate_size_bytes": 6192,
+                                                                                                    "name": "SEQ_SCAN",
+                                                                                                    "row_groups_scanned": 1,
+                                                                                                    "rows_scanned": 129,
+                                                                                                    "timing": 0.000006659,
+                                                                                                    "total_row_groups_to_scan": 1,
+                                                                                                    "type": "TABLE_SCAN"
+                                                                                                },
+                                                                                                {
+                                                                                                    "extra_info": {
+                                                                                                        "Join Type": "INNER",
+                                                                                                        "Conditions": [
+                                                                                                            "map_id = map_id",
+                                                                                                            "((flags & skill_bit) != 0)"
+                                                                                                        ],
+                                                                                                        "Estimated Cardinality": "4"
+                                                                                                    },
+                                                                                                    "intermediate_rows": 96,
+                                                                                                    "intermediate_size_bytes": 3456,
+                                                                                                    "name": "HASH_JOIN",
+                                                                                                    "timing": 0.000025533,
+                                                                                                    "type": "HASH_JOIN",
+                                                                                                    "children": [
+                                                                                                        {
+                                                                                                            "extra_info": {
+                                                                                                                "Expression": "(id >= 4)",
+                                                                                                                "Estimated Cardinality": "23"
+                                                                                                            },
+                                                                                                            "intermediate_rows": 120,
+                                                                                                            "intermediate_size_bytes": 3840,
+                                                                                                            "name": "FILTER",
+                                                                                                            "timing": 0.00000371,
+                                                                                                            "type": "FILTER",
+                                                                                                            "children": [
+                                                                                                                {
+                                                                                                                    "extra_info": {
+                                                                                                                        "Table": "native.main.things",
+                                                                                                                        "Type": "Sequential Scan",
+                                                                                                                        "Projections": [
+                                                                                                                            "map_id",
+                                                                                                                            "id",
+                                                                                                                            "type",
+                                                                                                                            "flags",
+                                                                                                                            "x",
+                                                                                                                            "y",
+                                                                                                                            "angle",
+                                                                                                                            "z"
+                                                                                                                        ],
+                                                                                                                        "Filters": "((flags & 16) = 0)",
+                                                                                                                        "Dynamic Filters": "(map_id = 1)",
+                                                                                                                        "Estimated Cardinality": "23"
+                                                                                                                    },
+                                                                                                                    "intermediate_rows": 124,
+                                                                                                                    "intermediate_size_bytes": 3968,
+                                                                                                                    "name": "SEQ_SCAN",
+                                                                                                                    "row_groups_scanned": 1,
+                                                                                                                    "rows_scanned": 138,
+                                                                                                                    "timing": 0.000011709000000000001,
+                                                                                                                    "total_row_groups_to_scan": 1,
+                                                                                                                    "type": "TABLE_SCAN"
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "extra_info": {
+                                                                                                                "Projections": [
+                                                                                                                    "map_id",
+                                                                                                                    "skill_bit"
+                                                                                                                ],
+                                                                                                                "Estimated Cardinality": "1"
+                                                                                                            },
+                                                                                                            "intermediate_rows": 1,
+                                                                                                            "intermediate_size_bytes": 8,
+                                                                                                            "name": "PROJECTION",
+                                                                                                            "timing": 6.06e-7,
+                                                                                                            "type": "PROJECTION",
+                                                                                                            "children": [
+                                                                                                                {
+                                                                                                                    "extra_info": {},
+                                                                                                                    "intermediate_rows": 1,
+                                                                                                                    "intermediate_size_bytes": 4,
+                                                                                                                    "name": "DUMMY_SCAN",
+                                                                                                                    "timing": 1.19e-7,
+                                                                                                                    "type": "DUMMY_SCAN"
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        }
+                                                                                                    ]
+                                                                                                }
+                                                                                            ]
+                                                                                        },
+                                                                                        {
+                                                                                            "extra_info": {
+                                                                                                "Table": "native.main.monster_ai",
+                                                                                                "Type": "Sequential Scan",
+                                                                                                "Projections": [
+                                                                                                    "map_id",
+                                                                                                    "thing_id"
+                                                                                                ],
+                                                                                                "Estimated Cardinality": "0"
+                                                                                            },
+                                                                                            "intermediate_rows": 0,
+                                                                                            "intermediate_size_bytes": 0,
+                                                                                            "name": "SEQ_SCAN",
+                                                                                            "row_groups_scanned": 0,
+                                                                                            "rows_scanned": 0,
+                                                                                            "timing": 1.01e-7,
+                                                                                            "total_row_groups_to_scan": 0,
+                                                                                            "type": "TABLE_SCAN"
+                                                                                        }
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "extra_info": {
+                                                                                        "Table": "native.main.thing_health",
+                                                                                        "Type": "Sequential Scan",
+                                                                                        "Projections": [
+                                                                                            "map_id",
+                                                                                            "thing_id"
+                                                                                        ],
+                                                                                        "Estimated Cardinality": "0"
+                                                                                    },
+                                                                                    "intermediate_rows": 0,
+                                                                                    "intermediate_size_bytes": 0,
+                                                                                    "name": "SEQ_SCAN",
+                                                                                    "row_groups_scanned": 0,
+                                                                                    "rows_scanned": 0,
+                                                                                    "timing": 1.93e-7,
+                                                                                    "total_row_groups_to_scan": 0,
+                                                                                    "type": "TABLE_SCAN"
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "extra_info": {
+                                                        "Projections": [
+                                                            "thing_id",
+                                                            "map_id"
+                                                        ],
+                                                        "Estimated Cardinality": "0"
+                                                    },
+                                                    "intermediate_rows": 0,
+                                                    "intermediate_size_bytes": 0,
+                                                    "name": "PROJECTION",
+                                                    "timing": 0.0,
+                                                    "type": "PROJECTION",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Table": "native.main.picked_up_items",
+                                                                "Type": "Sequential Scan",
+                                                                "Projections": [
+                                                                    "map_id",
+                                                                    "thing_id"
+                                                                ],
+                                                                "Filters": [
+                                                                    "(map_id = map_id)",
+                                                                    "(thing_id = thing_id)"
+                                                                ],
+                                                                "Estimated Cardinality": "0"
+                                                            },
+                                                            "intermediate_rows": 0,
+                                                            "intermediate_size_bytes": 0,
+                                                            "name": "SEQ_SCAN",
+                                                            "row_groups_scanned": 0,
+                                                            "rows_scanned": 0,
+                                                            "timing": 8.82e-7,
+                                                            "total_row_groups_to_scan": 0,
+                                                            "type": "TABLE_SCAN"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000002801,
+        "aggregate_reuse": 0.000007045,
+        "build_side_probe_side": 0.000018359,
+        "column_lifetime": 0.000038078,
+        "common_aggregate": 0.000004344,
+        "common_subexpressions": 0.00000607,
+        "common_subplan": 0.000099363,
+        "cte_filter_pusher": 3.95e-7,
+        "cte_inlining": 0.000009606,
+        "deliminator": 0.000060413,
+        "duplicate_groups": 0.000012224,
+        "empty_result_pullup": 5.23e-7,
+        "expression_rewriter": 0.000079746,
+        "filter_pullup": 0.000002829,
+        "filter_pushdown": 0.000105122,
+        "grouping_sets": 0.000002985,
+        "in_clause": 0.000002176,
+        "join_elimination": 0.000006172,
+        "join_filter_pushdown": 0.000039648,
+        "join_order": 0.000435354,
+        "late_materialization": 6.52e-7,
+        "limit_pushdown": 5.14e-7,
+        "outer_join_simplification": 0.000011911,
+        "partial_aggregate_pushdown": 0.000002811,
+        "partitioned_execution": 4.68e-7,
+        "projection_placement": 0.000037407,
+        "projection_pullup": 0.000039097,
+        "redundant_order_keys": 0.000008431,
+        "regex_range": 4.77e-7,
+        "reorder_filter": 0.000004556,
+        "row_group_pruner": 3.03e-7,
+        "row_number_rewriter": 4.59e-7,
+        "sampling_pushdown": 3.22e-7,
+        "scalar_fn_pushdown": 3.21e-7,
+        "self_join_aggregate": 0.000015953,
+        "statistics_propagation": 0.000098775,
+        "top_n": 4.13e-7,
+        "top_n_window_elimination": 0.000001708,
+        "total_time": 0.001249489,
+        "type_pushdown": 5.51e-7,
+        "unnest_rewriter": 7.08e-7,
+        "unused_columns": 0.000095707,
+        "window_self_join": 4.68e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000015935,
+        "create_plan": 0.00002713,
+        "resolve_types": 0.000002176,
+        "total_time": 0.000050751
+    },
+    "planner": {
+        "binding_time": 0.000321242,
+        "total_time": 0.000729852
+    },
+    "query": {
+        "cpu_time": 0.000197827,
+        "sql": "WITH RECURSIVE render_context AS (\n    SELECT $1::int AS map_id,\n           $2::int AS player_thing_id,\n           -- Doom's 0..4 skill\n           $3::int AS skill,\n           CASE WHEN $3::int <= 1 THEN 1\n                WHEN $3::int = 2 THEN 2\n                ELSE 4 END AS skill_bit\n), pos AS (\n    -- The camera pose is passed in rather than read\n    -- from the player Thing, allowing interpolation\n    -- between the 35 Hz gameplay tics.\n    SELECT $4::float8 AS x,\n           $5::float8 AS y,\n           $6::float8 AS z,\n           $7::float8 AS angle\n)\n-- @test-cut: inputs\n\n\n, render_settings AS (\n    SELECT\n        320::int AS screen_w,\n        168::int AS screen_h,\n        radians(90.0)::float8 AS fov_rad,\n        (screen_w / 2.0) AS cx,\n        (screen_h / 2.0) AS cy,\n        (screen_w / 2.0) / tan(fov_rad / 2.0) AS focal,\n        tan(fov_rad / 2.0)::float8 AS tan_half_fov,\n        1e-3 AS near\n)\n-- @test-cut: render_settings\n\n\n, cam AS (\n    SELECT\n        pos.x AS px,\n        pos.y AS py,\n        pos.z AS pz,  -- eye height above floor\n        radians(pos.angle) AS view_rad\n    FROM pos\n)\n-- @test-cut: cam\n\n\n, sprite_entities AS (\n    SELECT\n        rt.thing_id,\n        t.x,\n        t.y,\n        t.angle,\n\n        rt.sprite,\n        rt.frame,\n        rt.fullbright,\n\n        CASE\n            WHEN rt.spawn_ceiling\n                THEN s.ceil_height::INTEGER - rt.thing_height\n            WHEN d.floats AND COALESCE(h.alive, TRUE)\n                THEN t.z\n            ELSE s.floor_height\n        END AS base_z,\n\n        s.light_level AS sector_light\n\n    FROM render_things rt\n\n    CROSS JOIN render_context rc\n\n    JOIN things t\n      ON t.map_id = rt.map_id\n     AND t.id = rt.thing_id\n\n    LEFT JOIN monster_ai ai\n      ON ai.map_id = rt.map_id\n     AND ai.thing_id = rt.thing_id\n\n    LEFT JOIN thing_combat_defs d\n      ON d.thing_type = t.type\n\n    LEFT JOIN thing_health h\n      ON h.map_id = rt.map_id\n     AND h.thing_id = rt.thing_id\n\n    JOIN sectors s\n      ON s.map_id = rt.map_id\n     AND s.id = COALESCE(ai.sector_id, rt.sector_id)\n\n    WHERE rt.map_id = rc.map_id\n      AND rt.thing_id <> rc.player_thing_id\n      -- Difficulty flags: 1 = easy, 2 = medium, 4 = hard.\n      AND (t.flags & rc.skill_bit) <> 0\n      -- Bit 4 (value 16) marks multiplayer-only Things.\n      AND (t.flags & 16) = 0\n\n      AND NOT EXISTS (\n          SELECT 1\n          FROM picked_up_items pu\n          WHERE pu.map_id = rt.map_id\n            AND pu.thing_id = rt.thing_id\n      )\n)\nSELECT * FROM sprite_entities",
+        "total_intermediate_rows": 1482,
+        "total_intermediate_size_bytes": 81768,
+        "total_row_groups_scanned": 4,
+        "total_row_groups_to_scan": 4,
+        "total_rows_scanned": 373,
+        "total_time": 0.003079992
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 15435424,
+        "peak_streaming_buffer_size": 5005,
+        "peak_temp_dir_size": 0,
+        "total_bytes_spilled": 0,
+        "total_memory_allocated": 12845056
+    }
+}

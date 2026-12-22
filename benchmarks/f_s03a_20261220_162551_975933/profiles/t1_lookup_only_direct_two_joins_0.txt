@@ -1,0 +1,48 @@
+╭─ Summary ───────────╮
+│ Total Time: 0.0020s │
+╰─────────────────────╯
+╭─ Projection ───────────────────────────────────────────────────╮
+│ Projections: thing_id, depth, side, base_z, sector_light,      │
+│              fullbright, lump_name, flipped, width, height,    │
+│              left_offset, top_offset                           │
+│ 55 rows                                                    0µs │
+╰────────────────────────────────┬───────────────────────────────╯
+╭─ Filter ───────────────────────┴───────────────────────────────╮
+│ Expression:                                                    │
+│ COALESCE(lump_name, lump_name) IS NOT NULL                     │
+│ 55 rows                                                    0µs │
+╰────────────────────────────────┬───────────────────────────────╯
+╭─ Hash Join ────────────────────┴───────────────────────────────╮
+│ Join Type: LEFT                                                │
+│ Conditions: sprite = sprite, frame = frame, lump_name IS NULL  │
+│ 55 rows                                                    0µs │
+╰────────────────────────────────┬───────────────────────────────╯
+                                 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────┒
+╭─ Hash Join ────────────────────┴───────────────────────────────╮                                                    ╭─ Table Scan ────────┸────────────────────╮
+│ Join Type: RIGHT                                               │                                                    │ Table: duck_doom_test.main.sprite_frames │
+│ Conditions: sprite = sprite, frame = frame,                    │                                                    │ Type: Sequential Scan                    │
+│             rotation = wanted_rotation                         │                                                    │ Projections: sprite, frame, lump_name,   │
+│ 55 rows                                                    0µs │                                                    │              flipped, width, height,     │
+╰────────────────────────────────┰┰──────────────────────────────╯                                                    │              left_offset, top_offset     │
+                                 ┃┠─────────────────────────────────────────────────────────╮                         │ Filters: rotation = 0                    │
+╭─ Table Scan ───────────────────┚┖──────────────────────────────╮  ╭─ Projection ──────────┴──────────────────────╮  │ Row Groups Scanned: 1 / 1                │
+│ Table: duck_doom_test.main.sprite_frames                       │  │ Projections: thing_id, sprite, frame,        │  │ 211 rows                             0µs │
+│ Type: Sequential Scan                                          │  │              fullbright, base_z,             │  ╰──────────────────────────────────────────╯
+│ Projections: sprite, frame, rotation, lump_name, flipped,      │  │              sector_light, depth, side,      │
+│              width, height, left_offset, top_offset            │  │              wanted_rotation                 │
+│ Dynamic Filters:                                               │  │ 55 rows                                  0µs │
+│ optional: (sprite >= 'ARM1') AND optional: (sprite <= 'TROO'), │  ╰───────────────────────┬──────────────────────╯
+│ optional: (frame >= 'A') AND optional: (frame <= 'W'),         │  ╭─ Cross Product ───────┴──────────────────────╮
+│ optional: (rotation >= 1) AND optional: (rotation <= 8)        │  │ 55 rows                                  0µs │
+│ Row Groups Scanned: 1 / 1                                      │  ╰───────────────────────┬──────────────────────╯
+│ 611 rows                                                   0µs │                          ├──────────────────────────────────╮
+╰────────────────────────────────────────────────────────────────╯  ╭─ Table Scan ──────────┴──────────────────────╮  ╭─ Projection ────╮
+                                                                    │ Table: "temp".main.sprite_viewspace_snapshot │  │ Projections: x, │
+                                                                    │ Type: Sequential Scan                        │  │              y  │
+                                                                    │ Projections: thing_id, x, y, angle, sprite,  │  │ 1 row       0µs │
+                                                                    │              frame, fullbright, base_z,      │  ╰────────┬────────╯
+                                                                    │              sector_light, depth, side       │  ╭─ Dummy Scan ────╮
+                                                                    │ Filters: pose_id = 0, depth >= 4.0           │  │ 1 row       0µs │
+                                                                    │ Row Groups Scanned: 1 / 1                    │  ╰─────────────────╯
+                                                                    │ 55 rows                                  0µs │
+                                                                    ╰──────────────────────────────────────────────╯

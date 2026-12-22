@@ -132,6 +132,8 @@ def test_flat_framebuffer_full(frame_con):
 @pytest.mark.parametrize("position", ["spawn", "busy"])
 def test_flat_framebuffer_real_map(con, position):
     init_grid(con)
+    for name in ("renderer_flat_sprite_setup.sql", "renderer_flat_sprite_runs_setup.sql"):
+        con.execute((ROOT / "sql" / name).read_text(encoding="utf-8-sig"))
     map_id, = con.execute("SELECT map_id FROM maps WHERE name = 'E1M1'").fetchone()
     player_id, x, y, angle = con.execute("""
         SELECT id, spawn_x, spawn_y, spawn_angle FROM things

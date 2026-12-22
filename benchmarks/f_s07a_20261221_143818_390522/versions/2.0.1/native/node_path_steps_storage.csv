@@ -1,0 +1,11 @@
+row_group_id,column_name,column_id,column_path,segment_id,segment_type,start,count,compression,stats,has_updates,persistent,block_id,block_offset,additional_block_ids
+0,map_id,0,[0],0,INTEGER,0,2228,Constant,"{'has_no_null': True, 'has_null': False, 'max': 1, 'min': 1}",False,True,-1,0,[]
+0,map_id,0,"[0, 0]",0,VALIDITY,0,2228,Constant,"{'has_no_null': True, 'has_null': False}",False,True,-1,0,[]
+0,ssector_id,1,[1],0,INTEGER,0,2228,BitPacking,"{'has_no_null': True, 'has_null': False, 'max': 236, 'min': 0}",False,True,210,0,[]
+0,ssector_id,1,"[1, 0]",0,VALIDITY,0,2228,Constant,"{'has_no_null': True, 'has_null': False}",False,True,-1,0,[]
+0,depth,2,[2],0,INTEGER,0,2228,RLE,"{'has_no_null': True, 'has_null': False, 'max': 18, 'min': 1}",False,True,210,2272,[]
+0,depth,2,"[2, 0]",0,VALIDITY,0,2228,Constant,"{'has_no_null': True, 'has_null': False}",False,True,-1,0,[]
+0,node_id,3,[3],0,INTEGER,0,2228,BitPacking,"{'has_no_null': True, 'has_null': False, 'max': 235, 'min': 0}",False,True,210,3256,[]
+0,node_id,3,"[3, 0]",0,VALIDITY,0,2228,Constant,"{'has_no_null': True, 'has_null': False}",False,True,-1,0,[]
+0,side,4,[4],0,VARCHAR,0,2228,DICT_FSST,"{'has_no_null': True, 'has_null': False, 'has_unicode': False, 'max': 'R', 'max_string_length': 1, 'min': 'L', 'min_string_length': 1, 'total_string_length': 2228}",False,True,210,5528,[]
+0,side,4,"[4, 0]",0,VALIDITY,0,2228,Constant,"{'has_no_null': True, 'has_null': False}",False,True,-1,0,[]

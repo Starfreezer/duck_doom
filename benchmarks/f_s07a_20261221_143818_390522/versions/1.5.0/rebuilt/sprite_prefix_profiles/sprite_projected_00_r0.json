@@ -1,0 +1,1248 @@
+{
+    "all_optimizers": 0.0011219969999999996,
+    "cumulative_optimizer_timing": 0.001114668,
+    "physical_planner": 0.00009343900000000001,
+    "physical_planner_column_binding": 0.000036838,
+    "physical_planner_create_plan": 0.000045801,
+    "physical_planner_resolve_types": 0.000003802,
+    "planner": 0.001003961,
+    "planner_binding": 0.000991223,
+    "optimizer_common_subplan": 0.000084164,
+    "optimizer_join_elimination": 0.000021179,
+    "total_bytes_written": 0,
+    "total_bytes_read": 0,
+    "system_peak_temp_dir_size": 0,
+    "system_peak_buffer_memory": 52150272,
+    "rows_returned": 0,
+    "wal_replay_entry_count": 0,
+    "optimizer_common_subexpressions": 0.000069753,
+    "result_set_size": 0,
+    "optimizer_window_self_join": 7.63e-7,
+    "query_name": "WITH RECURSIVE render_context AS (\n    SELECT $1::int AS map_id,\n           $2::int AS player_thing_id,\n           -- Doom's 0..4 skill\n           $3::int AS skill,\n           CASE WHEN $3::int <= 1 THEN 1\n                WHEN $3::int = 2 THEN 2\n                ELSE 4 END AS skill_bit\n), pos AS (\n    -- The camera pose is passed in rather than read\n    -- from the player Thing, allowing interpolation\n    -- between the 35 Hz gameplay tics.\n    SELECT $4::float8 AS x,\n           $5::float8 AS y,\n           $6::float8 AS z,\n           $7::float8 AS angle\n)\n-- @test-cut: inputs\n\n\n, render_settings AS (\n    SELECT\n        320::int AS screen_w,\n        168::int AS screen_h,\n        radians(90.0)::float8 AS fov_rad,\n        (screen_w / 2.0) AS cx,\n        (screen_h / 2.0) AS cy,\n        (screen_w / 2.0) / tan(fov_rad / 2.0) AS focal,\n        tan(fov_rad / 2.0)::float8 AS tan_half_fov,\n        1e-3 AS near\n)\n-- @test-cut: render_settings\n\n\n, cam AS (\n    SELECT\n        pos.x AS px,\n        pos.y AS py,\n        pos.z AS pz,  -- eye height above floor\n        radians(pos.angle) AS view_rad\n    FROM pos\n)\n-- @test-cut: cam\n\n\n, sprite_entities AS (\n    SELECT\n        rt.thing_id,\n        t.x,\n        t.y,\n        t.angle,\n\n        rt.sprite,\n        rt.frame,\n        rt.fullbright,\n\n        CASE\n            WHEN rt.spawn_ceiling\n                THEN s.ceil_height::INTEGER - rt.thing_height\n            WHEN d.floats AND COALESCE(h.alive, TRUE)\n                THEN t.z\n            ELSE s.floor_height\n        END AS base_z,\n\n        s.light_level AS sector_light\n\n    FROM render_things rt\n\n    CROSS JOIN render_context rc\n\n    JOIN things t\n      ON t.map_id = rt.map_id\n     AND t.id = rt.thing_id\n\n    LEFT JOIN monster_ai ai\n      ON ai.map_id = rt.map_id\n     AND ai.thing_id = rt.thing_id\n\n    LEFT JOIN thing_combat_defs d\n      ON d.thing_type = t.type\n\n    LEFT JOIN thing_health h\n      ON h.map_id = rt.map_id\n     AND h.thing_id = rt.thing_id\n\n    JOIN sectors s\n      ON s.map_id = rt.map_id\n     AND s.id = COALESCE(ai.sector_id, rt.sector_id)\n\n    WHERE rt.map_id = rc.map_id\n      AND rt.thing_id <> rc.player_thing_id\n      -- Difficulty flags: 1 = easy, 2 = medium, 4 = hard.\n      AND (t.flags & rc.skill_bit) <> 0\n      -- Bit 4 (value 16) marks multiplayer-only Things.\n      AND (t.flags & 16) = 0\n\n      AND NOT EXISTS (\n          SELECT 1\n          FROM picked_up_items pu\n          WHERE pu.map_id = rt.map_id\n            AND pu.thing_id = rt.thing_id\n      )\n)\n-- @test-cut: sprite_entities\n\n\n, sprite_viewspace AS (\n    SELECT\n        s.thing_id,\n        s.x,\n        s.y,\n        s.angle,\n        s.sprite,\n        s.frame,\n        s.fullbright,\n        s.base_z,\n        s.sector_light,\n\n        (s.x - c.px) * COS(c.view_rad)\n          + (s.y - c.py) * SIN(c.view_rad)\n            AS depth,\n\n        (s.x - c.px) * SIN(c.view_rad)\n          - (s.y - c.py) * COS(c.view_rad)\n            AS side\n\n    FROM sprite_entities s\n    CROSS JOIN cam c\n)\n-- @test-cut: sprite_viewspace\n\n\n, sprite_variants AS (\n    SELECT\n        s.thing_id,\n        s.depth,\n        s.side,\n        s.base_z,\n        s.sector_light,\n        s.fullbright,\n\n        sf.lump_name,\n        sf.flipped,\n        sf.width,\n        sf.height,\n        sf.left_offset,\n        sf.top_offset\n\n    FROM (\n        SELECT\n            sv.*,\n\n            -- Reverse the bearing (180 degrees), then center the\n            -- 45-degree rotation intervals (22.5 degrees).\n            (\n                (\n                    FLOOR(\n                        (\n                            DEGREES(\n                                ATAN2(sv.y - c.py, sv.x - c.px)\n                            )\n                            - sv.angle + 202.5\n                        ) / 45.0\n                    )::INTEGER % 8 + 8\n                ) % 8 + 1\n            )::SMALLINT AS wanted_rotation\n\n        FROM sprite_viewspace sv\n        CROSS JOIN cam c\n\n        -- Match the original sprite near-depth threshold.\n        WHERE sv.depth >= 4.0\n    ) s\n\n    JOIN sprite_rotation_lookup sf\n      ON sf.sprite = s.sprite\n     AND sf.frame = s.frame\n     AND sf.wanted_rotation = s.wanted_rotation\n)\n-- @test-cut: sprite_variants\n\n\n, sprite_projected AS (\n    SELECT\n        p.thing_id,\n        p.depth,\n        p.scale,\n        p.lump_name,\n        p.flipped,\n        p.width,\n        p.height,\n        p.sector_light,\n        p.fullbright,\n\n        p.x_left,\n        p.x_right,\n        p.y_top,\n        p.y_bottom\n\n    FROM (\n        SELECT\n            v.*,\n\n            rs.focal / v.depth AS scale,\n\n            rs.cx + scale * v.side AS origin_x,\n\n            origin_x - scale * v.left_offset\n                AS x_left,\n\n            origin_x + scale * (\n                v.width::INTEGER - v.left_offset\n            ) AS x_right,\n\n            rs.cy - scale * (\n                v.base_z + v.top_offset - c.pz\n            ) AS y_top,\n\n            rs.cy - scale * (\n                v.base_z + v.top_offset\n                - v.height - c.pz\n            ) AS y_bottom,\n\n            rs.screen_w,\n            rs.screen_h\n\n        FROM sprite_variants v\n        CROSS JOIN cam c\n        CROSS JOIN render_settings rs\n    ) p\n\n    -- Exact rectangle rejection; preserve fractional, unclipped bounds\n    -- for subsequent source-coordinate sampling and span clipping.\n    WHERE p.x_right > 0\n      AND p.x_left < p.screen_w\n      AND p.y_bottom > 0\n      AND p.y_top < p.screen_h\n)\nSELECT * FROM sprite_projected",
+    "waiting_to_attach_latency": 0.0,
+    "optimizer_statistics_propagation": 0.000148066,
+    "attach_load_storage_latency": 0.0,
+    "optimizer_join_order": 0.00018742,
+    "blocked_thread_time": 0.0,
+    "cpu_time": 0.0006888120000000003,
+    "extra_info": {},
+    "total_memory_allocated": 18612224,
+    "optimizer_in_clause": 0.000006741,
+    "cumulative_cardinality": 4148,
+    "checkpoint_latency": 0.0,
+    "optimizer_unnest_rewriter": 0.000001019,
+    "cumulative_rows_scanned": 2461,
+    "write_to_wal_latency": 0.0,
+    "optimizer_common_aggregate": 0.000006044,
+    "latency": 0.00610701,
+    "attach_replay_wal_latency": 0.0,
+    "optimizer_deliminator": 0.000001102,
+    "commit_local_storage_latency": 0.0,
+    "optimizer_unused_columns": 0.00005696,
+    "optimizer_top_n_window_elimination": 0.000002617,
+    "optimizer_regex_range": 9.46e-7,
+    "optimizer_cte_filter_pusher": 0.00000192,
+    "optimizer_empty_result_pullup": 0.000001276,
+    "optimizer_filter_pushdown": 0.000168024,
+    "optimizer_filter_pullup": 0.00001824,
+    "optimizer_expression_rewriter": 0.000132793,
+    "optimizer_column_lifetime": 0.000076862,
+    "optimizer_build_side_probe_side": 0.000024081,
+    "optimizer_limit_pushdown": 7.53e-7,
+    "optimizer_top_n": 7.16e-7,
+    "optimizer_compressed_materialization": 0.0,
+    "optimizer_duplicate_groups": 0.000029821,
+    "optimizer_reorder_filter": 0.000010452,
+    "optimizer_sampling_pushdown": 5.42e-7,
+    "optimizer_join_filter_pushdown": 0.000026165,
+    "optimizer_extension": 0.0,
+    "optimizer_materialized_cte": 0.0,
+    "optimizer_sum_rewriter": 0.000013133,
+    "optimizer_late_materialization": 9.55e-7,
+    "optimizer_cte_inlining": 0.000021509,
+    "optimizer_row_group_pruner": 6.52e-7,
+    "children": [
+        {
+            "system_peak_temp_dir_size": 0,
+            "system_peak_buffer_memory": 0,
+            "result_set_size": 0,
+            "operator_timing": 9.09e-7,
+            "operator_type": "CTE",
+            "cpu_time": 0.0006851470000000003,
+            "extra_info": {
+                "CTE Name": "cam",
+                "Table Index": "3",
+                "Estimated Cardinality": "26"
+            },
+            "cumulative_cardinality": 4148,
+            "cumulative_rows_scanned": 2461,
+            "operator_cardinality": 0,
+            "operator_name": "CTE",
+            "operator_rows_scanned": 0,
+            "children": [
+                {
+                    "system_peak_temp_dir_size": 0,
+                    "system_peak_buffer_memory": 0,
+                    "result_set_size": 32,
+                    "operator_timing": 8.17e-7,
+                    "operator_type": "PROJECTION",
+                    "cpu_time": 0.000002067,
+                    "extra_info": {
+                        "Projections": [
+                            "px",
+                            "py",
+                            "pz",
+                            "view_rad"
+                        ],
+                        "Estimated Cardinality": "1"
+                    },
+                    "cumulative_cardinality": 3,
+                    "cumulative_rows_scanned": 0,
+                    "operator_cardinality": 1,
+                    "operator_name": "PROJECTION",
+                    "operator_rows_scanned": 0,
+                    "children": [
+                        {
+                            "system_peak_temp_dir_size": 0,
+                            "system_peak_buffer_memory": 0,
+                            "result_set_size": 32,
+                            "operator_timing": 7.9e-7,
+                            "operator_type": "PROJECTION",
+                            "cpu_time": 0.0000012499999999999999,
+                            "extra_info": {
+                                "Projections": [
+                                    "x",
+                                    "y",
+                                    "z",
+                                    "angle"
+                                ],
+                                "Estimated Cardinality": "1"
+                            },
+                            "cumulative_cardinality": 2,
+                            "cumulative_rows_scanned": 0,
+                            "operator_cardinality": 1,
+                            "operator_name": "PROJECTION",
+                            "operator_rows_scanned": 0,
+                            "children": [
+                                {
+                                    "system_peak_temp_dir_size": 0,
+                                    "system_peak_buffer_memory": 0,
+                                    "result_set_size": 4,
+                                    "operator_timing": 4.6e-7,
+                                    "operator_type": "DUMMY_SCAN",
+                                    "cpu_time": 4.6e-7,
+                                    "extra_info": {},
+                                    "cumulative_cardinality": 1,
+                                    "cumulative_rows_scanned": 0,
+                                    "operator_cardinality": 1,
+                                    "operator_name": "DUMMY_SCAN",
+                                    "operator_rows_scanned": 0,
+                                    "children": []
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "system_peak_temp_dir_size": 0,
+                    "system_peak_buffer_memory": 0,
+                    "result_set_size": 1064,
+                    "operator_timing": 3.86e-7,
+                    "operator_type": "PROJECTION",
+                    "cpu_time": 0.0006821710000000003,
+                    "extra_info": {
+                        "Projections": [
+                            "thing_id",
+                            "depth",
+                            "scale",
+                            "lump_name",
+                            "flipped",
+                            "width",
+                            "height",
+                            "sector_light",
+                            "fullbright",
+                            "x_left",
+                            "x_right",
+                            "y_top",
+                            "y_bottom"
+                        ],
+                        "Estimated Cardinality": "26"
+                    },
+                    "cumulative_cardinality": 4145,
+                    "cumulative_rows_scanned": 2461,
+                    "operator_cardinality": 14,
+                    "operator_name": "PROJECTION",
+                    "operator_rows_scanned": 0,
+                    "children": [
+                        {
+                            "system_peak_temp_dir_size": 0,
+                            "system_peak_buffer_memory": 0,
+                            "result_set_size": 1064,
+                            "operator_timing": 0.000002728,
+                            "operator_type": "PROJECTION",
+                            "cpu_time": 0.0006817850000000003,
+                            "extra_info": {
+                                "Projections": [
+                                    "thing_id",
+                                    "depth",
+                                    "sector_light",
+                                    "fullbright",
+                                    "lump_name",
+                                    "flipped",
+                                    "width",
+                                    "height",
+                                    "scale",
+                                    "x_left",
+                                    "x_right",
+                                    "y_top",
+                                    "y_bottom"
+                                ],
+                                "Estimated Cardinality": "26"
+                            },
+                            "cumulative_cardinality": 4131,
+                            "cumulative_rows_scanned": 2461,
+                            "operator_cardinality": 14,
+                            "operator_name": "PROJECTION",
+                            "operator_rows_scanned": 0,
+                            "children": [
+                                {
+                                    "system_peak_temp_dir_size": 0,
+                                    "system_peak_buffer_memory": 0,
+                                    "result_set_size": 1036,
+                                    "operator_timing": 0.000001231,
+                                    "operator_type": "PROJECTION",
+                                    "cpu_time": 0.0006790570000000003,
+                                    "extra_info": {
+                                        "Projections": [
+                                            "thing_id",
+                                            "depth",
+                                            "sector_light",
+                                            "fullbright",
+                                            "lump_name",
+                                            "flipped",
+                                            "width",
+                                            "height",
+                                            "scale",
+                                            "(cx + (#8 * side))",
+                                            "left_offset",
+                                            "cy",
+                                            "(base_z + CAST(top_offset AS FLOAT))",
+                                            "pz"
+                                        ],
+                                        "Estimated Cardinality": "26"
+                                    },
+                                    "cumulative_cardinality": 4117,
+                                    "cumulative_rows_scanned": 2461,
+                                    "operator_cardinality": 14,
+                                    "operator_name": "PROJECTION",
+                                    "operator_rows_scanned": 0,
+                                    "children": [
+                                        {
+                                            "system_peak_temp_dir_size": 0,
+                                            "system_peak_buffer_memory": 0,
+                                            "result_set_size": 1176,
+                                            "operator_timing": 7.99e-7,
+                                            "operator_type": "PROJECTION",
+                                            "cpu_time": 0.0006778260000000003,
+                                            "extra_info": {
+                                                "Projections": [
+                                                    "thing_id",
+                                                    "depth",
+                                                    "sector_light",
+                                                    "fullbright",
+                                                    "lump_name",
+                                                    "flipped",
+                                                    "width",
+                                                    "height",
+                                                    "scale",
+                                                    "cx",
+                                                    "side",
+                                                    "left_offset",
+                                                    "cy",
+                                                    "base_z",
+                                                    "top_offset",
+                                                    "pz"
+                                                ],
+                                                "Estimated Cardinality": "26"
+                                            },
+                                            "cumulative_cardinality": 4103,
+                                            "cumulative_rows_scanned": 2461,
+                                            "operator_cardinality": 14,
+                                            "operator_name": "PROJECTION",
+                                            "operator_rows_scanned": 0,
+                                            "children": [
+                                                {
+                                                    "system_peak_temp_dir_size": 0,
+                                                    "system_peak_buffer_memory": 0,
+                                                    "result_set_size": 1960,
+                                                    "operator_timing": 0.000028278999999999998,
+                                                    "operator_type": "BLOCKWISE_NL_JOIN",
+                                                    "cpu_time": 0.0006770270000000003,
+                                                    "extra_info": {
+                                                        "Join Type": "INNER",
+                                                        "Condition": "((((((cx + ((focal / depth) * side)) - ((focal / depth) * CAST(left_offset AS DOUBLE))) < CAST(screen_w AS DOUBLE)) AND ((cy - ((focal / depth) * (CAST((base_z + CAST(top_offset AS FLOAT)) AS DOUBLE) - pz))) < CAST(screen_h AS DOUBLE))) AND (((cx + ((focal / depth) * side)) + ((focal / depth) * CAST((CAST(width AS INTEGER) - CAST(left_offset AS INTEGER)) AS DOUBLE))) > 0.0)) AND ((cy - ((focal / depth) * (CAST(((base_z + CAST(top_offset AS FLOAT)) - CAST(height AS FLOAT)) AS DOUBLE) - pz))) > 0.0))"
+                                                    },
+                                                    "cumulative_cardinality": 4089,
+                                                    "cumulative_rows_scanned": 2461,
+                                                    "operator_cardinality": 14,
+                                                    "operator_name": "BLOCKWISE_NL_JOIN",
+                                                    "operator_rows_scanned": 0,
+                                                    "children": [
+                                                        {
+                                                            "system_peak_temp_dir_size": 0,
+                                                            "system_peak_buffer_memory": 0,
+                                                            "result_set_size": 4620,
+                                                            "operator_timing": 0.000010634999999999999,
+                                                            "operator_type": "CROSS_PRODUCT",
+                                                            "cpu_time": 0.0006477470000000003,
+                                                            "extra_info": {},
+                                                            "cumulative_cardinality": 4073,
+                                                            "cumulative_rows_scanned": 2461,
+                                                            "operator_cardinality": 55,
+                                                            "operator_name": "CROSS_PRODUCT",
+                                                            "operator_rows_scanned": 0,
+                                                            "children": [
+                                                                {
+                                                                    "system_peak_temp_dir_size": 0,
+                                                                    "system_peak_buffer_memory": 0,
+                                                                    "result_set_size": 2860,
+                                                                    "operator_timing": 3.77e-7,
+                                                                    "operator_type": "PROJECTION",
+                                                                    "cpu_time": 0.0006356150000000002,
+                                                                    "extra_info": {
+                                                                        "Projections": [
+                                                                            "thing_id",
+                                                                            "depth",
+                                                                            "side",
+                                                                            "base_z",
+                                                                            "sector_light",
+                                                                            "fullbright",
+                                                                            "lump_name",
+                                                                            "flipped",
+                                                                            "width",
+                                                                            "height",
+                                                                            "left_offset",
+                                                                            "top_offset"
+                                                                        ],
+                                                                        "Estimated Cardinality": "26"
+                                                                    },
+                                                                    "cumulative_cardinality": 4017,
+                                                                    "cumulative_rows_scanned": 2461,
+                                                                    "operator_cardinality": 55,
+                                                                    "operator_name": "PROJECTION",
+                                                                    "operator_rows_scanned": 0,
+                                                                    "children": [
+                                                                        {
+                                                                            "system_peak_temp_dir_size": 0,
+                                                                            "system_peak_buffer_memory": 0,
+                                                                            "result_set_size": 2860,
+                                                                            "operator_timing": 0.00008956400000000001,
+                                                                            "operator_type": "HASH_JOIN",
+                                                                            "cpu_time": 0.0006352380000000002,
+                                                                            "extra_info": {
+                                                                                "Join Type": "INNER",
+                                                                                "Conditions": [
+                                                                                    "sprite = sprite",
+                                                                                    "frame = frame",
+                                                                                    "wanted_rotation = wanted_rotation"
+                                                                                ],
+                                                                                "Estimated Cardinality": "26"
+                                                                            },
+                                                                            "cumulative_cardinality": 3962,
+                                                                            "cumulative_rows_scanned": 2461,
+                                                                            "operator_cardinality": 55,
+                                                                            "operator_name": "HASH_JOIN",
+                                                                            "operator_rows_scanned": 0,
+                                                                            "children": [
+                                                                                {
+                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                    "system_peak_buffer_memory": 0,
+                                                                                    "result_set_size": 118472,
+                                                                                    "operator_timing": 0.000068982,
+                                                                                    "operator_type": "TABLE_SCAN",
+                                                                                    "cpu_time": 0.000068982,
+                                                                                    "extra_info": {
+                                                                                        "Table": "\"temp\".main.sprite_rotation_lookup",
+                                                                                        "Type": "Sequential Scan",
+                                                                                        "Projections": [
+                                                                                            "sprite",
+                                                                                            "frame",
+                                                                                            "wanted_rotation",
+                                                                                            "lump_name",
+                                                                                            "flipped",
+                                                                                            "width",
+                                                                                            "height",
+                                                                                            "left_offset",
+                                                                                            "top_offset"
+                                                                                        ],
+                                                                                        "Dynamic Filters": [
+                                                                                            "optional: sprite>='ARM1' AND optional: sprite<='TROO'",
+                                                                                            "optional: frame>='A' AND optional: frame<='W'",
+                                                                                            "optional: wanted_rotation>=1 AND optional: wanted_rotation<=8"
+                                                                                        ],
+                                                                                        "Estimated Cardinality": "2088"
+                                                                                    },
+                                                                                    "cumulative_cardinality": 2008,
+                                                                                    "cumulative_rows_scanned": 2088,
+                                                                                    "operator_cardinality": 2008,
+                                                                                    "operator_name": "SEQ_SCAN",
+                                                                                    "operator_rows_scanned": 2088,
+                                                                                    "children": []
+                                                                                },
+                                                                                {
+                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                    "system_peak_buffer_memory": 0,
+                                                                                    "result_set_size": 3355,
+                                                                                    "operator_timing": 0.000005299,
+                                                                                    "operator_type": "PROJECTION",
+                                                                                    "cpu_time": 0.00047669200000000013,
+                                                                                    "extra_info": {
+                                                                                        "Projections": [
+                                                                                            "thing_id",
+                                                                                            "sprite",
+                                                                                            "frame",
+                                                                                            "fullbright",
+                                                                                            "base_z",
+                                                                                            "sector_light",
+                                                                                            "depth",
+                                                                                            "side",
+                                                                                            "wanted_rotation"
+                                                                                        ],
+                                                                                        "Estimated Cardinality": "2"
+                                                                                    },
+                                                                                    "cumulative_cardinality": 1899,
+                                                                                    "cumulative_rows_scanned": 373,
+                                                                                    "operator_cardinality": 55,
+                                                                                    "operator_name": "PROJECTION",
+                                                                                    "operator_rows_scanned": 0,
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                            "system_peak_buffer_memory": 0,
+                                                                                            "result_set_size": 5665,
+                                                                                            "operator_timing": 0.000006604000000000001,
+                                                                                            "operator_type": "CROSS_PRODUCT",
+                                                                                            "cpu_time": 0.0004713930000000001,
+                                                                                            "extra_info": {},
+                                                                                            "cumulative_cardinality": 1844,
+                                                                                            "cumulative_rows_scanned": 373,
+                                                                                            "operator_cardinality": 55,
+                                                                                            "operator_name": "CROSS_PRODUCT",
+                                                                                            "operator_rows_scanned": 0,
+                                                                                            "children": [
+                                                                                                {
+                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                    "result_set_size": 3905,
+                                                                                                    "operator_timing": 0.000001571,
+                                                                                                    "operator_type": "PROJECTION",
+                                                                                                    "cpu_time": 0.0004644130000000001,
+                                                                                                    "extra_info": {
+                                                                                                        "Projections": [
+                                                                                                            "thing_id",
+                                                                                                            "x",
+                                                                                                            "y",
+                                                                                                            "angle",
+                                                                                                            "sprite",
+                                                                                                            "frame",
+                                                                                                            "fullbright",
+                                                                                                            "base_z",
+                                                                                                            "sector_light",
+                                                                                                            "depth",
+                                                                                                            "side"
+                                                                                                        ],
+                                                                                                        "Estimated Cardinality": "2"
+                                                                                                    },
+                                                                                                    "cumulative_cardinality": 1788,
+                                                                                                    "cumulative_rows_scanned": 373,
+                                                                                                    "operator_cardinality": 55,
+                                                                                                    "operator_name": "PROJECTION",
+                                                                                                    "operator_rows_scanned": 0,
+                                                                                                    "children": [
+                                                                                                        {
+                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                            "result_set_size": 4785,
+                                                                                                            "operator_timing": 0.000002002,
+                                                                                                            "operator_type": "PROJECTION",
+                                                                                                            "cpu_time": 0.0004628420000000001,
+                                                                                                            "extra_info": {
+                                                                                                                "Projections": [
+                                                                                                                    "thing_id",
+                                                                                                                    "x",
+                                                                                                                    "y",
+                                                                                                                    "angle",
+                                                                                                                    "sprite",
+                                                                                                                    "frame",
+                                                                                                                    "fullbright",
+                                                                                                                    "base_z",
+                                                                                                                    "sector_light",
+                                                                                                                    "(CAST(x AS DOUBLE) - px)",
+                                                                                                                    "cos(view_rad)",
+                                                                                                                    "(CAST(y AS DOUBLE) - py)",
+                                                                                                                    "sin(view_rad)"
+                                                                                                                ],
+                                                                                                                "Estimated Cardinality": "2"
+                                                                                                            },
+                                                                                                            "cumulative_cardinality": 1733,
+                                                                                                            "cumulative_rows_scanned": 373,
+                                                                                                            "operator_cardinality": 55,
+                                                                                                            "operator_name": "PROJECTION",
+                                                                                                            "operator_rows_scanned": 0,
+                                                                                                            "children": [
+                                                                                                                {
+                                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                                    "result_set_size": 4785,
+                                                                                                                    "operator_timing": 0.00001577,
+                                                                                                                    "operator_type": "BLOCKWISE_NL_JOIN",
+                                                                                                                    "cpu_time": 0.00046084000000000007,
+                                                                                                                    "extra_info": {
+                                                                                                                        "Join Type": "INNER",
+                                                                                                                        "Condition": "((((CAST(x AS DOUBLE) - px) * cos(view_rad)) + ((CAST(y AS DOUBLE) - py) * sin(view_rad))) >= 4.0)"
+                                                                                                                    },
+                                                                                                                    "cumulative_cardinality": 1678,
+                                                                                                                    "cumulative_rows_scanned": 373,
+                                                                                                                    "operator_cardinality": 55,
+                                                                                                                    "operator_name": "BLOCKWISE_NL_JOIN",
+                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                    "children": [
+                                                                                                                        {
+                                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                                            "result_set_size": 5005,
+                                                                                                                            "operator_timing": 0.000001818,
+                                                                                                                            "operator_type": "PROJECTION",
+                                                                                                                            "cpu_time": 0.00044474900000000003,
+                                                                                                                            "extra_info": {
+                                                                                                                                "Projections": [
+                                                                                                                                    "thing_id",
+                                                                                                                                    "x",
+                                                                                                                                    "y",
+                                                                                                                                    "angle",
+                                                                                                                                    "sprite",
+                                                                                                                                    "frame",
+                                                                                                                                    "fullbright",
+                                                                                                                                    "base_z",
+                                                                                                                                    "sector_light"
+                                                                                                                                ],
+                                                                                                                                "Estimated Cardinality": "2"
+                                                                                                                            },
+                                                                                                                            "cumulative_cardinality": 1622,
+                                                                                                                            "cumulative_rows_scanned": 373,
+                                                                                                                            "operator_cardinality": 91,
+                                                                                                                            "operator_name": "PROJECTION",
+                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                            "children": [
+                                                                                                                                {
+                                                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                                                    "result_set_size": 0,
+                                                                                                                                    "operator_timing": 0.000032053,
+                                                                                                                                    "operator_type": "LEFT_DELIM_JOIN",
+                                                                                                                                    "cpu_time": 0.00044293100000000003,
+                                                                                                                                    "extra_info": {
+                                                                                                                                        "Join Type": "ANTI",
+                                                                                                                                        "Conditions": [
+                                                                                                                                            "thing_id IS NOT DISTINCT FROM thing_id",
+                                                                                                                                            "map_id IS NOT DISTINCT FROM map_id"
+                                                                                                                                        ],
+                                                                                                                                        "Estimated Cardinality": "2",
+                                                                                                                                        "Delim Index": "1"
+                                                                                                                                    },
+                                                                                                                                    "cumulative_cardinality": 1531,
+                                                                                                                                    "cumulative_rows_scanned": 373,
+                                                                                                                                    "operator_cardinality": 0,
+                                                                                                                                    "operator_name": "LEFT_DELIM_JOIN",
+                                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                                    "children": [
+                                                                                                                                        {
+                                                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                                                            "result_set_size": 7553,
+                                                                                                                                            "operator_timing": 0.000070682,
+                                                                                                                                            "operator_type": "HASH_JOIN",
+                                                                                                                                            "cpu_time": 0.00040440200000000005,
+                                                                                                                                            "extra_info": {
+                                                                                                                                                "Join Type": "INNER",
+                                                                                                                                                "Conditions": [
+                                                                                                                                                    "map_id = map_id",
+                                                                                                                                                    "id = sector_id"
+                                                                                                                                                ],
+                                                                                                                                                "Estimated Cardinality": "10"
+                                                                                                                                            },
+                                                                                                                                            "cumulative_cardinality": 1258,
+                                                                                                                                            "cumulative_rows_scanned": 373,
+                                                                                                                                            "operator_cardinality": 91,
+                                                                                                                                            "operator_name": "HASH_JOIN",
+                                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                                            "children": [
+                                                                                                                                                {
+                                                                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                                                                    "result_set_size": 1120,
+                                                                                                                                                    "operator_timing": 0.00001013,
+                                                                                                                                                    "operator_type": "TABLE_SCAN",
+                                                                                                                                                    "cpu_time": 0.00001013,
+                                                                                                                                                    "extra_info": {
+                                                                                                                                                        "Table": "\"1\".main.sectors",
+                                                                                                                                                        "Type": "Sequential Scan",
+                                                                                                                                                        "Projections": [
+                                                                                                                                                            "map_id",
+                                                                                                                                                            "id",
+                                                                                                                                                            "ceil_height",
+                                                                                                                                                            "floor_height",
+                                                                                                                                                            "light_level"
+                                                                                                                                                        ],
+                                                                                                                                                        "Filters": "id>=3 AND id<=82",
+                                                                                                                                                        "Dynamic Filters": [
+                                                                                                                                                            "map_id=1",
+                                                                                                                                                            "optional: id>=3 AND optional: id<=82"
+                                                                                                                                                        ],
+                                                                                                                                                        "Estimated Cardinality": "85"
+                                                                                                                                                    },
+                                                                                                                                                    "cumulative_cardinality": 80,
+                                                                                                                                                    "cumulative_rows_scanned": 85,
+                                                                                                                                                    "operator_cardinality": 80,
+                                                                                                                                                    "operator_name": "SEQ_SCAN",
+                                                                                                                                                    "operator_rows_scanned": 85,
+                                                                                                                                                    "children": []
+                                                                                                                                                },
+                                                                                                                                                {
+                                                                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                                                                    "result_set_size": 7462,
+                                                                                                                                                    "operator_timing": 0.000008202,
+                                                                                                                                                    "operator_type": "HASH_JOIN",
+                                                                                                                                                    "cpu_time": 0.00032359000000000006,
+                                                                                                                                                    "extra_info": {
+                                                                                                                                                        "Join Type": "LEFT",
+                                                                                                                                                        "Conditions": [
+                                                                                                                                                            "map_id = map_id",
+                                                                                                                                                            "thing_id = thing_id"
+                                                                                                                                                        ],
+                                                                                                                                                        "Estimated Cardinality": "21"
+                                                                                                                                                    },
+                                                                                                                                                    "cumulative_cardinality": 1087,
+                                                                                                                                                    "cumulative_rows_scanned": 288,
+                                                                                                                                                    "operator_cardinality": 91,
+                                                                                                                                                    "operator_name": "HASH_JOIN",
+                                                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                                                    "children": [
+                                                                                                                                                        {
+                                                                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                                                                            "result_set_size": 6643,
+                                                                                                                                                            "operator_timing": 0.00005897899999999999,
+                                                                                                                                                            "operator_type": "HASH_JOIN",
+                                                                                                                                                            "cpu_time": 0.00031446100000000004,
+                                                                                                                                                            "extra_info": {
+                                                                                                                                                                "Join Type": "RIGHT",
+                                                                                                                                                                "Conditions": "thing_type = type",
+                                                                                                                                                                "Estimated Cardinality": "21"
+                                                                                                                                                            },
+                                                                                                                                                            "cumulative_cardinality": 996,
+                                                                                                                                                            "cumulative_rows_scanned": 288,
+                                                                                                                                                            "operator_cardinality": 91,
+                                                                                                                                                            "operator_name": "HASH_JOIN",
+                                                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                                                            "children": [
+                                                                                                                                                                {
+                                                                                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                                                                                    "result_set_size": 85,
+                                                                                                                                                                    "operator_timing": 0.0000036,
+                                                                                                                                                                    "operator_type": "TABLE_SCAN",
+                                                                                                                                                                    "cpu_time": 0.0000036,
+                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                        "Table": "\"1\".main.thing_combat_defs",
+                                                                                                                                                                        "Type": "Sequential Scan",
+                                                                                                                                                                        "Projections": [
+                                                                                                                                                                            "thing_type",
+                                                                                                                                                                            "floats"
+                                                                                                                                                                        ],
+                                                                                                                                                                        "Dynamic Filters": "optional: thing_type>=10 AND optional: thing_type<=3004",
+                                                                                                                                                                        "Estimated Cardinality": "21"
+                                                                                                                                                                    },
+                                                                                                                                                                    "cumulative_cardinality": 17,
+                                                                                                                                                                    "cumulative_rows_scanned": 21,
+                                                                                                                                                                    "operator_cardinality": 17,
+                                                                                                                                                                    "operator_name": "SEQ_SCAN",
+                                                                                                                                                                    "operator_rows_scanned": 21,
+                                                                                                                                                                    "children": []
+                                                                                                                                                                },
+                                                                                                                                                                {
+                                                                                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                                                                                    "result_set_size": 7280,
+                                                                                                                                                                    "operator_timing": 0.0000013679999999999999,
+                                                                                                                                                                    "operator_type": "HASH_JOIN",
+                                                                                                                                                                    "cpu_time": 0.00025188200000000004,
+                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                        "Join Type": "LEFT",
+                                                                                                                                                                        "Conditions": [
+                                                                                                                                                                            "map_id = map_id",
+                                                                                                                                                                            "thing_id = thing_id"
+                                                                                                                                                                        ],
+                                                                                                                                                                        "Estimated Cardinality": "0"
+                                                                                                                                                                    },
+                                                                                                                                                                    "cumulative_cardinality": 888,
+                                                                                                                                                                    "cumulative_rows_scanned": 267,
+                                                                                                                                                                    "operator_cardinality": 91,
+                                                                                                                                                                    "operator_name": "HASH_JOIN",
+                                                                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                                                                    "children": [
+                                                                                                                                                                        {
+                                                                                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                                                                                            "result_set_size": 6188,
+                                                                                                                                                                            "operator_timing": 3.49e-7,
+                                                                                                                                                                            "operator_type": "PROJECTION",
+                                                                                                                                                                            "cpu_time": 0.00025033,
+                                                                                                                                                                            "extra_info": {
+                                                                                                                                                                                "Projections": [
+                                                                                                                                                                                    "#0",
+                                                                                                                                                                                    "#2",
+                                                                                                                                                                                    "#3",
+                                                                                                                                                                                    "#4",
+                                                                                                                                                                                    "#5",
+                                                                                                                                                                                    "#6",
+                                                                                                                                                                                    "#7",
+                                                                                                                                                                                    "#8",
+                                                                                                                                                                                    "#9",
+                                                                                                                                                                                    "#10",
+                                                                                                                                                                                    "#11",
+                                                                                                                                                                                    "#12",
+                                                                                                                                                                                    "#13"
+                                                                                                                                                                                ],
+                                                                                                                                                                                "Estimated Cardinality": "0"
+                                                                                                                                                                            },
+                                                                                                                                                                            "cumulative_cardinality": 797,
+                                                                                                                                                                            "cumulative_rows_scanned": 267,
+                                                                                                                                                                            "operator_cardinality": 91,
+                                                                                                                                                                            "operator_name": "PROJECTION",
+                                                                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                                                                            "children": [
+                                                                                                                                                                                {
+                                                                                                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                                                                                                    "result_set_size": 6916,
+                                                                                                                                                                                    "operator_timing": 0.0000030480000000000003,
+                                                                                                                                                                                    "operator_type": "FILTER",
+                                                                                                                                                                                    "cpu_time": 0.000249981,
+                                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                                        "Expression": "((flags & skill_bit) != 0)",
+                                                                                                                                                                                        "Estimated Cardinality": "0"
+                                                                                                                                                                                    },
+                                                                                                                                                                                    "cumulative_cardinality": 706,
+                                                                                                                                                                                    "cumulative_rows_scanned": 267,
+                                                                                                                                                                                    "operator_cardinality": 91,
+                                                                                                                                                                                    "operator_name": "FILTER",
+                                                                                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                                                                                    "children": [
+                                                                                                                                                                                        {
+                                                                                                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                                                                                                            "result_set_size": 8740,
+                                                                                                                                                                                            "operator_timing": 0.000055068,
+                                                                                                                                                                                            "operator_type": "HASH_JOIN",
+                                                                                                                                                                                            "cpu_time": 0.00024693299999999996,
+                                                                                                                                                                                            "extra_info": {
+                                                                                                                                                                                                "Join Type": "INNER",
+                                                                                                                                                                                                "Conditions": [
+                                                                                                                                                                                                    "map_id = map_id",
+                                                                                                                                                                                                    "id = thing_id"
+                                                                                                                                                                                                ],
+                                                                                                                                                                                                "Estimated Cardinality": "0"
+                                                                                                                                                                                            },
+                                                                                                                                                                                            "cumulative_cardinality": 615,
+                                                                                                                                                                                            "cumulative_rows_scanned": 267,
+                                                                                                                                                                                            "operator_cardinality": 115,
+                                                                                                                                                                                            "operator_name": "HASH_JOIN",
+                                                                                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                                                                                            "children": [
+                                                                                                                                                                                                {
+                                                                                                                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                                                                                                                    "result_set_size": 3840,
+                                                                                                                                                                                                    "operator_timing": 0.0000010190000000000001,
+                                                                                                                                                                                                    "operator_type": "FILTER",
+                                                                                                                                                                                                    "cpu_time": 0.000014437,
+                                                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                                                        "Expression": "(id >= 4)",
+                                                                                                                                                                                                        "Estimated Cardinality": "27"
+                                                                                                                                                                                                    },
+                                                                                                                                                                                                    "cumulative_cardinality": 240,
+                                                                                                                                                                                                    "cumulative_rows_scanned": 138,
+                                                                                                                                                                                                    "operator_cardinality": 120,
+                                                                                                                                                                                                    "operator_name": "FILTER",
+                                                                                                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                                                                                                    "children": [
+                                                                                                                                                                                                        {
+                                                                                                                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                                                                                                                            "result_set_size": 3840,
+                                                                                                                                                                                                            "operator_timing": 0.000013418,
+                                                                                                                                                                                                            "operator_type": "TABLE_SCAN",
+                                                                                                                                                                                                            "cpu_time": 0.000013418,
+                                                                                                                                                                                                            "extra_info": {
+                                                                                                                                                                                                                "Table": "\"1\".main.things",
+                                                                                                                                                                                                                "Type": "Sequential Scan",
+                                                                                                                                                                                                                "Projections": [
+                                                                                                                                                                                                                    "map_id",
+                                                                                                                                                                                                                    "id",
+                                                                                                                                                                                                                    "type",
+                                                                                                                                                                                                                    "flags",
+                                                                                                                                                                                                                    "x",
+                                                                                                                                                                                                                    "y",
+                                                                                                                                                                                                                    "angle",
+                                                                                                                                                                                                                    "z"
+                                                                                                                                                                                                                ],
+                                                                                                                                                                                                                "Filters": "((flags & 16) = 0)",
+                                                                                                                                                                                                                "Dynamic Filters": [
+                                                                                                                                                                                                                    "map_id=1",
+                                                                                                                                                                                                                    "optional: id>=4 AND optional: id<=137"
+                                                                                                                                                                                                                ],
+                                                                                                                                                                                                                "Estimated Cardinality": "27"
+                                                                                                                                                                                                            },
+                                                                                                                                                                                                            "cumulative_cardinality": 120,
+                                                                                                                                                                                                            "cumulative_rows_scanned": 138,
+                                                                                                                                                                                                            "operator_cardinality": 120,
+                                                                                                                                                                                                            "operator_name": "SEQ_SCAN",
+                                                                                                                                                                                                            "operator_rows_scanned": 138,
+                                                                                                                                                                                                            "children": []
+                                                                                                                                                                                                        }
+                                                                                                                                                                                                    ]
+                                                                                                                                                                                                },
+                                                                                                                                                                                                {
+                                                                                                                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                                                                                                                    "result_set_size": 6708,
+                                                                                                                                                                                                    "operator_timing": 0.000057280999999999996,
+                                                                                                                                                                                                    "operator_type": "HASH_JOIN",
+                                                                                                                                                                                                    "cpu_time": 0.00017742799999999998,
+                                                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                                                        "Join Type": "INNER",
+                                                                                                                                                                                                        "Conditions": [
+                                                                                                                                                                                                            "map_id = map_id",
+                                                                                                                                                                                                            "thing_id != player_thing_id"
+                                                                                                                                                                                                        ],
+                                                                                                                                                                                                        "Estimated Cardinality": "2"
+                                                                                                                                                                                                    },
+                                                                                                                                                                                                    "cumulative_cardinality": 260,
+                                                                                                                                                                                                    "cumulative_rows_scanned": 129,
+                                                                                                                                                                                                    "operator_cardinality": 129,
+                                                                                                                                                                                                    "operator_name": "HASH_JOIN",
+                                                                                                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                                                                                                    "children": [
+                                                                                                                                                                                                        {
+                                                                                                                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                                                                                                                            "result_set_size": 6192,
+                                                                                                                                                                                                            "operator_timing": 0.000119862,
+                                                                                                                                                                                                            "operator_type": "TABLE_SCAN",
+                                                                                                                                                                                                            "cpu_time": 0.000119862,
+                                                                                                                                                                                                            "extra_info": {
+                                                                                                                                                                                                                "Table": "\"1\".main.render_things",
+                                                                                                                                                                                                                "Type": "Index Scan",
+                                                                                                                                                                                                                "Projections": [
+                                                                                                                                                                                                                    "map_id",
+                                                                                                                                                                                                                    "thing_id",
+                                                                                                                                                                                                                    "sector_id",
+                                                                                                                                                                                                                    "sprite",
+                                                                                                                                                                                                                    "frame",
+                                                                                                                                                                                                                    "fullbright",
+                                                                                                                                                                                                                    "spawn_ceiling",
+                                                                                                                                                                                                                    "thing_height"
+                                                                                                                                                                                                                ],
+                                                                                                                                                                                                                "Dynamic Filters": "map_id=1",
+                                                                                                                                                                                                                "Estimated Cardinality": "129"
+                                                                                                                                                                                                            },
+                                                                                                                                                                                                            "cumulative_cardinality": 129,
+                                                                                                                                                                                                            "cumulative_rows_scanned": 129,
+                                                                                                                                                                                                            "operator_cardinality": 129,
+                                                                                                                                                                                                            "operator_name": "SEQ_SCAN",
+                                                                                                                                                                                                            "operator_rows_scanned": 129,
+                                                                                                                                                                                                            "children": []
+                                                                                                                                                                                                        },
+                                                                                                                                                                                                        {
+                                                                                                                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                                                                                                                            "result_set_size": 12,
+                                                                                                                                                                                                            "operator_timing": 1.93e-7,
+                                                                                                                                                                                                            "operator_type": "PROJECTION",
+                                                                                                                                                                                                            "cpu_time": 2.85e-7,
+                                                                                                                                                                                                            "extra_info": {
+                                                                                                                                                                                                                "Projections": [
+                                                                                                                                                                                                                    "map_id",
+                                                                                                                                                                                                                    "player_thing_id",
+                                                                                                                                                                                                                    "skill_bit"
+                                                                                                                                                                                                                ],
+                                                                                                                                                                                                                "Estimated Cardinality": "1"
+                                                                                                                                                                                                            },
+                                                                                                                                                                                                            "cumulative_cardinality": 2,
+                                                                                                                                                                                                            "cumulative_rows_scanned": 0,
+                                                                                                                                                                                                            "operator_cardinality": 1,
+                                                                                                                                                                                                            "operator_name": "PROJECTION",
+                                                                                                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                                                                                                            "children": [
+                                                                                                                                                                                                                {
+                                                                                                                                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                                                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                                                                                                                                    "result_set_size": 4,
+                                                                                                                                                                                                                    "operator_timing": 9.2e-8,
+                                                                                                                                                                                                                    "operator_type": "DUMMY_SCAN",
+                                                                                                                                                                                                                    "cpu_time": 9.2e-8,
+                                                                                                                                                                                                                    "extra_info": {},
+                                                                                                                                                                                                                    "cumulative_cardinality": 1,
+                                                                                                                                                                                                                    "cumulative_rows_scanned": 0,
+                                                                                                                                                                                                                    "operator_cardinality": 1,
+                                                                                                                                                                                                                    "operator_name": "DUMMY_SCAN",
+                                                                                                                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                                                                                                                    "children": []
+                                                                                                                                                                                                                }
+                                                                                                                                                                                                            ]
+                                                                                                                                                                                                        }
+                                                                                                                                                                                                    ]
+                                                                                                                                                                                                }
+                                                                                                                                                                                            ]
+                                                                                                                                                                                        }
+                                                                                                                                                                                    ]
+                                                                                                                                                                                }
+                                                                                                                                                                            ]
+                                                                                                                                                                        },
+                                                                                                                                                                        {
+                                                                                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                                                                                            "result_set_size": 0,
+                                                                                                                                                                            "operator_timing": 1.84e-7,
+                                                                                                                                                                            "operator_type": "TABLE_SCAN",
+                                                                                                                                                                            "cpu_time": 1.84e-7,
+                                                                                                                                                                            "extra_info": {
+                                                                                                                                                                                "Table": "\"1\".main.monster_ai",
+                                                                                                                                                                                "Type": "Sequential Scan",
+                                                                                                                                                                                "Projections": [
+                                                                                                                                                                                    "map_id",
+                                                                                                                                                                                    "thing_id",
+                                                                                                                                                                                    "sector_id"
+                                                                                                                                                                                ],
+                                                                                                                                                                                "Estimated Cardinality": "0"
+                                                                                                                                                                            },
+                                                                                                                                                                            "cumulative_cardinality": 0,
+                                                                                                                                                                            "cumulative_rows_scanned": 0,
+                                                                                                                                                                            "operator_cardinality": 0,
+                                                                                                                                                                            "operator_name": "SEQ_SCAN",
+                                                                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                                                                            "children": []
+                                                                                                                                                                        }
+                                                                                                                                                                    ]
+                                                                                                                                                                }
+                                                                                                                                                            ]
+                                                                                                                                                        },
+                                                                                                                                                        {
+                                                                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                                                                            "result_set_size": 0,
+                                                                                                                                                            "operator_timing": 9.27e-7,
+                                                                                                                                                            "operator_type": "TABLE_SCAN",
+                                                                                                                                                            "cpu_time": 9.27e-7,
+                                                                                                                                                            "extra_info": {
+                                                                                                                                                                "Table": "\"1\".main.thing_health",
+                                                                                                                                                                "Type": "Sequential Scan",
+                                                                                                                                                                "Projections": [
+                                                                                                                                                                    "map_id",
+                                                                                                                                                                    "thing_id",
+                                                                                                                                                                    "alive"
+                                                                                                                                                                ],
+                                                                                                                                                                "Estimated Cardinality": "0"
+                                                                                                                                                            },
+                                                                                                                                                            "cumulative_cardinality": 0,
+                                                                                                                                                            "cumulative_rows_scanned": 0,
+                                                                                                                                                            "operator_cardinality": 0,
+                                                                                                                                                            "operator_name": "SEQ_SCAN",
+                                                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                                                            "children": []
+                                                                                                                                                        }
+                                                                                                                                                    ]
+                                                                                                                                                }
+                                                                                                                                            ]
+                                                                                                                                        },
+                                                                                                                                        {
+                                                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                                                            "result_set_size": 7189,
+                                                                                                                                            "operator_timing": 0.000001185,
+                                                                                                                                            "operator_type": "HASH_JOIN",
+                                                                                                                                            "cpu_time": 0.000003804,
+                                                                                                                                            "extra_info": {
+                                                                                                                                                "Join Type": "ANTI",
+                                                                                                                                                "Conditions": [
+                                                                                                                                                    "thing_id IS NOT DISTINCT FROM thing_id",
+                                                                                                                                                    "map_id IS NOT DISTINCT FROM map_id"
+                                                                                                                                                ],
+                                                                                                                                                "Estimated Cardinality": "2"
+                                                                                                                                            },
+                                                                                                                                            "cumulative_cardinality": 182,
+                                                                                                                                            "cumulative_rows_scanned": 0,
+                                                                                                                                            "operator_cardinality": 91,
+                                                                                                                                            "operator_name": "HASH_JOIN",
+                                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                                            "children": [
+                                                                                                                                                {
+                                                                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                                                                    "result_set_size": 7553,
+                                                                                                                                                    "operator_timing": 0.0000020659999999999998,
+                                                                                                                                                    "operator_type": "COLUMN_DATA_SCAN",
+                                                                                                                                                    "cpu_time": 0.0000020659999999999998,
+                                                                                                                                                    "extra_info": {
+                                                                                                                                                        "Estimated Cardinality": "2"
+                                                                                                                                                    },
+                                                                                                                                                    "cumulative_cardinality": 91,
+                                                                                                                                                    "cumulative_rows_scanned": 0,
+                                                                                                                                                    "operator_cardinality": 91,
+                                                                                                                                                    "operator_name": "COLUMN_DATA_SCAN",
+                                                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                                                    "children": []
+                                                                                                                                                },
+                                                                                                                                                {
+                                                                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                                                                    "result_set_size": 0,
+                                                                                                                                                    "operator_timing": 0.0,
+                                                                                                                                                    "operator_type": "PROJECTION",
+                                                                                                                                                    "cpu_time": 5.529999999999999e-7,
+                                                                                                                                                    "extra_info": {
+                                                                                                                                                        "Projections": [
+                                                                                                                                                            "thing_id",
+                                                                                                                                                            "map_id"
+                                                                                                                                                        ],
+                                                                                                                                                        "Estimated Cardinality": "0"
+                                                                                                                                                    },
+                                                                                                                                                    "cumulative_cardinality": 0,
+                                                                                                                                                    "cumulative_rows_scanned": 0,
+                                                                                                                                                    "operator_cardinality": 0,
+                                                                                                                                                    "operator_name": "PROJECTION",
+                                                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                                                    "children": [
+                                                                                                                                                        {
+                                                                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                                                                            "result_set_size": 0,
+                                                                                                                                                            "operator_timing": 3.8699999999999996e-7,
+                                                                                                                                                            "operator_type": "HASH_JOIN",
+                                                                                                                                                            "cpu_time": 5.529999999999999e-7,
+                                                                                                                                                            "extra_info": {
+                                                                                                                                                                "Join Type": "INNER",
+                                                                                                                                                                "Conditions": [
+                                                                                                                                                                    "map_id = map_id",
+                                                                                                                                                                    "thing_id = thing_id"
+                                                                                                                                                                ],
+                                                                                                                                                                "Estimated Cardinality": "0"
+                                                                                                                                                            },
+                                                                                                                                                            "cumulative_cardinality": 0,
+                                                                                                                                                            "cumulative_rows_scanned": 0,
+                                                                                                                                                            "operator_cardinality": 0,
+                                                                                                                                                            "operator_name": "HASH_JOIN",
+                                                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                                                            "children": [
+                                                                                                                                                                {
+                                                                                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                                                                                    "result_set_size": 0,
+                                                                                                                                                                    "operator_timing": 0.0,
+                                                                                                                                                                    "operator_type": "DELIM_SCAN",
+                                                                                                                                                                    "cpu_time": 0.0,
+                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                        "Delim Index": "1",
+                                                                                                                                                                        "Estimated Cardinality": "9"
+                                                                                                                                                                    },
+                                                                                                                                                                    "cumulative_cardinality": 0,
+                                                                                                                                                                    "cumulative_rows_scanned": 0,
+                                                                                                                                                                    "operator_cardinality": 0,
+                                                                                                                                                                    "operator_name": "DELIM_SCAN",
+                                                                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                                                                    "children": []
+                                                                                                                                                                },
+                                                                                                                                                                {
+                                                                                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                                                                                    "result_set_size": 0,
+                                                                                                                                                                    "operator_timing": 1.66e-7,
+                                                                                                                                                                    "operator_type": "TABLE_SCAN",
+                                                                                                                                                                    "cpu_time": 1.66e-7,
+                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                        "Table": "\"1\".main.picked_up_items",
+                                                                                                                                                                        "Type": "Sequential Scan",
+                                                                                                                                                                        "Projections": [
+                                                                                                                                                                            "map_id",
+                                                                                                                                                                            "thing_id"
+                                                                                                                                                                        ],
+                                                                                                                                                                        "Estimated Cardinality": "0"
+                                                                                                                                                                    },
+                                                                                                                                                                    "cumulative_cardinality": 0,
+                                                                                                                                                                    "cumulative_rows_scanned": 0,
+                                                                                                                                                                    "operator_cardinality": 0,
+                                                                                                                                                                    "operator_name": "SEQ_SCAN",
+                                                                                                                                                                    "operator_rows_scanned": 0,
+                                                                                                                                                                    "children": []
+                                                                                                                                                                }
+                                                                                                                                                            ]
+                                                                                                                                                        }
+                                                                                                                                                    ]
+                                                                                                                                                }
+                                                                                                                                            ]
+                                                                                                                                        },
+                                                                                                                                        {
+                                                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                                                            "result_set_size": 728,
+                                                                                                                                            "operator_timing": 0.000002672,
+                                                                                                                                            "operator_type": "HASH_GROUP_BY",
+                                                                                                                                            "cpu_time": 0.000002672,
+                                                                                                                                            "extra_info": {
+                                                                                                                                                "Groups": [
+                                                                                                                                                    "#9",
+                                                                                                                                                    "#8"
+                                                                                                                                                ],
+                                                                                                                                                "Aggregates": "",
+                                                                                                                                                "Estimated Cardinality": "9"
+                                                                                                                                            },
+                                                                                                                                            "cumulative_cardinality": 91,
+                                                                                                                                            "cumulative_rows_scanned": 0,
+                                                                                                                                            "operator_cardinality": 91,
+                                                                                                                                            "operator_name": "HASH_GROUP_BY",
+                                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                                            "children": []
+                                                                                                                                        }
+                                                                                                                                    ]
+                                                                                                                                }
+                                                                                                                            ]
+                                                                                                                        },
+                                                                                                                        {
+                                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                                            "result_set_size": 32,
+                                                                                                                            "operator_timing": 3.2100000000000003e-7,
+                                                                                                                            "operator_type": "CTE_SCAN",
+                                                                                                                            "cpu_time": 3.2100000000000003e-7,
+                                                                                                                            "extra_info": {
+                                                                                                                                "CTE Index": "3",
+                                                                                                                                "Estimated Cardinality": "1"
+                                                                                                                            },
+                                                                                                                            "cumulative_cardinality": 1,
+                                                                                                                            "cumulative_rows_scanned": 0,
+                                                                                                                            "operator_cardinality": 1,
+                                                                                                                            "operator_name": "CTE_SCAN",
+                                                                                                                            "operator_rows_scanned": 0,
+                                                                                                                            "children": []
+                                                                                                                        }
+                                                                                                                    ]
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        }
+                                                                                                    ]
+                                                                                                },
+                                                                                                {
+                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                    "result_set_size": 32,
+                                                                                                    "operator_timing": 3.7600000000000003e-7,
+                                                                                                    "operator_type": "CTE_SCAN",
+                                                                                                    "cpu_time": 3.7600000000000003e-7,
+                                                                                                    "extra_info": {
+                                                                                                        "CTE Index": "3",
+                                                                                                        "Estimated Cardinality": "1"
+                                                                                                    },
+                                                                                                    "cumulative_cardinality": 1,
+                                                                                                    "cumulative_rows_scanned": 0,
+                                                                                                    "operator_cardinality": 1,
+                                                                                                    "operator_name": "CTE_SCAN",
+                                                                                                    "operator_rows_scanned": 0,
+                                                                                                    "children": []
+                                                                                                }
+                                                                                            ]
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "system_peak_temp_dir_size": 0,
+                                                                    "system_peak_buffer_memory": 0,
+                                                                    "result_set_size": 32,
+                                                                    "operator_timing": 0.0000014969999999999998,
+                                                                    "operator_type": "CTE_SCAN",
+                                                                    "cpu_time": 0.0000014969999999999998,
+                                                                    "extra_info": {
+                                                                        "CTE Index": "3",
+                                                                        "Estimated Cardinality": "1"
+                                                                    },
+                                                                    "cumulative_cardinality": 1,
+                                                                    "cumulative_rows_scanned": 0,
+                                                                    "operator_cardinality": 1,
+                                                                    "operator_name": "CTE_SCAN",
+                                                                    "operator_rows_scanned": 0,
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "system_peak_temp_dir_size": 0,
+                                                            "system_peak_buffer_memory": 0,
+                                                            "result_set_size": 56,
+                                                            "operator_timing": 9.46e-7,
+                                                            "operator_type": "PROJECTION",
+                                                            "cpu_time": 0.000001001,
+                                                            "extra_info": {
+                                                                "Projections": [
+                                                                    "screen_w",
+                                                                    "screen_h",
+                                                                    "fov_rad",
+                                                                    "cx",
+                                                                    "cy",
+                                                                    "focal",
+                                                                    "tan_half_fov",
+                                                                    "near"
+                                                                ],
+                                                                "Estimated Cardinality": "1"
+                                                            },
+                                                            "cumulative_cardinality": 2,
+                                                            "cumulative_rows_scanned": 0,
+                                                            "operator_cardinality": 1,
+                                                            "operator_name": "PROJECTION",
+                                                            "operator_rows_scanned": 0,
+                                                            "children": [
+                                                                {
+                                                                    "system_peak_temp_dir_size": 0,
+                                                                    "system_peak_buffer_memory": 0,
+                                                                    "result_set_size": 4,
+                                                                    "operator_timing": 5.5e-8,
+                                                                    "operator_type": "DUMMY_SCAN",
+                                                                    "cpu_time": 5.5e-8,
+                                                                    "extra_info": {},
+                                                                    "cumulative_cardinality": 1,
+                                                                    "cumulative_rows_scanned": 0,
+                                                                    "operator_cardinality": 1,
+                                                                    "operator_name": "DUMMY_SCAN",
+                                                                    "operator_rows_scanned": 0,
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

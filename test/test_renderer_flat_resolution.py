@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from test_renderer_flat_columns import flat_con, load_flat_section, load_flat_stage
+from test_renderer_flat_columns import ROOT, flat_con, load_flat_section, load_flat_stage
 from test_renderer_flat_fragments import fetch_fragments
 
 
@@ -111,6 +111,8 @@ def test_flat_resolved_pixels_input_order(flat_con):
 
 @pytest.mark.parametrize("position", ["spawn", "busy"])
 def test_flat_resolved_pixels_real_map(con, position):
+    for name in ("renderer_flat_sprite_setup.sql", "renderer_flat_sprite_runs_setup.sql"):
+        con.execute((ROOT / "sql" / name).read_text(encoding="utf-8-sig"))
     map_id, = con.execute("SELECT map_id FROM maps WHERE name = 'E1M1'").fetchone()
     player_id, x, y, angle = con.execute("""
         SELECT id, spawn_x, spawn_y, spawn_angle FROM things
