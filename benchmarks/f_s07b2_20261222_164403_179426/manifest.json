@@ -1,0 +1,63 @@
+{
+  "options": {
+    "map": "E1M1",
+    "threads": [
+      2,
+      1,
+      4
+    ],
+    "build_threads": 4,
+    "rounds": 3,
+    "seed": 20261222,
+    "policies": [
+      "global",
+      "height",
+      "extent",
+      "adaptive"
+    ],
+    "steps": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "caps": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "row_groups": [
+      0,
+      16384
+    ],
+    "max_rows": 20000000,
+    "max_keys": 2000000,
+    "memory_limit": "4GB",
+    "finalists": 8,
+    "quick": false,
+    "exhaustive": false,
+    "native_only": false,
+    "no_profiles": false
+  },
+  "versions": [
+    "2.0.1",
+    "1.5.0"
+  ],
+  "source_sha256": "7f81d19a0692b400b38e117881c32f90dca3b61a1fed08e9e9a7c857c36112d0",
+  "poses_sha256": "1b9c7fd65ab0807b19e1e19eb8f0b5517b51b6146ea3f5f54bfc09b31916f54c",
+  "source_hashes": {
+    "renderer_full.sql": "a863178c922cd31a2cc2801a79355d150d675d1ae4882bdd8d89f76fb5001303",
+    "renderer_flat_sprite_runs_setup.sql": "91639f72d097d8a0f2f5dadb84bfcb9e045eb361c24a4992a6c9f78afc77c938",
+    "renderer_flat_sprite_setup.sql": "a36f3e6997ce3d2fde29fb05b52f097de269335e3077076bab17681f4346b668",
+    "flat_poses.json": "c02fc261af97bd31fe501b1177ace4076b21a09255d954913b44b3fd0765e25b",
+    "benchmark_sprite_quantization.py": "178c887591978bcd1096d10cf6397f5dd1fc9b8d8cf34dd762e68cbf241b9e93",
+    "lookup_sql.py": "c97db93bb4cd80c97f69071c46621a9f90b362cf35f6faff9e7fe02b485054f3",
+    "renderer_static.sql": "ac9c45befe605941b17e681f18d5e81712044a66a328a3ec0ccd3bfeebf22c8d",
+    "profile_helpers.py": "6318cc275e1f4dc675f3f8a2186553300a64187b16615fe3b4549c31d70f12e2",
+    "renderer_unused.sql": "5c9bc98f9b6b76fd1646fb0f7b285bd9ec09480a588af93eff0b463369de49ce",
+    "benchmark_sprite_precomputation.py": "48339a7329b5d591cc4746a70a66e214c7d404f446a918565fff6b810bbc8322",
+    "benchmark_support.py": "13aa83819d29dbc71dafb4386a02676ad52c028f31ea5e0e8b02496ca39a3c7b",
+    "renderer_flat_setup.sql": "09ff3b016812d50eed3bb37d261255c3f037d32b8b23d3e7b4c9278b9fd02206"
+  }
+}
